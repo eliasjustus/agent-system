@@ -2,7 +2,8 @@
 # Project goals: {{PROJECT}}
 
 What this project is for and who uses it. Written with the user; agents propose changes, the user
-agrees them.
+agrees them. Say what will show, outside the repository, that it worked, who looks and by when;
+the goal is unmeasured until they have looked.
 
 === file: knowledge.md
 # Project knowledge: {{PROJECT}}
