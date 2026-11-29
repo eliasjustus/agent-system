@@ -167,7 +167,8 @@ class ScriptsTest(unittest.TestCase):
         self.git("add", ".")
         self.git("commit", "-qm", "baseline")
         self.method = self.home / "method"
-        shutil.copytree(ROOT / "product", self.method)
+        self.method_fixture = self.home / "launcher-method"
+        shutil.copytree(ROOT / "product", self.method_fixture)
         self.private = self.home / "private"
         self.brief = self.base / "brief.md"
         self.brief.write_text("bounded assignment\n")
@@ -255,7 +256,7 @@ class ScriptsTest(unittest.TestCase):
         process = subprocess.Popen(
             [sys.executable, str(ROOT / "scripts/run.py"), "--role", role,
              "--family", "codex", "--brief", str(self.brief), "--out", str(out or self.out),
-             "--repo", str(self.repo), "--method", str(self.method), "--private", str(self.private),
+             "--repo", str(self.repo), "--method", str(self.launcher_method), "--private", str(self.private),
              "--author-family", "claude", *map(str, extra)],
             env=env, cwd=self.repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self.addCleanup(self.reap_launcher, process)
@@ -287,12 +288,16 @@ class ScriptsTest(unittest.TestCase):
                                *map(str, args)], env=self.env, cwd=self.repo,
                               text=True, capture_output=True)
 
+    @property
+    def launcher_method(self):
+        return self.method if self.method.is_dir() else self.method_fixture
+
     def launch(self, role="builder", family="codex", *extra):
         if role == "verifier" and "--before" not in extra:
             extra = ("--before", "none", *extra)
         return self.run_script("run.py", "--role", role, "--family", family,
                                "--brief", self.brief, "--out", self.out,
-                               "--repo", self.repo, "--method", self.method,
+                               "--repo", self.repo, "--method", self.launcher_method,
                                "--private", self.private, *extra)
 
     def pool_root(self):
@@ -328,6 +333,11 @@ class ScriptsTest(unittest.TestCase):
                                "--private", self.private, "--method", self.method,
                                *extra)
 
+    def seed_previous_method(self):
+        shutil.copytree(self.method_fixture, self.method)
+        shutil.copy2(ROOT / "scripts/run.py", self.method / "run.py")
+        (self.method / "SOURCE").write_text("Commit: " + "1" * 40 + "\nDirty: no\nPath: /old/checkout\n")
+
     def notes_project(self, contents="## all\nShared environment fact.\n"):
         (self.repo / "AGENTS.md").write_text("<!-- Agent System entry for project demo. -->\n")
         self.git("add", "AGENTS.md")
@@ -346,9 +356,9 @@ class ScriptsTest(unittest.TestCase):
         return json.loads(self.record.read_text())["stdin"]
 
     def notes_prefix(self, role):
-        prompt = (self.method / "roles" / f"{role}.md").read_text()
+        prompt = (self.launcher_method / "roles" / f"{role}.md").read_text()
         if role == "verifier":
-            prompt += "\n" + (self.method / "guides/verification.md").read_text()
+            prompt += "\n" + (self.launcher_method / "guides/verification.md").read_text()
         return prompt + "\n---\n" + self.brief.read_text()
 
     NOTES_HEADING = "\n## Project notes for this session's environment, supplied by the orchestrator\n"
@@ -976,7 +986,7 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))""")
                    self.home / "file": "not a folder", self.repo: "overlaps", self.repo / ".git": "overlaps",
                    self.base: "overlaps", self.home / "to-repo": "overlaps", self.private / "projects": "overlaps",
                    cache: "overlaps", cache.parent.parent: "overlaps", self.home: "overlaps",
-                   self.method: "method folder", "/": "overlaps",
+                   self.launcher_method: "method folder", "/": "overlaps",
                    self.home / "bad[name": "control character", self.home / "bad\x01name": "control character",
                    f"{self.home}/cr/a\r{self.home}/b": "control character"}
         for family in ("codex", "claude"):
@@ -2964,7 +2974,7 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
                 result = self.run_script("run.py", "--role", "verifier", "--family", family,
                                          "--author-family", "claude" if family == "codex" else "codex",
                                          "--brief", self.brief, "--out", self.out,
-                                         "--repo", self.repo, "--method", self.method,
+                                         "--repo", self.repo, "--method", self.launcher_method,
                                          "--private", self.private)
                 self.assert_launch_refused(result, "verifier requires --before <commit> or --before none")
                 self.assertFalse(self.pool_root().exists())
@@ -5418,7 +5428,7 @@ subprocess.run([sys.executable, "-c",
                 overrides = [c for c in config if c.startswith("mcp_servers.")]
                 self.assertEqual(overrides, [f"mcp_servers.{name}.enabled=false" for name in names])
                 self.assertTrue(record["stdin"].startswith(
-                    (self.method / "roles" / f"{role}.md").read_text() + "\n---\n"))
+                    (self.launcher_method / "roles" / f"{role}.md").read_text() + "\n---\n"))
                 self.assertEqual(self.git("show", self.snapshot() + ":AGENTS.md"),
                                  "Project instructions")
                 discovery = json.loads(Path(str(self.record) + ".discovery").read_text())
@@ -6067,7 +6077,7 @@ subprocess.check_output = check_output
                 self.assertEqual(self.non_pool_worktrees().count("worktree "), 1)
 
     def leave_out_project(self):
-        body = (self.method / "AGENTS.md").read_text().replace("{{PROJECT}}", "demo").partition("\n")[2]
+        body = (self.launcher_method / "AGENTS.md").read_text().replace("{{PROJECT}}", "demo").partition("\n")[2]
         (self.repo / "AGENTS.md").write_text(
             "<!-- Agent System entry for project demo. -->\n" + body)
         (self.repo / "models").mkdir()
@@ -6553,7 +6563,7 @@ subprocess.check_output = fail
             args = (["--project", self.repo, "--id", "demo", "--private", self.private,
                      "--method", self.method] if script == "setup.py" else
                     ["--role", "builder", "--family", "codex", "--brief", self.brief,
-                     "--out", self.out, "--repo", self.repo, "--method", self.method])
+                     "--out", self.out, "--repo", self.repo, "--method", self.launcher_method])
             for minor in range(9, 13):
                 with self.subTest(script=script, minor=minor):
                     before = self.files()
@@ -6928,7 +6938,7 @@ os.lstat = lambda *args, **kwargs: checked_stat(original_lstat, *args, **kwargs)
         self.assertEqual(record["cwd"], str(self.repo))
         self.assertEqual((record["changed"], record["untracked"]),
                          ("live uncommitted", "live untracked"))
-        self.assertEqual(record["stdin"], (self.method / "roles/investigator.md").read_text()
+        self.assertEqual(record["stdin"], (self.launcher_method / "roles/investigator.md").read_text()
                          + "\n---\n" + self.brief.read_text())
         settings = {"permissions": {"deny": [f"{tool}(/{self.private}/**)" for tool in ("Read", "Edit")]}}
         settings["disableAllHooks"] = True
@@ -7132,9 +7142,9 @@ tempfile.TemporaryDirectory.cleanup = cleanup
                                          "codex" if family == "claude" else "claude")
                     self.assertEqual(result.returncode, 0, result.stderr)
                     record = json.loads(self.record.read_text())
-                    expected = (self.method / "roles" / f"{role}.md").read_text()
+                    expected = (self.launcher_method / "roles" / f"{role}.md").read_text()
                     if role == "verifier":
-                        expected += "\n" + (self.method / "guides/verification.md").read_text()
+                        expected += "\n" + (self.launcher_method / "guides/verification.md").read_text()
                     expected += "\n---\n" + self.brief.read_text()
                     if family == "codex" and role in ("reviewer", "challenger"):
                         snapshot = next(line.split(": ", 1)[1] for line in self.out.read_text().splitlines()
@@ -7341,9 +7351,9 @@ tempfile.TemporaryDirectory.cleanup = cleanup
         self.assertIn("~/private", json.loads(self.record.read_text())["stdin"])
 
     def test_model_overrides_and_installed_method_discovery(self):
-        shutil.copy2(ROOT / "scripts/run.py", self.method / "run.py")
+        shutil.copy2(ROOT / "scripts/run.py", self.launcher_method / "run.py")
         self.env["AGENT_CODEX_MODEL"] = "custom-model"
-        result = subprocess.run([sys.executable, str(self.method / "run.py"),
+        result = subprocess.run([sys.executable, str(self.launcher_method / "run.py"),
                                  "--role", "builder", "--family", "codex",
                                  "--brief", str(self.brief), "--out", str(self.out),
                                  "--private", str(self.private)], env=self.env,
@@ -7746,10 +7756,10 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
                     self.assertIn("shared clones", clone_instructions)
                     self.assertIn("before", clone_instructions)
                     self.assertIn("known-good", clone_instructions)
-                    self.assertIn("$TMPDIR", (self.method / "roles/builder.md").read_text())
+                    self.assertIn("$TMPDIR", (self.launcher_method / "roles/builder.md").read_text())
                     for document in ("roles/builder.md", "guides/verification.md"):
                         self.assertIn('git clone --quiet --shared --no-checkout . "$TMPDIR/before"',
-                                      (self.method / document).read_text())
+                                      (self.launcher_method / document).read_text())
 
     def test_T2_writable_roles_grant_temporary_folder_access(self):
         inherited = self.base / "inherited"
@@ -7779,8 +7789,8 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
     def test_T3_documented_clone_from_review_and_linked_checkouts(self):
         baseline = self.git("rev-parse", "HEAD")
         self.env["BASELINE"] = baseline
-        self.env["VERIFICATION_GUIDE"] = str(self.method / "guides/verification.md")
-        self.env["BUILDER_CONTRACT"] = str(self.method / "roles/builder.md")
+        self.env["VERIFICATION_GUIDE"] = str(self.launcher_method / "guides/verification.md")
+        self.env["BUILDER_CONTRACT"] = str(self.launcher_method / "roles/builder.md")
         self.agent_extra('''
 guide = pathlib.Path(os.environ["VERIFICATION_GUIDE"]).read_text()
 command = next(part for part in guide.split("`") if "$TMPDIR/before" in part)
@@ -8248,6 +8258,33 @@ assert evidence.parent == pathlib.Path(os.environ["TMPDIR"]).parent and not evid
         self.assertFalse(evidence.exists())
         self.assertEqual((self.out.parent / "answer.attempt-1-evidence/proof.txt").read_text(), "proof")
 
+    def test_L5_long_result_name_copies_and_archives_evidence(self):
+        self.out = self.out.with_name("r" * 235 + ".md")
+        self.env.update(EVIDENCE="1", SESSION_STDERR="verifier log")
+        self.agent_extra('''
+(evidence / "nested").mkdir()
+(evidence / "nested/proof").write_text("nested proof")
+''')
+        result = self.launch("verifier", "codex", "--author-family", "claude")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        answer = self.out.read_bytes()
+        self.assertIn(b"Cleanup: ok\n", answer)
+        original = self.out.with_name(self.out.stem + "-evidence")
+        self.assertEqual((original / "nested/proof").read_text(), "nested proof")
+        self.assert_session_cleaned(json.loads(self.record.read_text()))
+
+        self.env.pop("EVIDENCE")
+        self.agent_extra("")
+        result = self.launch()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        attempt = self.out.stem + ".attempt-1"
+        self.assertEqual(self.out.with_name(attempt + ".md").read_bytes(), answer)
+        self.assertEqual(self.out.with_name(attempt + ".log").read_text(), "verifier log\n")
+        archived = self.out.with_name(attempt + "-evidence")
+        self.assertEqual((archived / "proof.txt").read_text(), "proof")
+        self.assertEqual((archived / "nested/proof").read_text(), "nested proof")
+        self.assertFalse(original.exists())
+
     def test_L5_only_verifiers_receive_evidence_folder(self):
         for role in ("reviewer", "challenger"):
             with self.subTest(role=role):
@@ -8361,8 +8398,11 @@ target = pathlib.Path(os.environ["LINK_TARGET"])
 import pathlib, shutil
 original = shutil.copytree
 def fail_evidence(*args, **kwargs):
-    if pathlib.Path(args[1]) == pathlib.Path({str(kept)!r}):
-        raise OSError('forced evidence {operation} failure')
+    if pathlib.Path(args[0]).name == 'evidence':
+        destination = pathlib.Path(args[1])
+        destination.mkdir()
+        (destination / 'partial').write_text('incomplete proof')
+        raise OSError('forced evidence {operation} failure\\nforged line ' + 'x' * 9000)
     return original(*args, **kwargs)
 shutil.copytree = fail_evidence
 """)
@@ -8382,8 +8422,112 @@ shutil.copytree = fail_evidence
                 self.assertIn("Cleanup: failed: evidence copy", self.out.read_text())
                 self.assertTrue(self.out.read_text().endswith("answer\n  unchanged\n"))
                 session = Path(json.loads(self.record.read_text())["tmpdir"]).parent
-                self.assertFalse(session.exists())
+                self.assertEqual((session / "evidence/proof.txt").read_text(), "proof")
+                self.assertFalse(kept.exists())
+                self.assertIn(f"Evidence: left in {session / 'evidence'}\n", self.out.read_text())
+                self.assertNotIn("\nforged line ", self.out.read_text())
                 self.assertEqual(self.non_pool_worktrees().count("worktree "), 1)
+
+    def test_L5_failed_copy_or_save_keeps_registered_evidence_worktree(self):
+        self.agent_extra('''
+worktree = evidence / "checkout"
+subprocess.run(["git", "worktree", "add", "--detach", str(worktree), "HEAD"], check=True)
+(worktree / "proof").write_text("registered evidence")
+''')
+        for failure, code in (("copy", 3), ("save", 1)):
+            with self.subTest(failure=failure):
+                self.inject_launcher(f'''
+import os, pathlib, shutil
+original_copy = shutil.copytree
+def fail_copy(source, *args, **kwargs):
+    if pathlib.Path(source).name == "evidence":
+        raise OSError("forced evidence copy failure")
+    return original_copy(source, *args, **kwargs)
+original_replace = os.replace
+def fail_save(source, destination, *args, **kwargs):
+    if (destination == pathlib.Path({str(self.out)!r})
+            and b"Cleanup: pending\\n" in pathlib.Path(source).read_bytes()):
+        raise OSError("forced answer save failure")
+    return original_replace(source, destination, *args, **kwargs)
+if {failure!r} == "copy":
+    shutil.copytree = fail_copy
+else:
+    os.replace = fail_save
+''')
+                self.round_decision()
+                result = self.launch("verifier", "codex", "--author-family", "claude")
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertIn(f"forced {'evidence copy' if failure == 'copy' else 'answer save'} failure",
+                              result.stderr)
+                session = Path(json.loads(self.record.read_text())["tmpdir"]).parent
+                worktree = session / "evidence/checkout"
+                self.assertTrue((worktree / ".git").is_file())
+                self.assertEqual((worktree / "proof").read_text(), "registered evidence")
+                self.assertIn(f"worktree {worktree}\n", self.git("worktree", "list", "--porcelain"))
+                self.assertIn(str(session), self.out.read_text())
+                self.assertFalse(self.out.with_name(self.out.stem + "-evidence").exists())
+
+    def test_L5_evidence_omits_special_entries_and_keeps_links(self):
+        self.env["EVIDENCE"] = "1"
+        self.agent_extra("""
+import stat
+(evidence / "nested").mkdir()
+os.mkfifo(evidence / "pipe")
+os.mknod(evidence / "nested/socket", stat.S_IFSOCK | 0o600)
+(evidence / "link").symlink_to("pipe")
+""")
+        self.inject_launcher("""
+import os
+from pathlib import Path
+def check_open(event, args):
+    if event == "open" and isinstance(args[0], (str, bytes)):
+        path = Path(os.fsdecode(args[0]))
+        if path.name in ("pipe", "socket") and "evidence" in path.parts:
+            raise AssertionError("opened a special evidence entry")
+sys.addaudithook(check_open)
+""")
+        result = self.launch("verifier", "codex", "--author-family", "claude")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Cleanup: ok\nEvidence: omitted 2 special entries\n", self.out.read_text())
+        kept = self.out.with_name("answer-evidence")
+        self.assertEqual({path.name for path in kept.iterdir()}, {"nested", "link", "proof.txt"})
+        self.assertEqual(list((kept / "nested").iterdir()), [])
+        self.assertEqual((kept / "link").readlink(), Path("pipe"))
+        self.assertEqual((kept / "proof.txt").read_text(), "proof")
+        self.assert_session_cleaned(json.loads(self.record.read_text()))
+
+    def test_L5_evidence_entry_that_is_a_file_names_the_session_folder(self):
+        self.env["EVIDENCE"] = "1"
+        self.agent_extra("""
+evidence.rename(evidence.with_name("original-proof"))
+evidence.write_text("not a folder")
+""")
+        result = self.launch("verifier", "codex", "--author-family", "claude")
+        self.assertEqual(result.returncode, 3, result.stderr)
+        session = Path(json.loads(self.record.read_text())["tmpdir"]).parent
+        self.assertEqual((session / "original-proof/proof.txt").read_text(), "proof")
+        self.assertIn(f"Evidence: left in {session}\n", self.out.read_text())
+        self.assertIn(f"evidence left in {session}\n", result.stderr)
+        self.assertFalse(self.out.with_name("answer-evidence").exists())
+
+    def test_L5_failed_copy_leaves_no_staging_folder_for_read_only_evidence(self):
+        self.env["EVIDENCE"] = "1"
+        self.agent_extra("""
+(evidence / "locked").mkdir()
+(evidence / "locked/proof").write_text("locked proof")
+(evidence / "locked").chmod(0o555)
+(evidence / "unreadable").write_text("secret")
+(evidence / "unreadable").chmod(0)
+""")
+        result = self.launch("verifier", "codex", "--author-family", "claude")
+        session = Path(json.loads(self.record.read_text())["tmpdir"]).parent
+        self.addCleanup(lambda: (session / "evidence/locked").chmod(0o755))
+        self.assertEqual(result.returncode, 3, result.stderr)
+        self.assertIn("Cleanup failed: evidence copy", result.stderr)
+        self.assertEqual((session / "evidence/locked/proof").read_text(), "locked proof")
+        self.assertEqual(sorted(path.name for path in self.out.parent.iterdir()
+                                if path.name.startswith(".saving-")), [])
+        self.assertFalse(self.out.with_name("answer-evidence").exists())
 
     def test_L5_claude_verifier_can_write_to_evidence_folder(self):
         self.env["EVIDENCE"] = "1"
@@ -9038,7 +9182,7 @@ while not pathlib.Path({str(release)!r}).exists():
                 [sys.executable, str(ROOT / "scripts/run.py"), "--role", "verifier",
                  "--family", "codex", "--author-family", "claude", "--before", "none",
                  "--brief", str(self.brief), "--out", str(out), "--repo", str(self.repo),
-                 "--method", str(self.method), "--private", str(self.private)],
+                 "--method", str(self.launcher_method), "--private", str(self.private)],
                 env=dict(self.env, RECORD=str(record)), cwd=self.repo,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             self.addCleanup(self.reap_launcher, process)
@@ -9503,7 +9647,7 @@ def replace(source, destination, *args, **kwargs):
 os.replace = replace
 original_copy = shutil.copytree
 def copy(source, destination, *args, **kwargs):
-    if {stage!r} == "evidence" and pathlib.Path(destination) == out.with_name(out.stem + "-evidence"):
+    if {stage!r} == "evidence" and pathlib.Path(source).name == "evidence":
         pause()
     return original_copy(source, destination, *args, **kwargs)
 shutil.copytree = copy
@@ -9580,6 +9724,29 @@ os.replace = replace
                 self.assertIn("Exit code: 7\n", output)
                 self.assertTrue(output.endswith("answer\n  unchanged\n"))
                 self.assertNotIn("Result: interrupted", output)
+
+    def test_WAIT_evidence_copy_stays_running_until_publication(self):
+        self.env["EVIDENCE"] = "1"
+        marker, release = self.base / "copying", self.base / "publish"
+        self.pause_result_stage("evidence", marker, release)
+        launcher = self.start_launcher()
+        try:
+            self.wait_path(marker)
+            self.assertIn("Cleanup: pending\n", self.out.read_text())
+            self.assertFalse(self.out.with_name("answer-evidence").exists())
+            for options in ((), ("--any",)):
+                waiter = self.run_script("run.py", "--wait", self.out, *options, "--deadline-sec", "0")
+                self.assertEqual(waiter.returncode, 3, waiter.stderr)
+                self.assertIn(f"{self.out}: running, exit unknown,", waiter.stdout)
+        finally:
+            release.touch()
+        _, error = launcher.communicate(timeout=10)
+        self.assertEqual(launcher.returncode, 0, error)
+        waiter = self.run_script("run.py", "--wait", self.out, "--any")
+        self.assertEqual(waiter.returncode, 0, waiter.stderr)
+        self.assertIn(f"{self.out}: completed, exit 0,", waiter.stdout)
+        self.assertIn("Cleanup: ok\n", self.out.read_text())
+        self.assertEqual((self.out.with_name("answer-evidence") / "proof.txt").read_text(), "proof")
 
     def test_RESULTS_signals_during_save_and_cleanup_preserve_answer(self):
         self.env.update(EVIDENCE="1", SESSION_EXIT="7")
@@ -9784,7 +9951,7 @@ os.write(2, b"binary stderr\\xff\\n")
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts/run.py"), "--role", "builder",
              "--family", "codex", "--brief", str(self.brief), "--out", str(self.out),
-             "--repo", str(self.repo), "--method", str(self.method), "--private", str(self.private)],
+             "--repo", str(self.repo), "--method", str(self.launcher_method), "--private", str(self.private)],
             env=self.env, cwd=self.repo, capture_output=True)
         self.assertEqual(result.returncode, 7, result.stderr)
         self.assertIn(b"binary stderr\xff\n", result.stderr)
@@ -10423,7 +10590,7 @@ def run(command, *args, **kwargs):
         raise RuntimeError("forced stop exception")
     return original_run(command, *args, **kwargs)
 def copy(source, destination, *args, **kwargs):
-    if pathlib.Path(destination) == pathlib.Path({str(self.out.with_name('answer-evidence'))!r}):
+    if pathlib.Path(source).name == "evidence":
         pathlib.Path({str(copied)!r}).touch()
     return original_copy(source, destination, *args, **kwargs)
 subprocess.run, shutil.copytree = run, copy
@@ -10437,6 +10604,8 @@ subprocess.run, shutil.copytree = run, copy
         self.assertIn("Cleanup: failed:", output)
         self.assertIn("forced stop exception", output)
         self.assertIn(f"session folder kept at {session}; evidence left in {session / 'evidence'}", output)
+        self.assertIn(f"Evidence: left in {session / 'evidence'}\n", output)
+        self.assertNotIn("saved beside", output)
 
     def test_RESULTS_R7_stale_temp_names_require_eight_tempfile_characters(self):
         self.out.parent.mkdir()
@@ -11070,7 +11239,6 @@ pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()))
         self.assertEqual(result.stderr, "")
 
     def test_E4_dry_run_diffs_project_and_new_private_files_and_lists_method_changes(self):
-        (self.method / "obsolete.md").write_text("remove me\n")
         before = self.files()
         result = self.setup_project("--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -11079,7 +11247,16 @@ pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()))
                      self.repo / ".git/info/exclude", self.private / "projects/demo/goals.md",
                      self.private / "user/preferences.md"):
             self.assertIn(f"--- {path}\n+++ {path}\n@@ ", result.stdout)
-        for change, path in (("A", "SOURCE"), ("A", "claude-builder.md"),
+        for path in ("SOURCE", "claude-builder.md"):
+            self.assertIn(f"A {self.method / path}\n", result.stdout)
+
+        self.seed_previous_method()
+        (self.method / "obsolete.md").write_text("remove me\n")
+        before = self.files()
+        result = self.setup_project("--dry-run")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.files(), before)
+        for change, path in (("M", "SOURCE"), ("A", "claude-builder.md"),
                              ("M", "AGENTS.md"), ("D", "obsolete.md")):
             self.assertIn(f"{change} {self.method / path}\n", result.stdout)
 
@@ -11095,8 +11272,9 @@ pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()))
         before = self.files()
         result = self.setup_project("--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(f"--- {builder}\n+++ {builder}\n@@ ", result.stdout)
-        self.assertIn("-old builder", result.stdout)
+        self.assertIn(f"Kept {builder} (project-owned builder definition).", result.stdout)
+        self.assertNotIn(f"--- {builder}\n", result.stdout)
+        self.assertEqual(builder.read_text(), "old builder\n")
         for path in paths:
             self.assertIn(f"Kept {path}\n", result.stdout)
             self.assertNotIn(f"--- {path}\n", result.stdout)
@@ -11208,7 +11386,7 @@ pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()))
                 for p in self.base.rglob("*") if p.is_file()}
 
     def test_setup_installs_and_second_run_is_unchanged(self):
-        shutil.rmtree(self.method)
+        self.assertFalse(self.method.exists())
         result = self.setup_project()
         self.assertEqual(result.returncode, 0, result.stderr)
         entry = (self.repo / "AGENTS.md").read_text()
@@ -11288,6 +11466,7 @@ pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()))
         self.assertEqual(knowledge.read_text(), "existing knowledge")
 
     def test_setup_replaces_old_method_and_keeps_tracked_builder_visible(self):
+        self.seed_previous_method()
         (self.method / "obsolete").write_text("remove me")
         builder = self.repo / ".claude/agents/builder.md"
         builder.parent.mkdir(parents=True)
@@ -11296,8 +11475,190 @@ pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()))
         result = self.setup_project()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.method / "obsolete").exists())
+        self.assertIn(f"Kept {builder} (project-owned builder definition).", result.stdout)
+        self.assertEqual(builder.read_text(), "old builder")
         self.assertNotIn("/.claude/agents/builder.md", (self.repo / ".git/info/exclude").read_text())
 
+    def test_setup_refuses_foreign_method_without_writes(self):
+        for kind in ("file", "folder", "link", "linked parent", "linked SOURCE"):
+            with self.subTest(kind=kind):
+                method = self.base / kind
+                target = self.base / f"{kind} target"
+                if kind == "file":
+                    method.write_text("keep")
+                elif kind == "link":
+                    target.mkdir()
+                    (target / "keep").write_text("keep")
+                    method.symlink_to(target)
+                elif kind == "linked parent":
+                    target.mkdir()
+                    (target / "child").mkdir()
+                    (target / "child/keep").write_text("keep")
+                    method.symlink_to(target)
+                    method /= "child"
+                else:
+                    method.mkdir()
+                    (method / "keep").write_text("keep")
+                    if kind == "linked SOURCE":
+                        target.write_text("Commit: fabricated\n")
+                        (method / "SOURCE").symlink_to(target)
+                before = self.files()
+                for flags in (("--dry-run", "--force"), ("--force",)):
+                    result = self.setup_project("--method", method, *flags)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn("Refused method", result.stderr)
+                    self.assertTrue(str(method) in result.stderr or str(target) in result.stderr)
+                    self.assertEqual(self.files(), before)
+
+    def test_setup_refuses_foreign_source_marker_without_writes(self):
+        self.seed_previous_method()
+        source = self.method / "SOURCE"
+        historical = source.read_text()
+        for marker, missing in (("Commit: team meeting notes\n", None),
+                                (historical.split("Path:")[0], None),
+                                (historical.replace("Dirty: no", "Dirty: maybe"), None),
+                                (historical + "Another line\n", None),
+                                (historical, "AGENTS.md"), (historical, "run.py")):
+            with self.subTest(marker=marker, missing=missing):
+                source.write_text(marker)
+                member = self.method / missing if missing else None
+                if member is not None:
+                    saved = member.read_bytes()
+                    member.unlink()
+                before = self.files()
+                for flags in (("--dry-run", "--force"), ("--force",)):
+                    result = self.setup_project(*flags)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(f"Refused method {self.method}: nonempty directory", result.stderr)
+                    self.assertEqual(self.files(), before)
+                if member is not None:
+                    member.write_bytes(saved)
+
+    def test_setup_upgrades_linked_method_with_hardlinked_source(self):
+        self.seed_previous_method()
+        alias = self.base / "method alias"
+        alias.symlink_to(self.method, target_is_directory=True)
+        original = self.base / "old SOURCE"
+        original.hardlink_to(self.method / "SOURCE")
+        before = original.read_bytes()
+        extra = self.method / "old addition"
+        extra.write_text("previous install addition")
+        result = self.setup_project("--method", alias)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(alias.is_symlink())
+        self.assertEqual(alias.resolve(), self.method)
+        self.assertFalse(extra.exists())
+        self.assertEqual(original.read_bytes(), before)
+        self.assertNotEqual((alias / "SOURCE").read_bytes(), before)
+
+    def test_setup_updates_generated_builder_through_parent_symlinks(self):
+        self.env["AGENT_CLAUDE_MODEL"] = "previous-model"
+        result = self.setup_project()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        claude = self.repo / ".claude"
+        claude_target, agents_target = self.base / "claude", self.base / "agents"
+        claude.rename(claude_target)
+        claude.symlink_to(claude_target, target_is_directory=True)
+        (claude_target / "agents").rename(agents_target)
+        (claude_target / "agents").symlink_to(agents_target, target_is_directory=True)
+        builder = agents_target / "builder.md"
+        self.assertIn("\nmodel: previous-model\n", builder.read_text())
+        self.env["AGENT_CLAUDE_MODEL"] = "updated-model"
+        result = self.setup_project()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(claude.is_symlink())
+        self.assertTrue((claude / "agents").is_symlink())
+        self.assertEqual(builder.read_bytes(), (self.method / "claude-builder.md").read_bytes())
+        self.assertIn("\nmodel: updated-model\n", builder.read_text())
+
+    def test_setup_keeps_builder_links_even_with_force(self):
+        builder = self.repo / ".claude/agents/builder.md"
+        builder.parent.mkdir(parents=True)
+        target = self.base / "custom builder"
+        generated = ("---\nname: builder\ndescription: Implements one bounded assignment from the "
+                     "orchestrator's brief; never judges its own work\nmodel: old\n---\ncustom body\n")
+        exclude = self.repo / ".git/info/exclude"
+        for kind in ("dangling", "symlink", "hard link"):
+            with self.subTest(kind=kind):
+                if kind == "hard link":
+                    builder.hardlink_to(target)
+                else:
+                    builder.symlink_to(target)
+                for flags in (("--force", "--dry-run"), ("--force",)):
+                    before = builder.lstat()
+                    result = self.setup_project(*flags)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(f"Kept {builder} (project-owned builder definition).", result.stdout)
+                    after = builder.lstat()
+                    self.assertEqual((after.st_ino, after.st_mode, after.st_mtime_ns),
+                                     (before.st_ino, before.st_mode, before.st_mtime_ns))
+                    self.assertNotIn("/.claude/agents/builder.md", exclude.read_text())
+                    if kind == "dangling":
+                        self.assertFalse(target.exists())
+                    else:
+                        self.assertEqual(target.read_text(), generated)
+                builder.unlink()
+                if kind == "dangling":
+                    target.write_text(generated)
+        self.assertTrue((self.repo / "AGENTS.md").exists())
+
+
+    def test_setup_refuses_marked_folder_with_foreign_entry_or_launcher(self):
+        self.seed_previous_method()
+        (self.method / "only copy").write_text("keep these notes")
+        for name, text in (("AGENTS.md", "Instructions for an unrelated project.\n"),
+                           ("run.py", "print('run the unrelated project')\n")):
+            with self.subTest(name=name):
+                saved = (self.method / name).read_bytes()
+                (self.method / name).write_text(text)
+                before = self.files()
+                for flags in (("--dry-run",), ("--dry-run", "--force"), (), ("--force",)):
+                    result = self.setup_project(*flags)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(f"Refused method {self.method}: nonempty directory", result.stderr)
+                    self.assertEqual(self.files(), before)
+                (self.method / name).write_bytes(saved)
+        result = self.setup_project()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.method / "only copy").exists())
+
+    def test_setup_refuses_method_folder_that_holds_the_builder_definition(self):
+        for place in (".claude", ".claude/agents", ".claude/agents/method"):
+            with self.subTest(place=place):
+                shutil.rmtree(self.repo / ".claude", ignore_errors=True)
+                self.method = self.repo / place
+                self.method.parent.mkdir(parents=True, exist_ok=True)
+                self.seed_previous_method()
+                builder = self.repo / ".claude/agents/builder.md"
+                builder.parent.mkdir(parents=True, exist_ok=True)
+                builder.write_text("project-owned builder")
+                before = self.files()
+                for flags in (("--dry-run",), ("--dry-run", "--force"), (), ("--force",)):
+                    result = self.setup_project(*flags)
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    self.assertIn("would overlap", result.stderr)
+                    self.assertEqual(self.files(), before)
+                    self.assertEqual(builder.read_text(), "project-owned builder")
+
+    def test_setup_keeps_builder_with_open_or_changed_front_matter(self):
+        builder = self.repo / ".claude/agents/builder.md"
+        builder.parent.mkdir(parents=True)
+        opening = ("---\nname: builder\ndescription: Implements one bounded assignment from the "
+                   "orchestrator's brief; never judges its own work\n")
+        for rest in ("my own notes, front matter never closed\n", "model: old\nmy own notes\n",
+                     "tools: Read\nmodel: old\n---\nbody\n", "---\nbody\n"):
+            with self.subTest(rest=rest):
+                builder.write_text(opening + rest)
+                for flags in (("--dry-run",), ("--dry-run", "--force"), (), ("--force",)):
+                    result = self.setup_project(*flags)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(f"Kept {builder} (project-owned builder definition).", result.stdout)
+                    self.assertEqual(builder.read_text(), opening + rest)
+        for model in ("old", "m" * 5000):
+            builder.write_text(opening + f"model: {model}\n---\nedited body\n")
+            result = self.setup_project()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("edited body", builder.read_text())
 
 
 class ResultWaitTest(unittest.TestCase):
@@ -11405,10 +11766,11 @@ r.lock.close()
         def after_sleep(poll):
             if poll == 2:
                 self.finish_destination(destination)
+                destination.lock.close()
 
-        output, sleeps, calls = self.poll_wait(args.out, [False, True], after_sleep)
+        output, sleeps, calls = self.poll_wait(args.out, [False, True, False], after_sleep)
         self.assertEqual(sleeps, [2, 4])
-        self.assertEqual(calls, 2)
+        self.assertEqual(calls, 3)
         self.assertIn(f"{args.out}: done, exit 0,", output)
         self.assertNotIn("killed", output)
 
@@ -11425,10 +11787,11 @@ r.lock.close()
         def after_sleep(poll):
             if poll == 2:
                 self.finish_destination(destination)
+                destination.lock.close()
 
-        output, sleeps, calls = self.poll_wait(args.out, [False, False], after_sleep)
+        output, sleeps, calls = self.poll_wait(args.out, [False, False, False], after_sleep)
         self.assertEqual(sleeps, [2, 4])
-        self.assertEqual(calls, 2)
+        self.assertEqual(calls, 3)
         self.assertIn(f"{args.out}: done, exit 0,", output)
         self.assertNotIn("killed", output)
 
@@ -11451,6 +11814,19 @@ r.lock.close()
         self.assertEqual(sleeps, [2, 4, 6, 8, 10])
         self.assertEqual(calls, 6)
         self.assertIn(f"{args.out}: killed, exit unknown,", output)
+
+    def test_WAIT_unlocked_pending_cleanup_reports_saved_result_after_confirmation(self):
+        args, destination = self.destination()
+        destination.save(destination.header + f"End UTC: {self.helpers['utc']()}\nExit code: 7\n\n",
+                         b"Result: done\n", 7)
+        destination.lock.close()
+        before = args.out.read_bytes()
+        output, sleeps, calls = self.poll_wait(args.out, [False] * 4)
+        self.assertEqual(sleeps, [2, 4, 6])
+        self.assertEqual(calls, 4)
+        self.assertIn(f"{args.out}: done, exit 7,", output)
+        self.assertIn("(cleanup unconfirmed)", output)
+        self.assertEqual(args.out.read_bytes(), before)
 
     def test_WAIT_C1_waits_for_all_and_reports_each_once(self):
         first, child1 = self.holder("first.md")
@@ -11479,6 +11855,21 @@ r.lock.close()
         out = self.terminal(answer=b"No result here\nExit code: 99\nEnd UTC: forged\n")
         output, _ = self.wait(out, timeout=2)
         self.assertEqual(output, f"{out}: completed, exit 7, 12.0 s\n")
+
+    def test_WAIT_reports_archived_result_while_new_launch_holds_live_lock(self):
+        for stem, suffix in (("plain", ""), ("with-suffix", ".txt")):
+            with self.subTest(suffix=suffix):
+                saved = self.terminal(stem + suffix)
+                live, launcher = self.holder(saved.name)
+                archive = saved.with_name(stem + ".attempt-1" + suffix)
+                output, _ = self.wait(archive, "--deadline-sec", "0", timeout=2)
+                self.assertEqual(output, f"{archive}: done, exit 7, 12.0 s\n")
+                output, _ = self.wait(live, archive, "--any", "--deadline-sec", "0", timeout=2)
+                self.assertEqual(output.splitlines()[0], f"{archive}: done, exit 7, 12.0 s")
+                self.assertIn(f"{live}: running, exit unknown,", output)
+                self.assertIsNone(launcher.poll())
+                _, stderr = launcher.communicate("release\n", timeout=5)
+                self.assertEqual(launcher.returncode, 0, stderr)
 
     def test_WAIT_C3_sigkill_leaves_marker_but_wait_ends(self):
         out, child = self.holder()
@@ -11592,6 +11983,7 @@ sys.addaudithook(audit)
         replacement.save(replacement.header + f"End UTC: {self.helpers['utc']()}\nExit code: 0\n\n",
                          b"Result: done\n", 0)
         replacement.finish()
+        replacement.lock.close()
         output, error = waiter.communicate(timeout=5)
         self.assertEqual(waiter.returncode, 0, error)
         self.assertIn(f"{out}: done, exit 0,", output)

@@ -12,11 +12,17 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+BUILDER_FRONT_MATTER = ("---\nname: builder\ndescription: Implements one bounded assignment from the "
+                        "orchestrator's brief; never judges its own work\n")
+# How every version began the entry and the launcher it installed.
+INSTALLED_OPENINGS = {"AGENTS.md": b"<!-- Agent System entry for project ",
+                      "run.py": b'#!/usr/bin/env python3\n"""Run one builder, investigator or isolated review session.'}
 
 
 def git(repo, *args):
@@ -29,8 +35,43 @@ def display(path):
 
 
 def tree(path):
-    return {str(p.relative_to(path)): p.read_bytes() if p.is_file() else None
-            for p in path.rglob("*")} if path.is_dir() else None
+    if not path.is_dir():
+        return None
+    contents = {}
+    for entry in path.rglob("*"):
+        info = entry.lstat()
+        if stat.S_ISREG(info.st_mode):
+            value = entry.read_bytes()
+        else:
+            value = None if stat.S_ISDIR(info.st_mode) else info.st_mode
+        contents[str(entry.relative_to(path))] = value
+    return contents
+
+
+def read_regular(path, size, *, single_link=False):
+    try:
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or (single_link and info.st_nlink != 1):
+            return b""
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+            current = os.fstat(stream.fileno())
+            if os.path.samestat(info, current) and (not single_link or current.st_nlink == 1):
+                return stream.read(size)
+    except OSError:
+        pass
+    return b""
+
+
+def installed_method(path):
+    # Bound the read even for a foreign file. A generated SOURCE holds a Git ID,
+    # dirty flag and one absolute checkout path.
+    limit = 8192
+    source = read_regular(path / "SOURCE", limit + 1)
+    return (len(source) <= limit
+            and re.fullmatch(rb"Commit: (?:[0-9a-f]{40}|[0-9a-f]{64})\nDirty: (?:yes|no)\nPath: /[^\n\0]*\n",
+                             source) is not None
+            and all(read_regular(path / name, len(opening)) == opening
+                    for name, opening in INSTALLED_OPENINGS.items()))
 
 
 def diff(path, old, new):
@@ -54,13 +95,25 @@ def main():
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    project, private, method = (Path(p).expanduser().resolve()
-                                for p in (args.project, args.private, args.method))
+    project, private = (Path(p).expanduser().resolve() for p in (args.project, args.private))
     if not re.fullmatch(r"[\w.-]+", args.id) or args.id in (".", ".."):
         parser.error("--id must be a single project directory name")
+    method = Path(args.method).expanduser().resolve()
+    agents = (project / ".claude/agents").resolve()
     if (ROOT.is_relative_to(method) or method.is_relative_to(ROOT)
-            or project.is_relative_to(method) or private.is_relative_to(method)):
-        parser.error("method replacement would overlap source, project or private files")
+            or project.is_relative_to(method) or private.is_relative_to(method)
+            or agents.is_relative_to(method) or method.is_relative_to(agents)):
+        parser.error("method replacement would overlap source, project, private or builder definition files")
+    if os.path.lexists(method):
+        mode = method.lstat().st_mode
+        if not stat.S_ISDIR(mode):
+            kind = "file" if stat.S_ISREG(mode) else "non-directory entry"
+            print(f"Refused method {method}: existing {kind}.", file=sys.stderr)
+            return 1
+        if any(method.iterdir()) and not installed_method(method):
+            print(f"Refused method {method}: nonempty directory without the files of an earlier install "
+                  "(its SOURCE, and the entry and launcher it wrote).", file=sys.stderr)
+            return 1
     entry = project / "AGENTS.md"
     if entry.exists() and "Agent System entry" not in entry.read_text(encoding="utf-8").split("\n", 1)[0] and not args.force:
         print(f"Refused foreign {entry}; use --force to replace it.", file=sys.stderr)
@@ -102,12 +155,16 @@ def main():
             return 1
 
     def write(path, content, keep=False):
-        if path.exists() and (keep or path.read_text(encoding="utf-8") == content):
-            print(f"Kept {path}")
-            return
+        old = ""
+        if path.exists():
+            if not keep:
+                old = path.read_text(encoding="utf-8", errors="backslashreplace")
+            if keep or old == content:
+                print(f"Kept {path}")
+                return
         print(f"{'Would write' if args.dry_run else 'Wrote'} {path}")
         if args.dry_run:
-            diff(path, path.read_text(encoding="utf-8") if path.exists() else "", content)
+            diff(path, old, content)
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(content, encoding="utf-8")
@@ -117,9 +174,8 @@ def main():
         if not args.dry_run:
             path.mkdir(parents=True, exist_ok=True)
 
-    builder = ("---\nname: builder\ndescription: Implements one bounded assignment from the "
-               "orchestrator's brief; never judges its own work\n"
-               f"model: {os.environ.get('AGENT_CLAUDE_MODEL') or 'claude-opus-5-5'}\n---\n"
+    builder = (BUILDER_FRONT_MATTER
+               + f"model: {os.environ.get('AGENT_CLAUDE_MODEL') or 'claude-opus-5-5'}\n---\n"
                + fill((ROOT / "product/roles/builder.md").read_text(encoding="utf-8")))
     installed = tree(ROOT / "product")
     installed = {name: fill(data.decode("utf-8")).encode("utf-8") if name.endswith(".md") else data
@@ -173,7 +229,15 @@ def main():
             raise ValueError(f"Unexpected project template file: {name}")
         write(project_private / name, fill(body, True), keep=True)
     write(private / "user/preferences.md", fill((ROOT / "product/templates/preferences.md").read_text(encoding="utf-8")), keep=True)
-    write(project / ".claude/agents/builder.md", builder)
+    builder_path = project / ".claude/agents/builder.md"
+    if os.path.lexists(builder_path):
+        # Generated: the whole front matter setup writes, with any model and any body.
+        existing = read_regular(builder_path, -1, single_link=True)
+        if not re.match(re.escape(BUILDER_FRONT_MATTER.encode("utf-8")) + rb"model: [^\n]*\n---\n",
+                        existing.replace(b"\r\n", b"\n").replace(b"\r", b"\n")):
+            print(f"Kept {builder_path} (project-owned builder definition).")
+            return 0
+    write(builder_path, builder)
     if not tracked:
         existing = exclude.read_text(encoding="utf-8") if exclude.exists() else ""
         pattern = "/.claude/agents/builder.md"

@@ -25,10 +25,23 @@ each project: a reused ID shares private records, and IDs differing only in case
 macOS.
 
 Setup copies the method to `~/.local/share/agent-method`, writes the project's `AGENTS.md` and
-`.claude/agents/builder.md`, and excludes the generated builder from Git unless already tracked.
-It creates private project records and user preferences under the default `~/dev/agent-private`,
+installs `.claude/agents/builder.md` when that path is absent or contains a generated builder.
+It recognises a generated builder by the front matter it writes: the `name: builder` line, its
+description line, one `model:` line and the closing `---`. Setup overwrites edits below that
+front matter and excludes the generated file from Git unless already tracked; a file whose front
+matter was changed or left open counts as project-owned. The same recognition applies when
+`.claude` or `.claude/agents` is a symbolic link. Setup keeps project-owned definitions, including a
+`builder.md` that is a symbolic link or has multiple hard links, and adds no Git exclude line
+for them. Remove the project-owned definition yourself to get the generated one on the next install.
+Setup refuses a `--method` folder that holds the project's `.claude/agents` folder or lies inside
+it, as it refuses one that overlaps the source, project or private files. A `.claude/agents` that
+is a symbolic link is compared at the folder it points to, so a method folder at the project's
+`.claude` is not refused then: keep the method folder outside the project's `.claude`.
+
+Setup creates private project records and user preferences under the default `~/dev/agent-private`,
 preserving existing private files. Use `--dry-run` to preview changes. A foreign or hand-edited
-`AGENTS.md` requires `--force` to replace; inspect the diff before doing so.
+`AGENTS.md` requires `--force` to replace. Inspect the diff before doing so. Both preview and
+install apply the same checks to the method path and builder definition, regardless of `--force`.
 
 You can choose paths with `--private /path/to/private` and `--method /path/to/method`. Use one
 private root per method install: reinstalling with another `--private` changes the installed
@@ -61,8 +74,16 @@ python3 scripts/setup.py --project /path/to/project --id my-project --dry-run
 python3 scripts/setup.py --project /path/to/project --id my-project
 ```
 
-Include your custom `--private` and `--method` on both commands if you used them. Private records
-are kept. Upgrading creates pool slots lazily; existing session caches need no migration.
+Include your custom `--private` and `--method` on both commands if you used them. Setup accepts
+an absent path, an empty directory, or an earlier install. An earlier install has a regular `SOURCE` file with three lines giving the commit ID,
+the dirty flag (`yes` or `no`), and the source checkout path, and regular `AGENTS.md` and `run.py`
+files that begin as the entry and the launcher of every version began. A folder that carries all
+of these is treated as setup's own, whatever else it holds. `SOURCE` may have multiple hard
+links. Setup checks the resolved method path, so a symbolic link to an earlier install stays in
+place while the target is upgraded. Setup refuses a foreign nonempty directory or a file before
+making any changes. An identical rerun keeps the existing install. An upgrade replaces the whole
+method folder, including files added to it. Private records are kept. Upgrading creates pool slots
+lazily, and existing session caches need no migration.
 To inspect a pool, read its `slot-*.json` files for slots 1–5 (commit, use count and commit history), run
 `git -C /path/to/project worktree list`, and inspect its size with
 `du -sh <cache>/am-pool/<name>-<hash>`. To remove a repository's pool safely, first stop its launcher
@@ -86,8 +107,8 @@ repository's pool under its cache root, including pools of moved or deleted repo
 - a session folder under `<cache>/am` whose last activity (the newest modification time of
   anything in it) is more than **14 days** old, whose launcher no longer holds its lock, whose
   `agent-*-<folder>.scope` is not loaded, and in which none of the user's processes works or has
-  its temporary folder. This includes a folder a result header names as kept after a failed save
-  or stop: copy what you need from it within 14 days.
+  its temporary folder. This includes a session folder kept after a failed answer save, evidence
+  copy or agent stop. Copy what you need from it within 14 days.
 
 A session folder counts as the launcher's when its name is eight letters, digits or `_`, its
 mode is 0700, it holds a `tmp` folder, and it holds either the `.am-session` file launchers write

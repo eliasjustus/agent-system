@@ -22,10 +22,16 @@ It polls every two seconds, reports each ended session as
 `<out>: <result>, exit <code>, <duration> s`, and exits 0 when all have ended,
 regardless of their exit codes. `--any` exits 0 after the first completion and also
 reports sessions still running. A finite nonnegative `--deadline-sec` limits the wait;
-expiry reports sessions still running and exits 3. Running sessions and abandoned
-`killed` results show `exit unknown`. A session is reported `killed` only after
-consecutive lock misses spanning at least six seconds with its result still running.
-Missing, nonregular, symlink or non-launcher
+expiry reports sessions still running and exits 3. A held result lock means the session is still
+running, even if the header already contains an answer, a refusal or an interruption.
+Unlocked final headers are reported immediately, including older results without a cleanup line.
+A finished archive is reported immediately even while a new launch holds the original path's
+lock, including for results saved without a file suffix. An unlocked `Cleanup: pending` header
+is reported with its saved result and exit code followed by `(cleanup unconfirmed)` after at
+least three consecutive lock misses spanning at least six seconds. The same confirmation applies
+to a running marker before it is reported as `killed`. Both running sessions and `killed` results
+show `exit unknown`.
+All inputs are validated before any report. Missing, nonregular, symlink or non-launcher
 results are refused at start with exit 2. Waiting only reads files and Linux's
 `/proc/locks`; it never locks, changes results, retries or relaunches a session.
 
@@ -159,9 +165,15 @@ Builds started through `gradle` or `gradlew` get a per-session daemon registry v
 Challengers and reviewers run on a snapshot of committed, staged and uncommitted files, including
 untracked files up to 5 MB. Ignored files and larger untracked files are omitted; oversized files appear in
 the answer's header. Check that list before trusting a review. The answer and its header are saved
-at `--out`, agent stderr, preflight output and MCP discovery stderr in a sibling `.log`, and verifier evidence in a sibling `<output-stem>-evidence`
-folder. Empty answers fail. Temporary session folders and their worktrees are removed after the run;
-verifier pool slots remain for reuse.
+at `--out`, with agent stderr, preflight output and MCP discovery stderr in a sibling `.log`.
+Nonempty verifier evidence is copied into a staging directory with a fixed-length name on the
+result filesystem and moved into the sibling `<output-stem>-evidence` folder once the copy is
+complete. Regular files and directories are copied, and symbolic links are reproduced as links.
+Named pipes, sockets and other special entries are skipped without opening them. When entries
+are omitted, the `Evidence:` header gives the count. Empty evidence creates no sibling folder.
+Empty answers fail.
+Temporary session folders and their worktrees are normally removed after the run.
+Verifier pool slots remain for reuse.
 Use one suffix per result stem: `r.md` and `r.txt` share a lock, log and evidence.
 While a launcher runs, `--out` and its siblings (`.log`, `-evidence`, `.lock`, `.attempt-N`) belong to it.
 Earlier results, logs and evidence are kept as `.attempt-N` siblings, retaining the output suffix
@@ -169,8 +181,9 @@ Earlier results, logs and evidence are kept as `.attempt-N` siblings, retaining 
 refused (and then the file says so) or the destination cannot be claimed (an earlier result may
 already have moved to `.attempt-N`; stderr says why). Exit 1 with
 `Result: failed: cannot save answer: <error>; answer left in <session folder>` means the agent ran
-but saving its answer failed. The session folder is kept with the answer in place; remove it manually
-after recovering the answer. If the result cannot be written, the same failure and folder are reported
+but saving its answer failed. The `Session folder:` line locates the answer and any verifier
+evidence, which stay in place. Evidence copying is skipped. Remove the folder manually after
+recovering the files. If the result cannot be written, the same failure and folder are reported
 on stderr (best effort). Exit 3 means a saved answer with exit 0 and failed cleanup. The header's
 `Exit code:` keeps the agent's code, including when cleanup fails.
 Exit 4 means the verifier's candidate source changed or could not be confirmed; its saved answer has
@@ -178,9 +191,15 @@ Exit 4 means the verifier's candidate source changed or could not be confirmed; 
 the agent's code. An answer-save failure still reports `Result: failed: cannot save answer` and
 keeps the source finding and exit 4. A handled signal retains its usual exit status.
 `Cleanup: pending` means the answer is saved and cleanup is still running; its final status is
-`Cleanup: ok` or `Cleanup: failed: <what>; …`. If stopping the agent fails, evidence stays in the
-session folder, the session folder is kept, and the cleanup status gives its location.
-A non-zero agent code survives cleanup failures.
+`Cleanup: ok` or `Cleanup: failed: <what>; …`. If evidence copying fails, or if stopping the
+agent fails and the copy is skipped, the original evidence stays in the retained session folder.
+The launcher reports its location on stderr and, when writable, on a single `Evidence:` line
+in the result header: the evidence folder, or the session folder when the evidence entry is not a
+folder. Retention also applies if the final header update fails. When the launcher
+retains a session folder, it leaves the worktrees in that folder registered and in place. A later
+launch can prune a retained session folder under the usual 14-day idle rules. A copy failure leaves
+the saved answer, `Result:` and recorded exit code intact. A non-zero agent code or source-check
+failure survives cleanup failures.
 A handled signal is recorded as `Signal: <number>` and exits with 128 plus that number, including
 after the answer was saved. The header's `Exit code:` retains the original outcome.
 The result file decides what completed: a late signal never replaces a saved answer. Once the final
