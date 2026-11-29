@@ -3,7 +3,8 @@
 ## Build or hand over
 
 Who builds: the entry's invariant 1. A delegated builder's model: the user's `models.md`, else the
-launcher's default.
+launcher's default. Whoever builds never changes a check: one that looks wrong goes to
+`guides/recovery.md`.
 
 ## Briefs
 
