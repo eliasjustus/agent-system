@@ -1138,7 +1138,7 @@ subprocess.run(["git", "update-index", "--index-info"], check=True,
                     self.assertIn(repr(path), output)
             self.assertIn("before not applicable", output)
             self.assertNotIn("private changed contents", output)
-        self.assertIn("edit–test–restore", (ROOT / "README.md").read_text())
+        self.assertIn("edit–test–restore", (ROOT / "docs" / "launcher.md").read_text())
 
     def test_SOURCE_S2_each_checkout_is_checked_even_if_candidate_is_unreadable(self):
         for damage in ("(cwd / 'tracked').write_text('candidate edit')",
@@ -6532,17 +6532,19 @@ subprocess.check_output = fail
         self.assertFalse(record["models_present"])
         self.assertEqual(record["status"], "")
 
-    def test_LO_S12_readme_documents_list_override_and_hook(self):
-        readme = (ROOT / "README.md").read_text()
-        for phrase in ("review-leave-out.txt", "--full-checkout", "skips the Git post-checkout hook"):
-            self.assertIn(phrase, readme)
+    def test_LO_S12_launcher_reference_documents_list_override_and_hook(self):
+        reference = (ROOT / "docs" / "launcher.md").read_text()
+        for phrase in ("review-leave-out.txt",
+                       "Also use `--full-checkout` whenever a Claude check needs all files; it skips reading the list.",
+                       "skips the Git post-checkout hook"):
+            self.assertIn(phrase, reference)
 
-    def test_POOL_R7_readme_documents_orphan_pool_cleanup_and_full_fallback(self):
-        readme = (ROOT / "README.md").read_text()
-        for phrase in ("full temporary checkout", "more than **7 days**",
-                       "pools of moved or deleted repositories", "more than **14 days**",
-                       "git worktree prune"):
-            self.assertIn(phrase, readme)
+    def test_POOL_R7_docs_document_orphan_pool_cleanup_and_full_fallback(self):
+        self.assertIn("full temporary checkout", (ROOT / "docs" / "launcher.md").read_text())
+        setup = (ROOT / "docs" / "setup.md").read_text()
+        for phrase in ("more than **7 days**", "pools of moved or deleted repositories",
+                       "more than **14 days**", "git worktree prune"):
+            self.assertIn(phrase, setup)
 
     def test_S4_old_python_refused_before_writes_or_launch(self):
         for script in ("setup.py", "run.py"):
@@ -11604,6 +11606,19 @@ class MethodSizeTest(unittest.TestCase):
         self.assertLessEqual(words, self.BUDGET,
                              f"method text has {words} words, budget {self.BUDGET}: replace or remove "
                              "text for what you add, or raise BUDGET with the reason in the pull request")
+
+
+class ReadmeSizeTest(unittest.TestCase):
+    # The README says what this is, how it differs from a plain agent, what it rests on and how to
+    # install it. Launcher behaviour belongs in docs/launcher.md, setup detail in docs/setup.md.
+    # Raising this is a reviewed decision in the pull request.
+    BUDGET = 1217
+
+    def test_readme_stays_within_its_word_budget(self):
+        words = len((ROOT / "README.md").read_text().split())
+        self.assertLessEqual(words, self.BUDGET,
+                             f"README has {words} words, budget {self.BUDGET}: launcher behaviour "
+                             "goes to docs/launcher.md, setup detail to docs/setup.md")
 
 
 class CountTest(unittest.TestCase):

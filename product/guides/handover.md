@@ -23,7 +23,7 @@ Run any review on the first verification's candidate, not after; cheaply probe o
 Challengers and reviewers see uncommitted work too. Give Codex builders and verifiers `--network` or
 `--writable DIR` only when the work needs them. Give each repair sequence its own results folder
 (`guides/recovery.md`). Headers record session inputs; result files decide completion.
-See `run.py --help` and the Agent System README (github.com/eliasjustus/agent-system).
+See `run.py --help` and Agent System's launcher reference (github.com/eliasjustus/agent-system/blob/main/docs/launcher.md).
 Read reviews in full before relaying or summarising.
 
 A readme's, report's or design's statements are not a verifier's scenarios: a reviewer of a text
