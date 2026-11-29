@@ -275,14 +275,19 @@ def wait_result(path):
             result = result or "completed"
         elif result != "running" or line != b"" or last != b"Result: running":
             raise ValueError("not a running launcher result")
-    return result, code, start, end
+    return result, code, start, end, fields.get("Cleanup")
 
 
 def result_lock_held(path):
     """Inspect Linux's lock table without acquiring a lock, even briefly."""
+    # A suffixless archive's stem is the live result's name. Archives never own a lock.
+    if re.search(r"\.attempt-[1-9][0-9]*(?:\.[^.]*)?\Z", path.name):
+        return False
     try:
-        info = path.with_name(path.stem + ".lock").stat()
+        info = path.with_name(path.stem + ".lock").lstat()
     except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(info.st_mode):
         return False
     identity = os.major(info.st_dev), os.minor(info.st_dev), info.st_ino
     with open("/proc/locks") as locks:
@@ -309,11 +314,15 @@ def wait_sessions():
 
     def read(path):
         try:
-            state = wait_result(path.expanduser())
-            if state[3] is None and not result_lock_held(path.expanduser()):
-                # The launcher may have published its result just before unlocking.
-                state = wait_result(path.expanduser())
-                if state[3] is None:
+            target = path.expanduser()
+            state = wait_result(target)
+            if result_lock_held(target):
+                misses.pop(path, None)
+            else:
+                if state[3] is None or state[4] == "pending":
+                    # The launcher may have published its result just before unlocking.
+                    state = wait_result(target)
+                if state[3] is None or state[4] == "pending":
                     now = time.monotonic()
                     previous, count, since = misses.get(path, (None, 0, now))
                     count, since = (count + 1, since) if previous == state else (1, now)
@@ -321,19 +330,21 @@ def wait_sessions():
                     # /proc/locks can miss a held lock while its entries change.
                     # Confirm across polls, including at least six seconds of absence.
                     if count >= 3 and now - since >= 6:
-                        state = ("killed", *state[1:])
+                        if state[3] is None:
+                            return "killed", *state[1:]
+                        return *state[:4], "unconfirmed"
                 else:
                     misses.pop(path, None)
-            else:
-                misses.pop(path, None)
-            return state
+                    return state
+            return "running", "unknown", state[2], None, None
         except (OSError, ValueError, KeyError, UnicodeError) as error:
             parser.error(f"Cannot wait for {path}: {error}")
 
     def report(path, state):
-        result, code, start, end = state
+        result, code, start, end, cleanup = state
         duration = max(0, ((end or datetime.now(timezone.utc)) - start).total_seconds())
-        print(f"{path}: {result}, exit {code}, {duration:.1f} s", flush=True)
+        note = " (cleanup unconfirmed)" if cleanup == "unconfirmed" else ""
+        print(f"{path}: {result}, exit {code}, {duration:.1f} s{note}", flush=True)
 
     # Validate every input before reporting or waiting on any of them.
     states = {path: read(path) for path in pending}
@@ -419,6 +430,53 @@ def cleanup_step(what, action, *args, **kwargs):
         cleanup_failed(what, error)
 
 
+def evidence_stage_prefix(stem):
+    return ".saving-" + hashlib.sha256(os.fsencode(stem)).hexdigest() + "-"
+
+
+def evidence_folder(source):
+    # Where a reader finds retained evidence: the session folder when its evidence entry is not a folder.
+    try:
+        return source if stat.S_ISDIR(source.lstat().st_mode) else source.parent
+    except OSError:
+        return source.parent
+
+
+def copy_evidence(source, destination):
+    if not stat.S_ISDIR(source.lstat().st_mode):
+        raise OSError(f"non-directory evidence: {source}")
+    if not any(source.iterdir()):
+        return 0
+
+    omitted = 0
+
+    def ignore_special(folder, names):
+        nonlocal omitted
+        special = []
+        for name in names:
+            mode = (Path(folder) / name).lstat().st_mode
+            if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode) or stat.S_ISLNK(mode)):
+                special.append(name)
+        omitted += len(special)
+        return special
+
+    # Use a fixed-length name on the destination filesystem. The suffix keeps
+    # files inside the private staging folder out of the session counts.
+    stem = destination.name.removesuffix("-evidence")
+    staging = tempfile.TemporaryDirectory(prefix=evidence_stage_prefix(stem), suffix="-evidence",
+                                          dir=destination.parent)
+    try:
+        staged = Path(staging.name) / "copy"
+        shutil.copytree(source, staged, symlinks=True, ignore=ignore_special)
+        if os.path.lexists(destination):
+            raise FileExistsError(f"evidence destination appeared during the session: {destination}")
+        staged.rename(destination)
+    finally:
+        # A staging folder that cannot be removed is a cleanup failure, not a failed copy.
+        cleanup_step(f"evidence staging folder {staging.name}", staging.cleanup)
+    return omitted
+
+
 class ResultDestination:
     def __init__(self, args):
         requested = args.out.expanduser()
@@ -429,6 +487,7 @@ class ResultDestination:
         self.published = True
         self.marker = None
         self.pending_cleanup = False
+        self.evidence_note = ""
         self.lock = None
         self.claimed = False
         self.finalizing = False
@@ -601,8 +660,9 @@ class ResultDestination:
             return self.code
         self.keep_session = True
         reason = f"failed: cannot save answer: {error}; answer left in {answer.parent}"
-        contents = (self.header + f"Result: {header_value(reason)}\nEnd UTC: {utc()}\nExit code: {code}\n").encode(
-            "utf-8", errors="backslashreplace")
+        contents = (self.header + f"Result: {header_value(reason)}\n"
+                    f"Session folder: {header_value(answer.parent)}\n"
+                    f"End UTC: {utc()}\nExit code: {code}\n").encode("utf-8", errors="backslashreplace")
         self.write_terminal(contents, code)
         diagnostic(reason)
         return code
@@ -613,13 +673,17 @@ class ResultDestination:
         name = path.relative_to(self.out.parent).parts[0]
         return (name in (self.out.name, self.out.with_suffix(".log").name,
                          self.out.stem + "-evidence", self.out.stem + ".lock")
-                or name.startswith((self.out.stem + ".attempt-", self.out.stem + ".saving-")))
+                or name.startswith((self.out.stem + ".attempt-", self.out.stem + ".saving-"))
+                or (name.startswith(".saving-")
+                    and re.fullmatch(re.escape(evidence_stage_prefix(self.out.stem)) + r"[a-z0-9_]{8}-evidence",
+                                     name) is not None))
 
     def save(self, header, answer, code):
         if self.saved is not None:
             return
         before, separator, after = header.rpartition("\nExit code:")
-        contents = (before + "\nCleanup: pending" + separator + after).encode(
+        evidence = f"\nEvidence: {header_value(self.evidence_note)}" if self.evidence_note else ""
+        contents = (before + "\nCleanup: pending" + evidence + separator + after).encode(
             "utf-8", errors="backslashreplace") + answer
         self.write(contents)
         self.saved = (header, answer)
@@ -636,6 +700,8 @@ class ResultDestination:
                 if self.pending_cleanup or CLEANUP_FAILURES:
                     cleanup = "failed: " + "; ".join(CLEANUP_FAILURES) if CLEANUP_FAILURES else "ok"
                     status += f"\nCleanup: {header_value(cleanup)}"
+                if self.evidence_note:
+                    status += f"\nEvidence: {header_value(self.evidence_note)}"
                 if self.signal_code is not None:
                     status += f"\nSignal: {self.signal_code - 128}"
                 before, separator, after = header.rpartition("\nExit code:")
@@ -2653,8 +2719,10 @@ def launch(parser, args, result):
             stop_failed = len(CLEANUP_FAILURES) != stop_failures
             if stop_failed:
                 result.keep_session = True
+                if args.role == "verifier":
+                    result.evidence_note = f"left in {evidence_folder(source)}"
                 cleanup_failed("session retention", f"stopping agent failed; session folder kept at {temp}"
-                               + (f"; evidence left in {source}" if args.role == "verifier" else ""))
+                               + (f"; evidence left in {evidence_folder(source)}" if args.role == "verifier" else ""))
             if agent_started and args.role == "verifier":
                 findings = []
                 for label, path, commit, pinned in pinned_sources:
@@ -2672,8 +2740,6 @@ def launch(parser, args, result):
                 if before is None:
                     findings.append("before not applicable")
                 source_check = "; ".join(findings)
-                if stop_failed:
-                    source_check += f"; session {temp}; evidence {source} (saved beside {out})"
                 update_header()
             try:
                 if agent_started:
@@ -2698,15 +2764,17 @@ def launch(parser, args, result):
                         result.save(header, answer_bytes, 4 if source_failed else code)
                         if source_failed:
                             code = 4
-                        evidence = out.with_name(out.stem + "-evidence")
-                        try:
-                            if args.role == "verifier" and not stop_failed:
-                                if not stat.S_ISDIR(source.lstat().st_mode):
-                                    raise OSError(f"non-directory evidence: {source}")
-                                if any(source.iterdir()):
-                                    shutil.copytree(source, evidence, symlinks=True)
-                        except Exception as error:
-                            cleanup_failed(f"evidence copy {evidence}", error)
+                        if args.role == "verifier" and not stop_failed:
+                            evidence = out.with_name(out.stem + "-evidence")
+                            try:
+                                omitted = copy_evidence(source, evidence)
+                                if omitted:
+                                    result.evidence_note = f"omitted {omitted} special entries"
+                            except Exception as error:
+                                result.keep_session = True
+                                result.evidence_note = f"left in {evidence_folder(source)}"
+                                cleanup_failed(f"evidence copy {evidence}", error)
+                                diagnostic(f"Session folder kept at {temp}; evidence left in {evidence_folder(source)}")
                     except Exception as error:
                         if result.saved is not None:
                             raise
@@ -2724,7 +2792,8 @@ def launch(parser, args, result):
             finally:
                 if preflight_log is not None:
                     cleanup_step("preflight log close", preflight_log.close)
-                if not stop_failed:
+                # Registered worktrees can be part of the evidence we're retaining.
+                if not result.keep_session:
                     cleanup_step("session worktrees", cleanup_worktrees, repo, temp)
     finally:
         if CLEANUP_FAILURES is None:
