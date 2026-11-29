@@ -48,16 +48,9 @@ Ask only where the entry's "Deciding" section reserves the decision for the user
 unclear intent; then wait only for that. Change a settled scenario only with a reason recorded in the
 task record and named in the delivery. Never drop or weaken a scenario to make a check pass.
 
-Below the floor, write the short contract instead.
-
 ## Design
 
 Name the problem addressed and the responsibilities the change creates or removes. Take the first
 rung of the ladder that holds. Only for a material choice, compare keeping the approach, a bounded
 repair and restructuring by their cost to build, run, verify and change later. Choose the cheapest
 adequate approach and write the decision in two to four sentences.
-
-## Plan
-
-List the assignments in dependency order, each with its deliverable, acceptance evidence and
-estimate. Name what would make you reassess.

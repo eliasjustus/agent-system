@@ -15,8 +15,8 @@ project-scoped preferences here, at the narrowest scope the user stated.
 
 ## Commit policy
 
-Not set. It is agreed with the user and recorded here with its date. Until it is set, agents do not
-commit.
+Until the user sets another, recorded here with its date: commit locally as you see fit; push and
+publish nothing.
 
 ## How to run and check
 

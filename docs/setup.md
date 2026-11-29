@@ -39,7 +39,8 @@ that default.
 
 1. Fill the generated `goals.md`, `knowledge.md` and `checks.md` in the private root's
    `projects/my-project/` folder, and `user/preferences.md`. Include how to run your project and
-   its checks, and agree a commit policy in `knowledge.md`.
+   its checks, and the commit policy in `knowledge.md` if local commits without pushing are not
+   what you want.
 2. Log in to Claude Code and/or Codex, then start `claude` or `codex` in the target project.
 3. Check that the entry loads, for example with `/context` in a new Claude Code session. If it does not
    appear (older Claude Code versions do not load `AGENTS.md` themselves), create a `CLAUDE.md` in the

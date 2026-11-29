@@ -32,9 +32,10 @@ runners and merge queue; then complexity and upkeep.
 
 1. **Cap the rounds, not the clock.** Write a time range for any task bigger than a quick answer in
    the task record, for the delivery's cost line; times in a task record are UTC read from `date -u`.
-   A candidate gets at most two verifications: after a second failed one, end that repair
-   sequence (`guides/recovery.md`) by narrowing the scope or redesigning, recorded and named in
-   the delivery, or report the blocker. Before starting or briefing a check expected to exceed 5 minutes,
+   A candidate gets at most two verifications, a part two repair sequences, a review one
+   re-review: a second failed verification ends the sequence (`guides/recovery.md`): narrow the
+   scope or redesign, recorded and named in the delivery; a second ended sequence ends the
+   repairs: deliver what is verified, or report the blocker. Before starting or briefing a check expected to exceed 5 minutes,
    write in the task record one line: what it shows passed checks do not; if empty, skip it.
    Stop and wait for the user only when going on needs a decision that "Deciding" reserves for
    them, or adds load on something shared they use (CI, this machine while they work).
@@ -55,7 +56,7 @@ runners and merge queue; then complexity and upkeep.
 
 1. Whoever builds is never the only judge of the work: an independent check covers it. By default,
    each part with fixed checks goes to one builder, who owns it until they pass.
-   Build yourself only for work too small for a brief, a design change during work, or a part
+   Build yourself only for a trial, work too small for a brief, a design change during work, or a part
    a builder returned twice without passing checks.
 2. Above the floor, settle the scenarios, implied cases as well as stated ones, before dependent work.
 3. The verifier receives the user's intent, the scenarios, the exact candidate, how to run it and
@@ -93,15 +94,16 @@ means the changed behavior used as it is used for real, through its real interfa
 a test suite that stands in for them is a narrower check, not this. **Below:** a short contract, written before the first edit, and one
 counterexample you tried; a verifier checks it.
 
-**Judged by eye:** where what is asked is the user's taste in a look, a wording, a name or a feel,
-the user judges it, not a scenario, a challenger or a verifier: separate investigators each draft a
-variant from different references the user gives, and the user picks one before the build.
-What can be right or wrong in it (what must be shown, what must still work) keeps its
-scenarios, checks and evidence.
+**Shown first:** where the user's eye decides (a look, a wording, a name, a feel), or the question
+is whether an idea is worth pursuing, build the cheapest thing that shows it, in variants where
+cheap, and show the user before any scenario, challenger, verifier or hardening. Such a trial
+comes before depth, scenarios and checks: build it yourself, or brief a builder with what it must
+show. It changes no saved data, is not a delivery, and the user is its judge. Only what the user
+keeps gets its depth decided and its scenarios, checks and evidence.
 
 ## Roles and models
 
-- **Orchestrator** (you): the most capable model available. Designs the task, decides depth,
+- **Orchestrator** (you): designs the task, decides depth,
   hands each part to one builder and has a verifier judge the result. Acts at three moments:
   handover, builder return, verifier verdict. While delegated work runs, wait, stay available to
   the user and start nothing the design did not plan.
@@ -129,6 +131,9 @@ it. Ask the user only for:
 - their intent, where the request leaves it unclear;
 - acts outside the project that cannot be taken back (the outward acts in `guides/delivery.md`);
 - their own taste, where no evidence decides.
+
+Ask the moment you learn it blocks, as one proposal with your recommendation; a question only carried in a
+record was never asked.
 
 A known security or data-loss defect never ships: fix it or hold the change; never ask to accept it.
 Before asking anything, re-read the user's preferences: a standing instruction there is the user

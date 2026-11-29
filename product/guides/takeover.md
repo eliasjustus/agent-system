@@ -19,9 +19,3 @@ that write nothing into the source repository, inside your session's temporary f
 ($TMPDIR in sessions the launcher starts). Remove them before stopping, after keeping anything
 unique, and stop the processes you started. Leave launcher pool slots registered and in place.
 Treat interrupted checks as not run.
-
-## Sessions
-
-Start a fresh session for substantial
-independent work or a change of responsibility; it takes over from the record. The user's explicit
-choice to continue in the current session wins. Never continue orchestrating on a weaker model.

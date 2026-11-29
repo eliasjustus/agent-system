@@ -2,8 +2,8 @@
 
 ## Build or hand over
 
-Who builds: the entry's invariant 1. Hand over to **Codex** when outcome, design and acceptance
-checks are settled, otherwise to a **Claude** builder.
+Who builds: the entry's invariant 1. A delegated builder's model: the user's `models.md`, else the
+launcher's default.
 
 ## Briefs
 
@@ -18,17 +18,21 @@ Verifiers, challengers and reviewers run in their own session, using the model n
 
 `python3 {{METHOD}}/run.py --role verifier --family codex --brief <brief> --out <task folder>/results/verifier-1.md --before <baseline commit>`
 
-Run any review on the first verification's candidate, not after; cheaply probe or review before long measurements.
+Run a first review on the first verification's candidate, not after; cheaply probe or review before long measurements.
 
 Challengers and reviewers see uncommitted work too. Give Codex builders and verifiers `--network` or
 `--writable DIR` only when the work needs them. Give each repair sequence its own results folder
-(`guides/recovery.md`). Headers record session inputs; result files decide completion.
+(`guides/recovery.md`).
 See `run.py --help` and Agent System's launcher reference (github.com/eliasjustus/agent-system/blob/main/docs/launcher.md).
-Read reviews in full before relaying or summarising.
+Read reviews in full before relaying or summarising. A review gets one re-review, of the fixes and
+what changed since; a corrected sentence goes there, not to a verifier. What is must-fix after it
+is fixed and named in the delivery without a third review, except where data loss, weakened
+security or missing evidence for such a scenario is at stake: that is reviewed again before
+delivery. This limits reviews, never the verification a changed candidate
+needs.
 
 A readme's, report's or design's statements are not a verifier's scenarios: a reviewer of a text
 lists every one its sources do not support, at once.
-A corrected sentence starts no new verification: the reviewer rechecks it.
 
 Without the launcher: a detached worktree at the exact committed candidate
 (`git worktree add --detach <checkout> <commit>`), `.agents/preflight` first if present
@@ -58,8 +62,7 @@ the result then sits until the timer.
 
 Wait on the outcome, not on one hoped-for state: a pull request whose required check failed stays
 open with auto-merge on. Use the project's own wait command where it has one. When it ends, for
-any reason, read why, act, and arm the next wait if something is still pending. Tell the user what changed for them; an unchanged state or a question
-already asked is not news (see `guides/delivery.md`).
+any reason, read why, act, and arm the next wait if something is still pending.
 
 ## After each delegation
 
