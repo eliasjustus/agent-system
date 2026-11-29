@@ -26,8 +26,8 @@ Scenarios or contract: <the agreed list, IDs and text>
 Why: <need and design promises>
 Assignment: <bounded part owned>
 Left out: <exclusions>
-Acceptance checks: <checks written first: path and command; otherwise commands or observations and
-expected results; for repairs, reproducer route or why it cannot run>
+Acceptance checks: <commands or observations and expected results; for repairs, reproducer route
+or why it cannot run>
 Estimate: <time range>
 Proven failures: <approaches an earlier builder proved fail, or none>
 ```
@@ -65,13 +65,10 @@ Deliver: <IDs and text>
 Must not break: <IDs and text>
 Candidate: <committed candidate>   Baseline: <commit, read from Git at launch, or none>
 Start the system: <commands, ports, data>
-Checks written first: <your kept copy and how to run it, or none>
 Evidence folder: named by the launcher
 ```
 
-Never add the builder's report, rationale or an explanation of the diff. To have the checks
-written first, give the baseline as the candidate, no baseline, and the line `Nothing is built
-yet: write the checks (contract: Checks first).`
+Never add the builder's report, rationale or an explanation of the diff.
 
 ## Reviewer
 

@@ -8,13 +8,13 @@ You install it into a project. From then on, the agent you talk to:
 1. Says back what it understood where your request leaves room, and writes
    down what "done" means before it edits anything.
 2. Decides how careful to be. Three kinds of work get scenarios agreed up
-   front, a second session hunting for missing cases, and checks written
-   before the build: a change to saved data; installing, starting, stopping,
-   upgrading, migrating or cleaning up the product, or changing how that is
-   done; and a wrong result that crosses a process or state boundary. So
-   does anything it cannot place. Everything else gets a short contract.
+   front and a second session hunting for missing cases: a change to saved
+   data; installing, starting, stopping, upgrading, migrating or cleaning up
+   the product, or changing how that is done; and a wrong result that crosses
+   a process or state boundary. So does anything it cannot place. Everything
+   else gets a short contract.
 3. By default hands the build to a builder session, and the result to a
-   verifier session. The verifier gets your request, the checks and the
+   verifier session. The verifier gets your request, the scenarios and the
    committed code, never the builder's explanation. What your eye decides,
    or whether an idea is worth pursuing, you see first.
 4. After two failed verifications narrows or redesigns once, then stops.

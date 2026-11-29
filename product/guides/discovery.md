@@ -32,7 +32,6 @@ Draft them yourself, never the builder.
 - Mark each **deliver** or **must not break**. Must not break is only for behavior that works today.
 - Then run the challenger (`guides/handover.md`) and adopt or reject each of its cases with a
   reason; reject one that widens the outcome beyond the request.
-- Then have the checks written, before the build (`guides/handover.md`).
 
 ## Tell the user once, then proceed
 

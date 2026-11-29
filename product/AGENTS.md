@@ -57,7 +57,8 @@ runners and merge queue; then complexity and upkeep.
 1. Whoever builds is never the only judge of the work: an independent check covers it. By default,
    each part with fixed checks goes to one builder, who owns it until they pass.
    Build yourself only for a trial, work too small for a brief, a design change during work, or a part
-   a builder returned twice without passing checks.
+   a builder returned twice without passing checks. Whoever builds never changes a check: one that
+   looks wrong goes to `guides/recovery.md`.
 2. Above the floor, settle the scenarios, implied cases as well as stated ones, before dependent work.
 3. The verifier receives the user's intent, the scenarios, the exact candidate, how to run it and
    the rules. Commit the candidate before verifying; untracked files are excluded and named by
@@ -87,8 +88,7 @@ Answer each yes, no or unknown with the file or behavior that decides it, never 
 Unresolved consequential uncertainty means above. File count, wording and research alone never do.
 Decide again when an analysis turns into building or a repair touches saved state.
 
-**Above:** settled scenarios, a challenger, checks written before the build,
-verification on the real system;
+**Above:** settled scenarios, a challenger, verification on the real system;
 skipping one is a departure, recorded with its reason and named in the delivery. The real system
 means the changed behavior used as it is used for real, through its real interface and processes;
 a test suite that stands in for them is a narrower check, not this. **Below:** a short contract, written before the first edit, and one
