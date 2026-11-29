@@ -6532,17 +6532,19 @@ subprocess.check_output = fail
         self.assertFalse(record["models_present"])
         self.assertEqual(record["status"], "")
 
-    def test_LO_S12_readme_documents_list_override_and_hook(self):
-        readme = (ROOT / "docs" / "launcher.md").read_text()
-        for phrase in ("review-leave-out.txt", "--full-checkout", "skips the Git post-checkout hook"):
-            self.assertIn(phrase, readme)
+    def test_LO_S12_launcher_reference_documents_list_override_and_hook(self):
+        reference = (ROOT / "docs" / "launcher.md").read_text()
+        for phrase in ("review-leave-out.txt",
+                       "Also use `--full-checkout` whenever a Claude check needs all files",
+                       "skips the Git post-checkout hook"):
+            self.assertIn(phrase, reference)
 
-    def test_POOL_R7_readme_documents_orphan_pool_cleanup_and_full_fallback(self):
-        readme = (ROOT / "README.md").read_text() + (ROOT / "docs" / "launcher.md").read_text()
-        for phrase in ("full temporary checkout", "more than **7 days**",
-                       "pools of moved or deleted repositories", "more than **14 days**",
-                       "git worktree prune"):
-            self.assertIn(phrase, readme)
+    def test_POOL_R7_docs_document_orphan_pool_cleanup_and_full_fallback(self):
+        self.assertIn("full temporary checkout", (ROOT / "docs" / "launcher.md").read_text())
+        setup = (ROOT / "docs" / "setup.md").read_text()
+        for phrase in ("more than **7 days**", "pools of moved or deleted repositories",
+                       "more than **14 days**", "git worktree prune"):
+            self.assertIn(phrase, setup)
 
     def test_S4_old_python_refused_before_writes_or_launch(self):
         for script in ("setup.py", "run.py"):
@@ -11607,15 +11609,16 @@ class MethodSizeTest(unittest.TestCase):
 
 
 class ReadmeSizeTest(unittest.TestCase):
-    # The README says what this is and how to set it up; what the launcher does in every case
-    # belongs in docs/launcher.md. Raising this is a reviewed decision in the pull request.
-    BUDGET = 2020
+    # The README says what this is, how it differs from a plain agent, what it rests on and how to
+    # install it. Launcher behaviour belongs in docs/launcher.md, setup detail in docs/setup.md.
+    # Raising this is a reviewed decision in the pull request.
+    BUDGET = 1145
 
     def test_readme_stays_within_its_word_budget(self):
         words = len((ROOT / "README.md").read_text().split())
         self.assertLessEqual(words, self.BUDGET,
                              f"README has {words} words, budget {self.BUDGET}: launcher behaviour "
-                             "goes to docs/launcher.md")
+                             "goes to docs/launcher.md, setup detail to docs/setup.md")
 
 
 class CountTest(unittest.TestCase):

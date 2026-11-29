@@ -2,7 +2,8 @@
 
 What `run.py`, the optional launcher, does in every case: starting and waiting for sessions, what
 each role may read and write, verifier checkouts, limits, storage, project worker notes, counting
-sessions and environment variables. Setup and first use are in the [README](../README.md).
+sessions and environment variables. Installing, upgrading, removing a pool and what each launch
+cleans up are in [setup.md](setup.md).
 
 Write a bounded brief outside the repository, then run from the target project, for example:
 

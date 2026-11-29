@@ -37,8 +37,8 @@ first; or report the blocker. A failure
 of the environment, contention or a flaky check is not a failed verification: retry, with the
 reason. The launcher refuses a third verifier launch into one results folder (the `--out`
 directory) unless `round-decision.md` there, holding that decision, is newer than the newest
-counted result. It checks the file, not the decision's contents (what counts: the Agent System
-README). Each later verification needs a newer decision.
+counted result. It checks the file, not the decision's contents (what counts: Agent System's
+launcher reference). Each later verification needs a newer decision.
 
 After a repair, independently rerun the reproducer, the affected must-not-break checks and the required
 checks on the repaired candidate. Close a finding with recheck evidence or with evidence it was
