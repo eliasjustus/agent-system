@@ -45,13 +45,6 @@ Read-only investigations run likewise with `--role investigator`: in the reposit
 records when needed. Add `--web` for web research: private records are then hidden, but readable
 files can leave the machine, so never for projects whose files must stay local.
 
-## Checks first (above the floor)
-
-Before the build, launch a verifier on the baseline (`--before none`, its own results folder) with
-the checks-first line in its brief. Treat the cases it adds like a challenger's. Keep its checks,
-and name a copy outside the private folder in the builder's brief and the judging verifier's, or
-that none could be written. Whoever builds never changes a check: a builder brings one it thinks wrong back to you.
-
 ## Long work
 
 Before repeating

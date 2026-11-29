@@ -87,8 +87,7 @@ Answer each yes, no or unknown with the file or behavior that decides it, never 
 Unresolved consequential uncertainty means above. File count, wording and research alone never do.
 Decide again when an analysis turns into building or a repair touches saved state.
 
-**Above:** settled scenarios, a challenger, checks written before the build,
-verification on the real system;
+**Above:** settled scenarios, a challenger, verification on the real system;
 skipping one is a departure, recorded with its reason and named in the delivery. The real system
 means the changed behavior used as it is used for real, through its real interface and processes;
 a test suite that stands in for them is a narrower check, not this. **Below:** a short contract, written before the first edit, and one

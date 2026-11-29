@@ -33,7 +33,7 @@ cases to the scenarios and the checks before the repair.
 
 A second failed verification ends the repair sequence, and a table of cases does not continue it.
 After a part's first ended sequence: redesign or narrow the scope, with its reason, named in the
-delivery, and have new checks written first; or report the blocker. After its second: no further
+delivery; or report the blocker. After its second: no further
 repair; deliver only what is verified, with what is unmet, or report the blocker. A failure
 of the environment, contention or a flaky check is not a failed verification: retry, with the
 reason. The launcher refuses a third verifier launch into one results folder (the `--out`
