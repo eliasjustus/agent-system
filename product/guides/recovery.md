@@ -31,29 +31,23 @@ returns that part to it; new machinery needs a scenario the baseline cannot meet
 failure belongs to a class of cases (a race, a late or stale reply, a reload), add its neighbouring
 cases to the scenarios and the checks before the repair.
 
-A second failed verification ends the repair sequence, and a table of cases does not continue it:
-redesign or narrow the scope, with its reason, named in the delivery, and have new checks written
-first; or report the blocker. A failure
+A second failed verification ends the repair sequence, and a table of cases does not continue it.
+After a part's first ended sequence: redesign or narrow the scope, with its reason, named in the
+delivery, and have new checks written first; or report the blocker. After its second: no further
+repair; deliver only what is verified, with what is unmet, or report the blocker. A failure
 of the environment, contention or a flaky check is not a failed verification: retry, with the
 reason. The launcher refuses a third verifier launch into one results folder (the `--out`
 directory) unless `round-decision.md` there, holding that decision, is newer than the newest
-counted result. It checks the file, not the decision's contents (what counts: Agent System's
-launcher reference). Each later verification needs a newer decision.
+counted result (what counts: Agent System's launcher reference). Each later verification needs a
+newer decision.
 
 After a repair, independently rerun the reproducer, the affected must-not-break checks and the required
 checks on the repaired candidate. Close a finding with recheck evidence or with evidence it was
 mistaken.
 
-## Retry only with a purpose
-
-A changed hypothesis, a restored prerequisite or an uncertainty to resolve. One cheap retry of a
-plausibly transient failure is fine; keep both results. Repeated identical failures call for a
-different method, not more retries.
-
 ## Continue or stop
 
 Ordinary technical recovery needs no approval. If recovery cannot finish now, write down the blocker
-and what would let it resume, and deliver a reviewable candidate or a verified subset with its
-known gaps. Reducing scope is your decision, recorded with its reason and named in the delivery as a
+and what would let it resume, and deliver a verified subset with its known gaps. Reducing scope is your decision, recorded with its reason and named in the delivery as a
 limit; it never turns missing verification into a pass. The cap on verifications never relaxes
 an invariant or a scenario: stop and report instead.

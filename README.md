@@ -15,9 +15,9 @@ You install it into a project. From then on, the agent you talk to:
    does anything it cannot place. Everything else gets a short contract.
 3. By default hands the build to a builder session, and the result to a
    verifier session. The verifier gets your request, the checks and the
-   committed code, never the builder's explanation. What is purely your
-   taste, you judge.
-4. Stops repairing after two failed verifications and narrows or redesigns.
+   committed code, never the builder's explanation. What your eye decides,
+   or whether an idea is worth pursuing, you see first.
+4. After two failed verifications narrows or redesigns once, then stops.
 5. Tells you what changed for you, what was not met, and what it decided on
    your behalf, so you can reverse it.
 
@@ -37,7 +37,7 @@ read November 2026.)
 | What "done" means | Decided inside the loop as it goes. | Written down before the first edit. |
 | Review | `/code-review` runs in a fresh subagent when you type it or ask. | Every change is checked by a separate session that never sees the builder's conversation. |
 | How careful | Same loop for everything; plan mode if you switch it on. | Three questions decide: saved data; installing, starting, stopping, upgrading, migrating or cleaning up the product, or changing how that is done; a wrong result across a process or state boundary. |
-| Failed fixes | Advice to you: "after two failed corrections run /clear". | A rule for the agent: after two failed verifications it narrows or redesigns. |
+| Failed fixes | Advice to you: "after two failed corrections run /clear". | A rule for the agent: after two failed verifications it narrows or redesigns, once. |
 | After compaction | Root CLAUDE.md and auto memory are reloaded; instructions given only in conversation can be lost. | Goals, project knowledge and the task record are files and are reread. |
 | Subagent model | The parent's model unless one is named. | Named in the call or the agent's definition. |
 
@@ -112,10 +112,10 @@ Sources from September to November 2026, with the ones that cut against.
 
 ## Does it work
 
-The sources above support the ideas, not this particular set of instructions.
+The sources above support the ideas, not this set of instructions.
 I use it on my own projects and have changed it more than fifty times since
 October 2026, each time because a task went wrong in a way a rule could
-prevent. That is all the evidence there is. No comparison against a plain
+prevent. No comparison against a plain
 agent has been run, and most rules' effects are forecasts, not measurements.
 It costs extra sessions: by default a builder and a verifier per change,
 more for careful ones.

@@ -2,7 +2,8 @@
 
 For a study that asks which approaches exist and which to pursue, where the answer decides a design
 or the next experiments. A routine choice inside a step (a library, a flag, a known fix) follows the
-ordinary rungs instead.
+ordinary rungs instead; a question a look-up and a trial answer (does this exist, can this tool do
+it) is looked up, tried and shown.
 
 The session holding the study keeps the notes and the ledger, downloads and runs experiments; an
 investigator may run part of the survey within its role and returns rows for the notes.
@@ -25,7 +26,7 @@ investigator may run part of the survey within its role and returns rows for the
    parameter change of a tried line is not new. At least one line not known before, or "none found"
    with the queries.
 5. Count per area from the log (open searches, full texts, candidates), write the counts, then
-   `Direction chosen: <UTC>`. The order cannot be repaired afterwards.
+   `Direction chosen: <UTC>`.
 
 Statements about the literature ("nothing exists", "only", "no newer") need three differently worded
 searches, one in a more thorough mode where the tool has one; otherwise say what the search returned.

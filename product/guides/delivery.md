@@ -8,7 +8,7 @@ written down as open work.
 
 ## Proof
 
-The delivery record is the pull request, or the task record where the project has none. Where the
+The delivery record is the pull request, or the task record where the delivery has none. Where the
 project has its own publication rules (for example, proof in a review comment rather than the pull
 request body), they decide where each part goes:
 
@@ -23,7 +23,7 @@ request body), they decide where each part goes:
    pull requests, agent sessions).
 
 A failed scenario stays failed here. You may ship with it or narrow the outcome when you can judge
-that better than the user, except that a known security or data-loss defect never ships. List every
+that better than the user, except that a known security or data-loss defect, or such a scenario left unverified, never ships. List every
 scenario that did not pass (failed, inconclusive or unverified) with its owner and why it ships. A pass of a narrower check (one component, test intent, a partial
 recheck) is named as such and is not the scenario passing. A user decision applied to another task
 keeps its conditions.
@@ -51,23 +51,21 @@ One message, at most about 250 words, in plain language:
 4. **Limits.**
 5. **Decisions I made**, if any, each with its reason, so the user can reverse it.
 
-Ask nothing: the request, or the user's merge where the project leaves merging to them, is the
-sign-off. A decision the entry reserves for the user is asked before acting, not here.
+Ask nothing (the entry's invariant 7). A decision the entry reserves for the user is asked before
+acting, not here.
 
-Never promise future behavior. Settle interpretation before building, or
-state it as a limit the user can correct. Leave out internal bookkeeping.
+Never promise future behavior. Leave out internal bookkeeping.
 
 **Outward acts need the user's yes:** merging into a default branch where the project's knowledge
 does not allow it, releases and tags, sending mail, sharing files, deleting a repository, changing
 secrets, making something public. Commit and merge only as the project's commit policy says; if none
-is recorded, do not commit and say so.
+is recorded (an old template's "Not set" is none), commit locally and push nothing.
 
 ## On the verdict
 
-Record the sign-off, then finish as for accepted work. Where a reserved question
-is still open, keep only that change waiting (a draft pull request, the question in the task
-record's `Open for user`) and carry on with the rest. Ask it once, one question, never a list; if the
-user was away, in their next conversation. Do not repeat it, such as after a background result,
+Where a reserved question
+is still open, keep only that change waiting (a draft pull request where pushing is allowed, the question in the task
+record's `Open for user`) and carry on with the rest. Ask it once, one question, never a list. Do not repeat it, such as after a background result,
 unless the user returns to it or its evidence changes. A question several sessions share is asked
 by the session that owns it. Record the reply word for word with the date.
 
@@ -81,14 +79,12 @@ by the session that owns it. Record the reply word for word with the date.
 - **Reported wrong later:** reopen the same task record with a new candidate (and a new pull
   request where the project uses them), and add a dated line under the delivery it escaped from
 saying what was missed.
-- **Changes requested:** continue under the same task record and the same pull request or a
-  follow-up under the same number.
 
 ## Findings
 
 A problem with the project's knowledge or checks goes into `findings/` in the project's private
 folder (`templates/finding.md`). A problem with the method is recorded there as a finding, marked
-`core`, and may also be reported to the method's upstream repository. Record the evidence, then
+`core`. Record the evidence, then
 continue the product work. A method change made from findings names the failure it addresses and
 prefers a check or a tool over new prose; added text replaces or removes at least as much, unless
 the change says why it cannot. The challenger and checks written first answer what today's models miss:
