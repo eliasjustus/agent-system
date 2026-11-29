@@ -7,11 +7,12 @@ You install it into a project. From then on, the agent you talk to:
 
 1. Says back what it understood where your request leaves room, and writes
    down what "done" means before it edits anything.
-2. Decides how careful to be. A change to saved data, an install, upgrade,
-   migration or cleanup, or a wrong result that crosses a process or state
-   boundary gets scenarios agreed up front, a second session hunting for
-   missing cases, and checks written before the build. So does anything it
-   cannot place. Everything else gets a short contract.
+2. Decides how careful to be. A change to saved data, a change to how the
+   product is installed, started, stopped, upgraded, migrated or cleaned up,
+   or a wrong result that crosses a process or state boundary gets scenarios
+   agreed up front, a second session hunting for missing cases, and checks
+   written before the build. So does anything it cannot place. Everything
+   else gets a short contract.
 3. By default hands the build to a builder session, and the result to a
    verifier session. The verifier gets your request, the checks and the
    committed code, never the builder's explanation. What is purely your
@@ -35,7 +36,7 @@ read November 2026.)
 | Unclear request | Starts in auto mode, which "nudges Claude to keep working without stopping for clarifying questions". It interviews you if you ask. | Says its reading back in two or three lines and asks, wherever the request leaves room. |
 | What "done" means | Decided inside the loop as it goes. | Written down before the first edit. |
 | Review | `/code-review` runs in a fresh subagent when you type it or ask. | Every change is checked by a separate session that never sees the builder's conversation. |
-| How careful | Same loop for everything; plan mode if you switch it on. | Three questions decide: saved data; installing, upgrading, migrating or cleaning up; a wrong result across a process or state boundary. |
+| How careful | Same loop for everything; plan mode if you switch it on. | Three questions decide: saved data; how the product is installed, started, stopped, upgraded, migrated or cleaned up; a wrong result across a process or state boundary. |
 | Failed fixes | Advice to you: "after two failed corrections run /clear". | A rule for the agent: after two failed verifications it narrows or redesigns. |
 | After compaction | Root CLAUDE.md and auto memory are reloaded; instructions given only in conversation can be lost. | Goals, project knowledge and the task record are files and are reread. |
 | Subagent model | The parent's model unless one is named. | Named in the call or the agent's definition. |

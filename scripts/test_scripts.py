@@ -11612,7 +11612,7 @@ class ReadmeSizeTest(unittest.TestCase):
     # The README says what this is, how it differs from a plain agent, what it rests on and how to
     # install it. Launcher behaviour belongs in docs/launcher.md, setup detail in docs/setup.md.
     # Raising this is a reviewed decision in the pull request.
-    BUDGET = 1193
+    BUDGET = 1208
 
     def test_readme_stays_within_its_word_budget(self):
         words = len((ROOT / "README.md").read_text().split())
