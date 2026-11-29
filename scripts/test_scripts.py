@@ -6535,7 +6535,7 @@ subprocess.check_output = fail
     def test_LO_S12_launcher_reference_documents_list_override_and_hook(self):
         reference = (ROOT / "docs" / "launcher.md").read_text()
         for phrase in ("review-leave-out.txt",
-                       "Also use `--full-checkout` whenever a Claude check needs all files",
+                       "Also use `--full-checkout` whenever a Claude check needs all files; it skips reading the list.",
                        "skips the Git post-checkout hook"):
             self.assertIn(phrase, reference)
 
@@ -11612,7 +11612,7 @@ class ReadmeSizeTest(unittest.TestCase):
     # The README says what this is, how it differs from a plain agent, what it rests on and how to
     # install it. Launcher behaviour belongs in docs/launcher.md, setup detail in docs/setup.md.
     # Raising this is a reviewed decision in the pull request.
-    BUDGET = 1145
+    BUDGET = 1193
 
     def test_readme_stays_within_its_word_budget(self):
         words = len((ROOT / "README.md").read_text().split())

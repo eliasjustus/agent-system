@@ -7,19 +7,22 @@ You install it into a project. From then on, the agent you talk to:
 
 1. Says back what it understood where your request leaves room, and writes
    down what "done" means before it edits anything.
-2. Decides how careful to be. A change to saved data, an install or upgrade,
-   or a bug that crosses a process boundary gets scenarios agreed up front, a
-   second session hunting for missing cases, and checks written before the
-   build. Everything else gets a short contract.
-3. Hands the build to a builder session and the result to a verifier session.
-   The verifier gets your request, the checks and the committed code, never
-   the builder's explanation.
+2. Decides how careful to be. A change to saved data, an install, upgrade,
+   migration or cleanup, or a wrong result that crosses a process or state
+   boundary gets scenarios agreed up front, a second session hunting for
+   missing cases, and checks written before the build. So does anything it
+   cannot place. Everything else gets a short contract.
+3. By default hands the build to a builder session, and the result to a
+   verifier session. The verifier gets your request, the checks and the
+   committed code, never the builder's explanation. What is purely your
+   taste, you judge.
 4. Stops repairing after two failed verifications and narrows or redesigns.
 5. Tells you what changed for you, what was not met, and what it decided on
    your behalf, so you can reverse it.
 
 Its notes (project goals, what it learned, one record per task) live in a
-folder outside the repository. None of it lands in your commits.
+private folder. Keep that folder outside the repository and none of it lands
+in your commits.
 
 ## How this differs from a default Claude Code
 
@@ -31,8 +34,8 @@ read November 2026.)
 |---|---|---|
 | Unclear request | Starts in auto mode, which "nudges Claude to keep working without stopping for clarifying questions". It interviews you if you ask. | Says its reading back in two or three lines and asks, wherever the request leaves room. |
 | What "done" means | Decided inside the loop as it goes. | Written down before the first edit. |
-| Review | `/code-review` runs in a fresh subagent when you type it or ask. | Every change is judged by a separate session that never sees the builder's conversation. |
-| How careful | Same loop for everything; plan mode if you switch it on. | Three questions decide: saved data, install or upgrade, a bug across a process boundary. |
+| Review | `/code-review` runs in a fresh subagent when you type it or ask. | Every change is checked by a separate session that never sees the builder's conversation. |
+| How careful | Same loop for everything; plan mode if you switch it on. | Three questions decide: saved data; installing, upgrading, migrating or cleaning up; a wrong result across a process or state boundary. |
 | Failed fixes | Advice to you: "after two failed corrections run /clear". | A rule for the agent: after two failed verifications it narrows or redesigns. |
 | After compaction | Root CLAUDE.md and auto memory are reloaded; instructions given only in conversation can be lost. | Goals, project knowledge and the task record are files and are reread. |
 | Subagent model | The parent's model unless one is named. | Named in the call or the agent's definition. |
@@ -44,9 +47,10 @@ read November 2026.)
   templates hang off it. A test caps the whole text at about 8,700 words.
 - `scripts/setup.py`: copies the instructions to `~/.local/share/agent-method`
   and writes an `AGENTS.md` into your project.
-- `scripts/run.py`: optional. Starts a verifier or reviewer in its own checkout
-  of the exact commit, with the notes folder hidden from it. Verifiers need
-  Linux. [Reference](docs/launcher.md).
+- `scripts/run.py`: optional. Starts a verifier in its own checkout of the
+  exact commit, or a reviewer on a snapshot of the work as it stands,
+  uncommitted changes included, each with the notes folder hidden from it.
+  Verifiers need Linux. [Reference](docs/launcher.md).
 
 ## Install
 
@@ -112,8 +116,8 @@ I use it on my own projects and have changed it more than fifty times since
 October 2026, each time because a task went wrong in a way a rule could
 prevent. That is all the evidence there is. No comparison against a plain
 agent has been run, and most rules' effects are forecasts, not measurements.
-It costs extra sessions: at least one verifier per change, more for careful
-ones.
+It costs extra sessions: by default a builder and a verifier per change,
+more for careful ones.
 
 ## Status
 
