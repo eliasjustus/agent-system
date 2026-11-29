@@ -13,10 +13,13 @@ investigator may run part of the survey within its role and returns rows for the
    pointer, date); start it if missing. Name the areas, and per area write what you already know.
 2. Survey each area: at least three open searches worded as the problem, naming no paper, tool,
    product or author and not built around a known method; then named look-ups; at least one source
-   read as full text. Queries hold nothing about the user or the project.
+   read as full text. Queries hold nothing about the user or the project. One row per area says
+   how earlier attempts at the same thing were received, with a figure and its date, or names the
+   searches that found none.
 3. Reading levels, only these: *full text* (downloaded and read as text; the row says which parts),
    *page summary*, *search summary*. A proposal rests only on full text. Download and read in
-   separate short commands, so the log shows both.
+   separate short commands, so the log shows both. Every source's row carries the source's date; a
+   claim about what AI models or tools can do rests on sources from the last three months.
 4. Per area at least three structurally different candidate lines, each marked *known before*,
    *found in the survey* (with its source) or *own idea*, and checked against the ledger: a
    parameter change of a tried line is not new. At least one line not known before, or "none found"

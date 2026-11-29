@@ -93,6 +93,12 @@ means the changed behavior used as it is used for real, through its real interfa
 a test suite that stands in for them is a narrower check, not this. **Below:** a short contract, written before the first edit, and one
 counterexample you tried; a verifier checks it.
 
+**Judged by eye:** where what is asked is the user's taste in a look, a wording, a name or a feel,
+the user judges it, not a scenario, a challenger or a verifier: separate investigators each draft a
+variant from different references the user gives, and the user picks one before the build.
+What can be right or wrong in it (what must be shown, what must still work) keeps its
+scenarios, checks and evidence.
+
 ## Roles and models
 
 - **Orchestrator** (you): the most capable model available. Designs the task, decides depth,
@@ -103,6 +109,8 @@ counterexample you tried; a verifier checks it.
   preferences folder; without one, any available model. Each runs in its own session with no author context, on its own committed
   checkout for verification; Codex challengers and reviewers read their snapshot through Git.
 - **Investigator:** research, analysis or a design draft that changes nothing.
+- **Host subagents:** one you start without naming a model may run on yours. Name its model, from
+  the user's `models.md` where there is one, in the call or in the agent's definition.
 
 ## Guides: read each at its moment
 
