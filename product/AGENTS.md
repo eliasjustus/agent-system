@@ -92,7 +92,9 @@ Decide again when an analysis turns into building or a repair touches saved stat
 skipping one is a departure, recorded with its reason and named in the delivery. The real system
 means the changed behavior used as it is used for real, through its real interface and processes;
 a test suite that stands in for them is a narrower check, not this. **Below:** a short contract, written before the first edit, and one
-counterexample you tried; a verifier checks it.
+counterexample you tried; a verifier checks it. Either way, before the first verification each
+promise names its inputs, who produces them and which producers are not trusted; a sweeping one
+("every file it accepts") is checked on every such input, whoever produces it.
 
 **Shown first:** where the user's eye decides (a look, a wording, a name, a feel), or the question
 is whether an idea is worth pursuing, build the cheapest thing that shows it, in variants where

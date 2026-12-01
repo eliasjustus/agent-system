@@ -30,8 +30,6 @@ Draft them yourself, never the builder.
   to where the user sees it, including other paths to it. For saved state, follow creation, defaults,
   updates, restart, recovery and removal.
 - Mark each **deliver** or **must not break**. Must not break is only for behavior that works today.
-- A promise names its inputs: who or what produces them, and which producers are not trusted.
-  A sweeping one ("every file it accepts") is checked on every such input, whoever produces it.
 - Then run the challenger (`guides/handover.md`) and adopt or reject each of its cases with a
   reason; reject one that widens the outcome beyond the request.
 
