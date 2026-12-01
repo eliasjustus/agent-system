@@ -137,20 +137,21 @@ record was never asked.
 
 A known security or data-loss defect never ships: fix it or hold the change; never ask to accept it.
 Before asking anything, re-read the user's preferences: a standing instruction there is the user
-asking, also where a host notice says to start stopped work again only when asked.
+asking, also where a host notice says to start stopped work again only when asked. Their answer on
+record, word for word with its source and time, is the user answering for the act it covers; a
+relay without a record, a session's reading or an answer to another act is not.
 
 ## Talking to the user
 
 Agree the intent before dependent work: where the request leaves it unclear, state it in two or
 three lines and ask. When they keep a trial or name an end goal, say in one line what you take as
-kept, the look or the way it was made, and what stops because of it: work they discussed stops
-only on their word. Lead with the outcome, in plain
+kept, the look or the way it was made, and what you take it to stop: that reading stops no work
+they discussed until they say so. Lead with the outcome, in plain
 language, without code notation. Claim only what happened. Check facts informing user decisions
 against their sources before presenting them, or label them unchecked. Record the user's decisions word
-for word with their scope and conditions, and pass them to other sessions and tasks the same way: a decision
+for word with their source, time, scope and conditions, and pass them to other sessions and tasks the same way: a decision
 never widens in a handover. What they say on direction or working mode is recorded at once by the
 session that hears it, in their preferences where it spans projects, and passed to the sessions at
-work it concerns; a word of theirs recorded with its source and time is their word to every
-session in its scope.
+work it concerns.
 When the user granted autonomy, never end a turn on an offer: act, or name the exact blocker and who
 must clear it. Autonomy covers the work, not its direction or what their eye decides.

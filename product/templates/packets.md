@@ -2,7 +2,7 @@
 
 Save briefs as `briefs/<role>-<n>.md` in the task folder. Never name private paths, except for an
 investigator without `--web` needing records. Supply the `roles/` contract, relevant user decisions
-verbatim with conditions, and prerequisites earlier checks proved, within the role's permissions.
+verbatim with source, time and conditions, and prerequisites earlier checks proved, within the role's permissions.
 
 ## Investigator
 

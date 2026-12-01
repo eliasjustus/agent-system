@@ -25,8 +25,7 @@ request body), they decide where each part goes:
 A failed scenario stays failed here. You may ship with it or narrow the outcome when you can judge
 that better than the user, except that a known security or data-loss defect, or such a scenario left unverified, never ships. List every
 scenario that did not pass (failed, inconclusive or unverified) with its owner and why it ships. A pass of a narrower check (one component, test intent, a partial
-recheck) is named as such and is not the scenario passing. A user decision applied to another task
-keeps its conditions.
+recheck) is named as such and is not the scenario passing.
 
 A change meant to save cost or time names the number it should move, by how much, who measures it
 and when; until that measurement on the work it is meant to improve, deliver it as "forecast,
