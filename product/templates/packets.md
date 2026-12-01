@@ -63,6 +63,7 @@ You are a verifier. Follow the verifier contract and the verification guide.
 The user asked, in their words: "<exact words>"
 Deliver: <IDs and text>
 Must not break: <IDs and text>
+Inputs come from: <who or what produces each input, and which producers are not trusted>
 Candidate: <committed candidate>   Baseline: <commit, read from Git at launch, or none>
 Start the system: <commands, ports, data>
 Evidence folder: named by the launcher

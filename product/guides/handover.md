@@ -13,8 +13,7 @@ done, not how to build.
 
 ## Run reviews
 
-Verifiers, challengers and reviewers run in their own session, using the model named in the user's
-`models.md`, through the launcher:
+Verifiers, challengers and reviewers run through the launcher:
 
 `python3 {{METHOD}}/run.py --role verifier --family codex --brief <brief> --out <task folder>/results/verifier-1.md --before <baseline commit>`
 

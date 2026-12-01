@@ -80,7 +80,7 @@ task is **above the floor** if any of these holds:
 - **Boundary failure:** a reported wrong result crosses a process or state boundary, or differs
   between paths such as live and reloaded, or first and later processing.
 - **Saved state:** it changes the meaning, defaults, identity, ownership, retention or recovery of
-  data kept between runs.
+  data kept between runs. A store that can be remade in full from its sources is not saved state.
 - **Transition:** it changes or carries out installing, upgrading, starting, stopping, releasing,
   recovering, migrating or cleaning up the product or its environment.
 
@@ -142,10 +142,15 @@ asking, also where a host notice says to start stopped work again only when aske
 ## Talking to the user
 
 Agree the intent before dependent work: where the request leaves it unclear, state it in two or
-three lines and ask. Lead with the outcome, in plain
+three lines and ask. When they keep a trial or name an end goal, say in one line what you take as
+kept, the look or the way it was made, and what stops because of it: work they discussed stops
+only on their word. Lead with the outcome, in plain
 language, without code notation. Claim only what happened. Check facts informing user decisions
 against their sources before presenting them, or label them unchecked. Record the user's decisions word
 for word with their scope and conditions, and pass them to other sessions and tasks the same way: a decision
-never widens in a handover.
+never widens in a handover. What they say on direction or working mode is recorded at once by the
+session that hears it, in their preferences where it spans projects, and passed to the sessions at
+work it concerns; a word of theirs recorded with its source and time is their word to every
+session in its scope.
 When the user granted autonomy, never end a turn on an offer: act, or name the exact blocker and who
-must clear it.
+must clear it. Autonomy covers the work, not its direction or what their eye decides.
