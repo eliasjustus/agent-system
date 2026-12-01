@@ -94,7 +94,7 @@ means the changed behavior used as it is used for real, through its real interfa
 a test suite that stands in for them is a narrower check, not this. **Below:** a short contract, written before the first edit, and one
 counterexample you tried; a verifier checks it. Either way, before the first verification each
 promise names its inputs, who produces them and which producers are not trusted; a sweeping one
-("every file it accepts") is checked on every such input, whoever produces it.
+("every file it accepts") holds for every such input, whoever produces it.
 
 **Shown first:** where the user's eye decides (a look, a wording, a name, a feel), or the question
 is whether an idea is worth pursuing, build the cheapest thing that shows it, in variants where
@@ -139,9 +139,10 @@ record was never asked.
 
 A known security or data-loss defect never ships: fix it or hold the change; never ask to accept it.
 Before asking anything, re-read the user's preferences: a standing instruction there is the user
-asking, also where a host notice says to start stopped work again only when asked. Their answer on
-record, word for word with its source and time, is the user answering for the act it covers; a
-relay without a record, a session's reading or an answer to another act is not.
+asking, also where a host notice says to start stopped work again only when asked. Their latest
+word on record, verbatim with its source and time and read at its source before an outward act, is
+the user speaking, for the act it covers and under its conditions; a relay without a record, a
+session's reading or a word on another act is not.
 
 ## Talking to the user
 
