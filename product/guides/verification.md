@@ -2,9 +2,8 @@
 
 ## Environment
 
-Commit before verification. The launcher refuses staged or unstaged tracked changes and tests only
-the committed HEAD captured when it starts. Untracked files stay out of the checkout and are named
-in the header: a forgotten file must fail. When the header names untracked source files left out
+The launcher tests only the committed HEAD captured when it starts. Untracked files stay out of the
+checkout and are named in the header: a forgotten file must fail. When the header names untracked source files left out
 and your checks pass, say so in your answer. Check `Snapshot commit:` against the brief's candidate.
 Pool checkouts are reset before use; ignored build output remains warm.
 If a check depends on an ignored file other than build output it produces itself, or a failure looks
@@ -56,7 +55,10 @@ missed: another path to the same result, state over time, an input the wording i
 variations you chose not to test as untested. A finding fails the candidate only where the agreed
 outcome is not delivered, something that works today breaks, data is lost or security is
 weakened; anything else goes under `Noticed:` and starts no repair, a wrong sentence of a
-description or report too: list every one you find at once. To call a reported defect not real, address the
+description or report too: list every one you find at once. Where your brief names who
+produces the inputs and a scenario leaves its input open, the input is what they write (an
+untrusted one, anything) and what ordinary use brings: a failure only on other input goes under
+`Noticed:`, unless it loses data or weakens security. To call a reported defect not real, address the
 reported entry point and conditions; a safe path elsewhere does not refute it.
 
 Once a finding fails the candidate, stop or skip checks expected to exceed 5 minutes, except your

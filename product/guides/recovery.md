@@ -36,10 +36,9 @@ After a part's first ended sequence: redesign or narrow the scope, with its reas
 delivery; or report the blocker. After its second: no further
 repair; deliver only what is verified, with what is unmet, or report the blocker. A failure
 of the environment, contention or a flaky check is not a failed verification: retry, with the
-reason. The launcher refuses a third verifier launch into one results folder (the `--out`
-directory) unless `round-decision.md` there, holding that decision, is newer than the newest
-counted result (what counts: Agent System's launcher reference). Each later verification needs a
-newer decision.
+reason. The launcher refuses a third verifier launch into one results folder without that
+decision in `round-decision.md` there, written after the newest verifier result; each later
+verification needs a newer one.
 
 After a repair, independently rerun the reproducer, the affected must-not-break checks and the required
 checks on the repaired candidate. Close a finding with recheck evidence or with evidence it was

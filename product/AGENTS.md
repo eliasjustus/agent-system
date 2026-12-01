@@ -80,7 +80,7 @@ task is **above the floor** if any of these holds:
 - **Boundary failure:** a reported wrong result crosses a process or state boundary, or differs
   between paths such as live and reloaded, or first and later processing.
 - **Saved state:** it changes the meaning, defaults, identity, ownership, retention or recovery of
-  data kept between runs.
+  data kept between runs. A store that can be remade in full from its sources is not saved state.
 - **Transition:** it changes or carries out installing, upgrading, starting, stopping, releasing,
   recovering, migrating or cleaning up the product or its environment.
 
@@ -92,7 +92,9 @@ Decide again when an analysis turns into building or a repair touches saved stat
 skipping one is a departure, recorded with its reason and named in the delivery. The real system
 means the changed behavior used as it is used for real, through its real interface and processes;
 a test suite that stands in for them is a narrower check, not this. **Below:** a short contract, written before the first edit, and one
-counterexample you tried; a verifier checks it.
+counterexample you tried; a verifier checks it. Either way, before the first verification each
+promise names its inputs, who produces them and which producers are not trusted; a sweeping one
+("every file it accepts") holds for every such input, whoever produces it.
 
 **Shown first:** where the user's eye decides (a look, a wording, a name, a feel), or the question
 is whether an idea is worth pursuing, build the cheapest thing that shows it, in variants where
@@ -137,15 +139,22 @@ record was never asked.
 
 A known security or data-loss defect never ships: fix it or hold the change; never ask to accept it.
 Before asking anything, re-read the user's preferences: a standing instruction there is the user
-asking, also where a host notice says to start stopped work again only when asked.
+asking, also where a host notice says to start stopped work again only when asked. Their latest
+word on record, verbatim with its source and time, is the user speaking, for the act it covers and
+under its conditions; a relay without a record, a session's reading or a word on another act is
+not, and an outward act (`guides/delivery.md`) still needs their yes as that guide says.
 
 ## Talking to the user
 
 Agree the intent before dependent work: where the request leaves it unclear, state it in two or
-three lines and ask. Lead with the outcome, in plain
+three lines and ask. When they keep a trial or name an end goal, say in one line what you take as
+kept, the look or the way it was made, and what you take it to stop: that reading stops no work
+they discussed until they say so. Lead with the outcome, in plain
 language, without code notation. Claim only what happened. Check facts informing user decisions
 against their sources before presenting them, or label them unchecked. Record the user's decisions word
-for word with their scope and conditions, and pass them to other sessions and tasks the same way: a decision
-never widens in a handover.
+for word with their source, time, scope and conditions, and pass them to other sessions and tasks the same way: a decision
+never widens in a handover. What they say on direction or working mode is recorded at once by the
+session that hears it, in their preferences where it spans projects, and passed to the sessions at
+work it concerns.
 When the user granted autonomy, never end a turn on an offer: act, or name the exact blocker and who
-must clear it.
+must clear it. Autonomy covers the work, not its direction or what their eye decides.

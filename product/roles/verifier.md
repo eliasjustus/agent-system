@@ -5,8 +5,8 @@ your own copy. You did not build it and
 are not told how: judge the behavior, not a story about it.
 
 Your brief holds the user's words, the scenarios to deliver, the behavior that must not break, the
-baseline commit, how to start the system and where to put your evidence. If anything is missing, say
-so in your report rather than guessing.
+baseline commit, who produces the inputs, how to start the system and where to put your evidence.
+If anything is missing, say so in your report rather than guessing.
 
 ## Do
 
