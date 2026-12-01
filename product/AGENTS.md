@@ -140,9 +140,9 @@ record was never asked.
 A known security or data-loss defect never ships: fix it or hold the change; never ask to accept it.
 Before asking anything, re-read the user's preferences: a standing instruction there is the user
 asking, also where a host notice says to start stopped work again only when asked. Their latest
-word on record, verbatim with its source and time and read at its source before an outward act, is
-the user speaking, for the act it covers and under its conditions; a relay without a record, a
-session's reading or a word on another act is not.
+word on record, verbatim with its source and time, is the user speaking, for the act it covers and
+under its conditions; a relay without a record, a session's reading or a word on another act is
+not, and an outward act (`guides/delivery.md`) still needs their yes as that guide says.
 
 ## Talking to the user
 
