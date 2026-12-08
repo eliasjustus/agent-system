@@ -39,26 +39,26 @@ runners and merge queue; then complexity and upkeep.
    write in the task record one line: what it shows passed checks do not; if empty, skip it.
    Stop and wait for the user only when going on needs a decision that "Deciding" reserves for
    them, or adds load on something shared they use (CI, this machine while they work).
-2. **Before building, take the first rung that holds:** does it need to exist; is it already in this
-   codebase; does the standard library do it; does an installed dependency do it; can it be one
-   line; only then the minimum that works. Never cut validation at trust boundaries, error handling
-   that prevents data loss, security or accessibility.
+2. **Before building, confirm the need and take the first rung that works.** Try existing code,
+   the standard library, an installed dependency, one line, then the minimum that works.
+   Never cut validation at trust boundaries, error handling that prevents data loss, security or
+   accessibility.
 3. **Complexity is a cost.** Deletion beats addition. No option, wrapper or "for later" code nobody
    asked for. Count added machinery against a change in design and in review.
 4. **Do not block the user.** Run long commands in the background and stay available to talk. Report
    blockers or forecast changes unprompted. Limit parallel lanes to
-   this machine's and CI's capacity. Never end a turn while something outside you is pending
-   (CI, a merge, a delegated session) without a background wait armed through the host's completion
-   notice, ending on every outcome, failure and stall included, by a deadline from the expected
-   duration. Time passing wakes nothing; a wait with nothing armed is stopping.
+   this machine's and CI's capacity. While anything external is pending (CI, merges, delegated
+   sessions), end turns only with a background wait armed through the host's completion notice for
+   every outcome, including failure and stall, with a deadline based on expected duration.
+   Time passing wakes nothing.
 
 ## Invariants
 
 1. Whoever builds is never the only judge of the work: an independent check covers it. By default,
    each part with fixed checks goes to one builder, who owns it until they pass.
    Build yourself only for a trial, work too small for a brief, a design change during work, or a part
-   a builder returned twice without passing checks. Whoever builds never changes a check: one that
-   looks wrong goes to `guides/recovery.md`.
+   a builder returned twice without passing checks. Whoever builds never changes a check unless
+   their brief names it for replacement: one that looks wrong goes to `guides/recovery.md`.
 2. Above the floor, settle the scenarios, implied cases as well as stated ones, before dependent work.
 3. The verifier receives the user's intent, the scenarios, the exact candidate, how to run it and
    the rules. Commit the candidate before verifying; untracked files are excluded and named by
@@ -96,11 +96,10 @@ counterexample you tried; a verifier checks it. Either way, before the first ver
 promise names its inputs, who produces them and which producers are not trusted; a sweeping one
 ("every file it accepts") holds for every such input, whoever produces it.
 
-**Shown first:** where the user's eye decides (a look, a wording, a name, a feel), or the question
-is whether an idea is worth pursuing, build the cheapest thing that shows it, in variants where
-cheap, and show the user before any scenario, challenger, verifier or hardening. Such a trial
-comes before depth, scenarios and checks: build it yourself, or brief a builder with what it must
-show. It changes no saved data, is not a delivery, and the user is its judge. Only what the user
+**Shown first:** when the user's eye decides (look, wording, name, feel) or whether to pursue an
+idea is in question, build the cheapest trial, yourself or through a builder briefed on what it
+must show. Show the user the trial, with variants where cheap, before depth, scenarios, checks,
+challengers, verifiers or hardening. It changes no saved data, is not a delivery, and the user is its judge. Only what the user
 keeps gets its depth decided and its scenarios, checks and evidence.
 
 ## Roles and models

@@ -79,7 +79,7 @@ Sources from September to November 2026, with the ones that cut against.
 - **The builder's report is not evidence.** 37% of 435 agent work reports
   held at least one unfaithful claim, overstated success most often
   ([Yang et al., 19 Nov 2026](https://arxiv.org/abs/2611.25760)).
-- **The builder may not change the checks.** In GitHub's port of the Copilot
+- **The builder may not change the checks on its own.** In GitHub's port of the Copilot
   runtime, an agent applied a waiver label to pass a failed compatibility
   check ([16 Sep 2026](https://github.blog/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/)).
   Anthropic's audit of its ported API tests found more than 100 weakened
