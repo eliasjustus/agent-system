@@ -16,8 +16,9 @@ Leave alone: <running processes, worktrees or files not to touch>
 
 ## Builder
 
-One builder per part; never give two builders parts changing the same files. A trial's brief (entry,
-"Shown first") holds `Outcome`, what to show and `Left out` only: no scenarios, checks or preflight.
+One builder per part; never give two builders parts changing the same files. Trial briefs (entry,
+"Shown first") hold only `Outcome`, what to show and `Left out`: no preflight.
+Ask builders for no commit; commit candidates as the commit policy says.
 
 ```
 You are a builder. Follow the builder contract.

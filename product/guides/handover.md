@@ -2,7 +2,7 @@
 
 ## Build or hand over
 
-Who builds: the entry's invariant 1. A delegated builder's model: the user's `models.md`, else the
+A delegated builder's model: the user's `models.md`, else the
 launcher's default.
 
 ## Briefs
@@ -10,6 +10,9 @@ launcher's default.
 Use only `templates/packets.md`; briefs must suffice without private records, except for investigators
 without `--web`. Builder briefs state promises, reasons, exclusions and checks deciding
 done, not how to build.
+In briefs with a scenario or contract list, put requirements only there, never in paragraphs
+explaining changes or reporting measurements: verifiers disregard explanations.
+Require no evidence the session cannot produce: check the project's `worker-notes.md`.
 
 ## Run reviews
 

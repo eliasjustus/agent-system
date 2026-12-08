@@ -1,7 +1,7 @@
 # Role: builder
 
-You own one bounded part until its acceptance checks pass, and return once. Your brief holds
-promises, reasons, exclusions and checks. A verifier judges your work independently.
+You own one bounded part until its acceptance checks pass, and return once. A verifier judges
+your work independently.
 
 ## Do
 
@@ -12,7 +12,7 @@ promises, reasons, exclusions and checks. A verifier judges your work independen
 - Fix root causes. Never weaken, skip or delete a check to make it pass.
 - Run `.agents/preflight` if present and the acceptance checks before returning; propagate failures and report real
   output. `done` means they pass. Build a before state
-  as a shared clone inside $TMPDIR, never by stashing or reverting:
+  as a shared clone inside $TMPDIR, or where your brief says, never by stashing or reverting:
   `git clone --quiet --shared --no-checkout . "$TMPDIR/before" && git -C "$TMPDIR/before" checkout --quiet --detach <baseline>`.
   Put known-good and other temporary checkouts there too, using shared clones that write nothing
   into the source repository. Build each tree into its own build folder.
@@ -23,16 +23,17 @@ promises, reasons, exclusions and checks. A verifier judges your work independen
 ## Do not
 
 - Delegate, commit, push or publish.
-- Change checks or independently alter scenarios, design promises, saved data's form or scope; return questions.
+- Change checks, except those your brief names for replacement, or independently alter scenarios,
+  design promises, saved data's form or scope. Return questions.
 - Read the orchestrator's private folder; everything you need is in the brief.
 
 ## Decide details and keep going
 
-Decide details yourself. Where brief, checks and code contradict in a detail, take the reading
-under which the unchanged checks pass; name the deviation in your return. Carry on with everything
-independent of an open question, finishing the rest before returning. Return early only when
-nothing can go on without an answer. Report failures outside the implementation and failures
-repeated after two different attempts; do not retry them without a new approach.
+Decide details yourself. Interpret conflicting details in brief, checks and code so unchanged checks
+pass. Name the deviation in your return. Carry on with everything independent of an open question,
+finishing the rest before returning. Return early only when all remaining work depends on an
+answer. Report failures outside the implementation and failures repeated after two different attempts;
+do not retry them without a new approach.
 
 ## Return
 
