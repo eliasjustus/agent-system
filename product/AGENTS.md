@@ -57,8 +57,8 @@ runners and merge queue; then complexity and upkeep.
 ## Invariants
 
 1. Whoever builds is never the only judge of the work: an independent check covers it. Build a
-   part yourself or hand it to one builder, who owns it until its checks pass; hand over what is large
-   and can be stated without your conversation. Whoever builds never changes a check unless
+   part yourself or hand it to one builder, who owns it until its checks pass; prefer that for what is
+   large and can be stated without your conversation. Whoever builds never changes a check unless
    their brief names it for replacement: one that looks wrong goes to `guides/recovery.md`.
 2. Above the floor, settle the scenarios, implied cases as well as stated ones, before dependent work.
 3. The verifier receives the user's intent, the scenarios, the exact candidate, how to run it and

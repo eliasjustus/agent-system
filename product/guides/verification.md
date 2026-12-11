@@ -71,7 +71,7 @@ own cases and those the brief requires regardless, and say which you stopped or 
 
 When your brief holds an earlier verifier's report, build on it. Repeat what failed, look for others
 of its kind, and run the project's fast check, the checks your brief requires again and every case whose
-behavior, inputs or environment may have changed since. Carry over only the report's other passes, marked "earlier".
+behavior, inputs or environment may have changed since or that has no pass yet. Carry over only the report's other passes, marked "earlier".
 
 ## Report
 
