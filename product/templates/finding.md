@@ -12,4 +12,5 @@ diagnosis.>
 
 <!-- An escape is a fault in delivered work that the user met. Set its status to `case` and name the
 request, the commit before the work, the delivered commit, the fixing commit, whether a verifier passed
-it, and what shows the fault: a new checker is tried on it. -->
+it, and the steps that show the fault, with the result on the delivered and on the fixing commit: a new
+checker is tried on it. -->

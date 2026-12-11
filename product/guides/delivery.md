@@ -82,7 +82,6 @@ A problem with the project's knowledge or checks goes into `findings/` in the pr
 folder (`templates/finding.md`). A problem with the method is recorded there as a finding, marked
 `core`. Record the evidence, then
 continue the product work. A rule, here or in a project's knowledge, needs the same
-failure in two tasks, or one that lost or exposed data, and first an attempt to show that it would not
-have helped. A method change made from findings names the failure it addresses and
+failure in two tasks and first an attempt to show that it would not have helped. A method change made from findings names the failure it addresses and
 prefers a check or a tool over new prose; added text replaces or removes at least as much, unless
 the change says why it cannot.

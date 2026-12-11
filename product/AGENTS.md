@@ -80,7 +80,7 @@ Read "Risks" in the project's `knowledge.md`, inspect the affected behavior and 
 worst thing this change could plausibly do. The task is **above the floor** if that is:
 
 - something "Risks" calls serious;
-- data the user cannot remake, lost, exposed or given another meaning;
+- data the user cannot remake, lost, exposed or given another meaning, or security weakened;
 - an installed or running product, or a job nobody watches, left broken with no quick way back.
 
 Otherwise it is below. Write the harm and the file or behavior that decides it. In doubt, look until you

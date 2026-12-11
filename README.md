@@ -98,8 +98,8 @@ Sources from September to November 2026, with the ones that cut against.
   ([Srinivasan et al., 26 Oct 2026](https://arxiv.org/abs/2610.35971)).
 - **More care where the risk is.** The same Anthropic post describes a
   classifier that sets a risk tier deciding how many people must approve.
-  That is a practice, not a measurement: no study was found showing agent
-  failures concentrate in the three places this method singles out.
+  That is a practice, not a measurement: no study was found showing that
+  a project's past failures predict where the next ones are.
 - **Notes in files, not in the conversation.** The first compaction dropped
   about a third of a task's rules. What was on disk could be recovered;
   rules that existed only in the conversation could not
@@ -117,8 +117,8 @@ I use it on my own projects and have changed it more than fifty times since
 October 2026, each time because a task went wrong in a way a rule could
 prevent. No comparison against a plain
 agent has been run, and most rules' effects are forecasts, not measurements.
-It costs extra sessions: by default a builder and a verifier per change,
-more for careful ones.
+It costs extra sessions: a verifier per change, often a builder, more for
+careful ones.
 
 ## Status
 

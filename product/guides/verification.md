@@ -70,8 +70,8 @@ own cases and those the brief requires regardless, and say which you stopped or 
 ## Recheck
 
 When your brief holds an earlier verifier's report, build on it. Repeat what failed, look for others
-of its kind, and run the project's fast check and whatever the difference between the two
-candidates can reach. Take every other result from that report and mark it "earlier".
+of its kind, and run the project's fast check, the checks your brief requires again and every case whose
+behavior, inputs or environment may have changed since. Carry over only the report's other passes, marked "earlier".
 
 ## Report
 

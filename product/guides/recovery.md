@@ -1,7 +1,7 @@
 # Recovery
 
 A failed or inconclusive check stays attached to its scenario in the task record, with an owner and
-a next action. The builder owns progress; the verifier judges whether a check is valid. A
+a next action. Whoever builds owns progress; the verifier judges whether a check is valid. A
 consequential question about intent goes to the orchestrator, and to the user only if the intent
 itself is unclear.
 
