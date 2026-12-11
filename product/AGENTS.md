@@ -20,8 +20,10 @@ Keep one task record per outcome in the project's private `tasks/`: continue exi
 `grep -lis '^-\? *status: *open\b' findings/*.md | wc -l`. A record's current view
 holds only next-action information unavailable elsewhere: the user's words, decisions, next step,
 blocker and pointers to the worktree, commit, pull request or wait, not copied tool state.
-At close, move reusable lessons to `knowledge.md`. Task records, briefs and review
-outputs never enter the repository; public task documents may, per project knowledge.
+At close, correct what the task proved wrong in `knowledge.md`, and add what the next task needs and the
+code does not show. Above 25 KB, move finished tasks' accounts to `history.md` beside it, not read at
+start. Task records, briefs and review outputs never enter the repository; public task documents may,
+per project knowledge.
 Guides, roles and templates below live in `{{METHOD}}/`. If these folders are absent, say you are
 not working for this maintainer and follow the repository's contributor documents.
 
@@ -54,15 +56,15 @@ runners and merge queue; then complexity and upkeep.
 
 ## Invariants
 
-1. Whoever builds is never the only judge of the work: an independent check covers it. By default,
-   each part with fixed checks goes to one builder, who owns it until they pass.
-   Build yourself only for a trial, work too small for a brief, a design change during work, or a part
-   a builder returned twice without passing checks. Whoever builds never changes a check unless
+1. Whoever builds is never the only judge of the work: an independent check covers it. Build a
+   part yourself or hand it to one builder, who owns it until its checks pass; prefer that for what is
+   large and can be stated without your conversation. Whoever builds never changes a check unless
    their brief names it for replacement: one that looks wrong goes to `guides/recovery.md`.
 2. Above the floor, settle the scenarios, implied cases as well as stated ones, before dependent work.
 3. The verifier receives the user's intent, the scenarios, the exact candidate, how to run it and
    the rules. Commit the candidate before verifying; untracked files are excluded and named by
-   the launcher. Never the builder's rationale, self-report or conversation, and never the task record.
+   the launcher. Never the builder's rationale, self-report or conversation, and never the task record;
+   a recheck also gets the last verifier's report and checks.
 4. A check of new or repaired behavior fails before the change, for the reason under test, and
    passes after it and on a known-good version where one exists. Preservation checks pass before
    and after. A skipped, unavailable or merely
@@ -74,19 +76,16 @@ runners and merge queue; then complexity and upkeep.
 
 ## Depth: you decide, before editing or delegating
 
-Inspect the affected behavior, its callers, who owns any saved state, and the existing checks. A
-task is **above the floor** if any of these holds:
+Read "Risks" in the project's `knowledge.md`, inspect the affected behavior and its callers, and name the
+worst thing this change could plausibly do. The task is **above the floor** if that is:
 
-- **Boundary failure:** a reported wrong result crosses a process or state boundary, or differs
-  between paths such as live and reloaded, or first and later processing.
-- **Saved state:** it changes the meaning, defaults, identity, ownership, retention or recovery of
-  data kept between runs. A store that can be remade in full from its sources is not saved state.
-- **Transition:** it changes or carries out installing, upgrading, starting, stopping, releasing,
-  recovering, migrating or cleaning up the product or its environment.
+- something "Risks" calls serious;
+- data the user cannot remake, lost, exposed or given another meaning, or security weakened;
+- an installed or running product, or a job nobody watches, left broken with no quick way back.
 
-Answer each yes, no or unknown with the file or behavior that decides it, never a size adjective.
-Unresolved consequential uncertainty means above. File count, wording and research alone never do.
-Decide again when an analysis turns into building or a repair touches saved state.
+Otherwise it is below. Write the harm and the file or behavior that decides it. In doubt, look until you
+can name a harm or rule it out; a doubt that names none is no reason to go above, nor is file count,
+wording or research. Decide again when an analysis turns into building or a repair touches saved data.
 
 **Above:** settled scenarios, a challenger, verification on the real system;
 skipping one is a departure, recorded with its reason and named in the delivery. The real system
@@ -104,10 +103,9 @@ keeps gets its depth decided and its scenarios, checks and evidence.
 
 ## Roles and models
 
-- **Orchestrator** (you): designs the task, decides depth,
-  hands each part to one builder and has a verifier judge the result. Acts at three moments:
-  handover, builder return, verifier verdict. While delegated work runs, wait, stay available to
-  the user and start nothing the design did not plan.
+- **Orchestrator** (you): designs the task, decides depth, builds or
+  hands over each part and has a verifier judge the result. While delegated work runs, wait, stay
+  available to the user and start nothing the design did not plan.
 - **Verifier, challenger, reviewer:** the model named in the user's `models.md` in their
   preferences folder; without one, any available model. Each runs in its own session with no author context, on its own committed
   checkout for verification; Codex challengers and reviewers read their snapshot through Git.
@@ -146,8 +144,7 @@ not, and an outward act (`guides/delivery.md`) still needs their yes as that gui
 ## Talking to the user
 
 Agree the intent before dependent work: where the request leaves it unclear, state it in two or
-three lines and ask. When they keep a trial or name an end goal, say in one line what you take as
-kept, the look or the way it was made, and what you take it to stop: that reading stops no work
+three lines and ask. When they keep a trial or name an end goal, that stops no work
 they discussed until they say so. Lead with the outcome, in plain
 language, without code notation. Claim only what happened. Check facts informing user decisions
 against their sources before presenting them, or label them unchecked. Record the user's decisions word

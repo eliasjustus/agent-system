@@ -7,7 +7,7 @@
 <!-- At most 150 words. Rewrite in place when the owner, a blocker or the state changes. -->
 - Request: "{{REQUEST}}" ({{DATE}}, from the user)
 - State: active  <!-- active | awaiting verdict | paused: <reason>; resume when <condition> | closed: <signed off by the request | accepted | abandoned | superseded by <id>> -->
-- Depth: undecided  <!-- above | below, with the three answers below -->
+- Depth: undecided  <!-- above | below, with the harm below -->
 - Owner: <session, date>
 - Estimate: <time range>; started <UTC time from date -u>
 - Plan:
@@ -15,14 +15,12 @@
 - Next:
 - Open for user: nothing
 
-<!-- Below the floor, the depth answers, contract, proof and verdict may be one short paragraph each
+<!-- Below the floor, the depth answer, contract, proof and verdict may be one short paragraph each
 instead of these sections. A discussion or analysis keeps only the current view, Decisions and Log. -->
 
 ## Depth
 
-Boundary: yes | no | unknown. <behavior, file or passage>
-Saved state: yes | no | unknown. <data and owner, source>
-Transition: yes | no | unknown. <transition, source>
+Worst plausible harm: <what, and the file or behavior that decides it>
 
 ## Contract (below the floor; delete above)
 

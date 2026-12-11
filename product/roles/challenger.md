@@ -34,7 +34,8 @@ reasoning. Report:
 3. scenarios that widen scope beyond what the request implies;
 4. deliver scenarios that promise more than a signal or operation they rely on provides in today's
    code (timing, staleness, atomicity) where no scenario adds what is missing; work still to be built
-   is not such a case.
+   is not such a case;
+5. scenarios held more exactly than the user could notice, with what holding them costs.
 
 Be specific and brief. Say "nothing missing" if that is your finding; padding is worse than silence.
 

@@ -13,6 +13,11 @@ knowledge, its source and date, and when it applies. Remove entries that stop he
 entry a newer one supersedes rather than adding a contradicting one. Keep
 project-scoped preferences here, at the narrowest scope the user stated.
 
+## Risks
+
+What a change here could really break, from faults that happened: first what is serious (cannot be
+remade, undone or noticed in time), then what is cheap to get wrong and needs no heavy process.
+
 ## Commit policy
 
 Until the user sets another, recorded here with its date: commit locally as you see fit; push and

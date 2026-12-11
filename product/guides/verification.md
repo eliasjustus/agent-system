@@ -61,8 +61,17 @@ untrusted one, anything) and what ordinary use brings: a failure only on other i
 `Noticed:`, unless it loses data or weakens security. To call a reported defect not real, address the
 reported entry point and conditions; a safe path elsewhere does not refute it.
 
+When a finding fails the candidate, look for others of its kind before you report: the repair should
+meet them all at once.
+
 Once a finding fails the candidate, stop or skip checks expected to exceed 5 minutes, except your
 own cases and those the brief requires regardless, and say which you stopped or skipped and why.
+
+## Recheck
+
+When your brief holds an earlier verifier's report, build on it. Repeat what failed, look for others
+of its kind, and run the project's fast check, the checks your brief requires again and every case whose
+behavior, inputs or environment may have changed since or that has no pass yet. Carry over only the report's other passes, marked "earlier".
 
 ## Report
 

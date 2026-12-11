@@ -7,13 +7,12 @@ You install it into a project. From then on, the agent you talk to:
 
 1. Says back what it understood where your request leaves room, and writes
    down what "done" means before it edits anything.
-2. Decides how careful to be. Three kinds of work get scenarios agreed up
-   front and a second session hunting for missing cases: a change to saved
-   data; installing, starting, stopping, upgrading, migrating or cleaning up
-   the product, or changing how that is done; and a wrong result that crosses
-   a process or state boundary. So does anything it cannot place. Everything
-   else gets a short contract.
-3. By default hands the build to a builder session, and the result to a
+2. Decides how careful to be, from the worst the change could plausibly do.
+   Data you cannot remake, a product left broken with no quick way back, or
+   anything the project's own risk notes call serious gets scenarios agreed
+   up front and a second session hunting for missing cases. Everything else
+   gets a short contract.
+3. Builds, or hands the build to a builder session, and hands the result to a
    verifier session. The verifier gets your request, the scenarios and the
    committed code, never the builder's explanation. What your eye decides,
    or whether an idea is worth pursuing, you see first.
@@ -36,7 +35,7 @@ read November 2026.)
 | Unclear request | Starts in auto mode, which "nudges Claude to keep working without stopping for clarifying questions". It interviews you if you ask. | Says its reading back in two or three lines and asks, wherever the request leaves room. |
 | What "done" means | Decided inside the loop as it goes. | Written down before the first edit. |
 | Review | `/code-review` runs in a fresh subagent when you type it or ask. | Every change is checked by a separate session that never sees the builder's conversation. |
-| How careful | Same loop for everything; plan mode if you switch it on. | Three questions decide: saved data; installing, starting, stopping, upgrading, migrating or cleaning up the product, or changing how that is done; a wrong result across a process or state boundary. |
+| How careful | Same loop for everything; plan mode if you switch it on. | The worst the change could plausibly do decides, with notes per project on what really went wrong there. |
 | Failed fixes | Advice to you: "after two failed corrections run /clear". | A rule for the agent: after two failed verifications it narrows or redesigns, once. |
 | After compaction | Root CLAUDE.md and auto memory are reloaded; instructions given only in conversation can be lost. | Goals, project knowledge and the task record are files and are reread. |
 | Subagent model | The parent's model unless one is named. | Named in the call or the agent's definition. |
@@ -73,8 +72,9 @@ Sources from September to November 2026, with the ones that cut against.
   from another provider added nothing
   ([Sion & April, 16 Oct 2026](https://arxiv.org/abs/2610.28667)). One
   independent critic gave +3.9 to 9.5 points for 1.00 to 1.25 times the cost
-  ([Zhang et al., 25 Oct 2026](https://arxiv.org/abs/2610.34577)). Agents'
-  own verification caught 61% of their wrong candidates
+  ([Zhang et al., 25 Oct 2026](https://arxiv.org/abs/2610.34577);
+  all seven models tested were from Chinese labs). Agents' own
+  verification caught 61% of their wrong candidates
   ([Luo et al., 30 Sep 2026](https://arxiv.org/abs/2609.38812)).
 - **The builder's report is not evidence.** 37% of 435 agent work reports
   held at least one unfaithful claim, overstated success most often
@@ -98,8 +98,8 @@ Sources from September to November 2026, with the ones that cut against.
   ([Srinivasan et al., 26 Oct 2026](https://arxiv.org/abs/2610.35971)).
 - **More care where the risk is.** The same Anthropic post describes a
   classifier that sets a risk tier deciding how many people must approve.
-  That is a practice, not a measurement: no study was found showing agent
-  failures concentrate in the three places this method singles out.
+  That is a practice, not a measurement: no study was found showing that
+  a project's past failures predict where the next ones are.
 - **Notes in files, not in the conversation.** The first compaction dropped
   about a third of a task's rules. What was on disk could be recovered;
   rules that existed only in the conversation could not
@@ -117,8 +117,8 @@ I use it on my own projects and have changed it more than fifty times since
 October 2026, each time because a task went wrong in a way a rule could
 prevent. No comparison against a plain
 agent has been run, and most rules' effects are forecasts, not measurements.
-It costs extra sessions: by default a builder and a verifier per change,
-more for careful ones.
+It costs extra sessions: a verifier per change, often a builder, more for
+careful ones.
 
 ## Status
 

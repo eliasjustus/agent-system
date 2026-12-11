@@ -15,12 +15,12 @@ unrelated opportunity once, with its cost, and do not pursue it.
 
 ## Decide the depth
 
-Use the three questions in the entry. Write each answer so a stranger could check it: "notes from a
-folder's first import get no collection while later scans do", not "small change". Reassess when you
-find another owner of the state, the design changes, or a check fails for an unexplained reason.
+Use the entry's section. Write the harm so a stranger could check it: "a crash while saving loses the
+user's order", not "touches storage". Reassess when you find another owner of the data, the design
+changes, or a check fails for an unexplained reason.
 **Moving above:** stop dependent work, keep what is valid and add the missing safeguards; work you
 built yourself gets full verification. **Moving below** needs another
-agent to confirm the trigger never applied. Settled scenarios are never removed by a depth change.
+agent to confirm the harm cannot happen. Settled scenarios are never removed by a depth change.
 
 ## Scenarios (above the floor)
 
@@ -35,7 +35,7 @@ Draft them yourself, never the builder.
 
 ## Tell the user once, then proceed
 
-One message, at most about 250 words, and do not wait for a reply:
+One short message, and do not wait for a reply:
 
 1. What you found, in two or three sentences of plain behavior.
 2. **What I'll deliver:** a numbered list in the user's terms, with the scenario IDs.

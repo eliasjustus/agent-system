@@ -2,7 +2,7 @@
 
 ## Build or hand over
 
-A delegated builder's model: the user's `models.md`, else the
+The entry's invariant 1 says when. A delegated builder's model: the user's `models.md`, else the
 launcher's default.
 
 ## Briefs

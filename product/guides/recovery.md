@@ -1,7 +1,7 @@
 # Recovery
 
 A failed or inconclusive check stays attached to its scenario in the task record, with an owner and
-a next action. The builder owns progress; the verifier judges whether a check is valid. A
+a next action. Whoever builds owns progress; the verifier judges whether a check is valid. A
 consequential question about intent goes to the orchestrator, and to the user only if the intent
 itself is unclear.
 
@@ -40,8 +40,8 @@ reason. The launcher refuses a third verifier launch into one results folder wit
 decision in `round-decision.md` there, written after the newest verifier result; each later
 verification needs a newer one.
 
-After a repair, independently rerun the reproducer, the affected must-not-break checks and the required
-checks on the repaired candidate. Close a finding with recheck evidence or with evidence it was
+The verifier of a repair gets the last verifier's report and checks (`templates/packets.md`) and
+follows its guide's "Recheck". A redesign gets a whole verification. Close a finding with recheck evidence or with evidence it was
 mistaken.
 
 ## Continue or stop
