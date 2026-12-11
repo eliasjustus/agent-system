@@ -1,28 +1,30 @@
 # Agent System
 
-Instructions for AI coding agents (Claude Code, Codex) built around one rule:
-the session that builds something is never the only one that judges it.
+The goal is to deliver the user's complete intent with as little of their
+attention as possible, at reasonable cost in time, resources and upkeep.
+Judge success by the software people use and the corrections they have
+to make.
 
-You install it into a project. From then on, the agent you talk to:
+Agent System gives Claude Code and Codex a shared working agreement.
+As models improve, test whether simpler instructions deliver equally
+good results. Keep knowledge of the user, the project and past failures.
+A change to the safeguards needs its own evidence and approval.
 
-1. Says back what it understood where your request leaves room, and writes
-   down what "done" means before it edits anything.
-2. Decides how careful to be, from the worst the change could plausibly do.
-   Data you cannot remake, a product left broken with no quick way back, or
-   anything the project's own risk notes call serious gets scenarios agreed
-   up front and a second session hunting for missing cases. Everything else
-   gets a short contract.
-3. Builds, or hands the build to a builder session, and hands the result to a
-   verifier session. The verifier gets your request, the scenarios and the
-   committed code, never the builder's explanation. What your eye decides,
-   or whether an idea is worth pursuing, you see first.
-4. After two failed verifications narrows or redesigns once, then stops.
-5. Tells you what changed for you, what was not met, and what it decided on
-   your behalf, so you can reverse it.
+## How it works
 
-Its notes (project goals, what it learned, one record per task) live in a
-private folder. Keep that folder outside the repository and none of it lands
-in your commits.
+1. The agent identifies what should work in real use. It asks when intent
+   is unclear and shows you a trial first when your eye decides.
+2. The worst plausible harm determines how much preparation to do.
+   Serious risks get scenarios up front and a fresh session looking for
+   missing cases and unnecessary demands.
+3. The agent builds or delegates. A separate session checks the committed
+   result against your request and the scenarios without seeing the
+   builder's explanation.
+4. Two failed verifications end a repair sequence. The agent can narrow
+   or redesign once, then reports what works and what remains unmet.
+
+Project knowledge and task records live in a private folder outside the
+repository.
 
 ## How this differs from a default Claude Code
 
@@ -43,8 +45,8 @@ read November 2026.)
 ## What is in here
 
 - `product/`: the instructions. Start with [the entry](product/AGENTS.md)
-  (1,500 words); it is the method. Seven guides, five role contracts and
-  templates hang off it. A test caps the whole text at about 8,700 words.
+  (about 1,700 words); it is the method. Seven guides, five role contracts and
+  templates hang off it. A test caps the whole text at 8,807 words.
 - `scripts/setup.py`: copies the instructions to `~/.local/share/agent-method`
   and writes an `AGENTS.md` into your project.
 - `scripts/run.py`: optional. Starts a verifier in its own checkout of the
@@ -112,13 +114,13 @@ Sources from September to November 2026, with the ones that cut against.
 
 ## Does it work
 
-The sources above support the ideas, not this set of instructions.
-I use it on my own projects and have changed it more than fifty times since
-October 2026, each time because a task went wrong in a way a rule could
-prevent. No comparison against a plain
-agent has been run, and most rules' effects are forecasts, not measurements.
-It costs extra sessions: a verifier per change, often a builder, more for
-careful ones.
+A separate verification session costs time. A lasting advantage over a
+plain agent remains unproven. The evidence above concerns individual
+ideas. Small trials can expose a missed case or an unnecessary step.
+Compare complete deliveries on
+fresh tasks, including later defects, corrections, user intervention and
+the cost of checking and repair. Keep an independent check even when
+the same tests pass under shorter instructions.
 
 ## Status
 

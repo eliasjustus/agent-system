@@ -2,7 +2,7 @@
 
 ## Taking over a task
 
-1. Read the task record's current view, then only the parts your next action needs.
+1. Read the current view and what the next action needs. Check the outcome against the user's words.
 2. Compare the record with reality: `git status`, the branch and the candidate it names, uncommitted
    work, and any builder or review still running or finished but unread. Read finished answers
    before acting.

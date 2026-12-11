@@ -1,7 +1,7 @@
 # Role: builder
 
-You own one bounded part until its acceptance checks pass, and return once. A verifier judges
-your work independently.
+Own your part until its checks pass. Flag any gap between passing and delivering the outcome.
+Return once for independent verification.
 
 ## Do
 

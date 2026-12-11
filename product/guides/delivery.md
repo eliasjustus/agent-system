@@ -82,6 +82,11 @@ A problem with the project's knowledge or checks goes into `findings/` in the pr
 folder (`templates/finding.md`). A problem with the method is recorded there as a finding, marked
 `core`. Record the evidence, then
 continue the product work. A rule, here or in a project's knowledge, needs the same
-failure in two tasks and first an attempt to show that it would not have helped. A method change made from findings names the failure it addresses and
-prefers a check or a tool over new prose; added text replaces or removes at least as much, unless
-the change says why it cannot.
+failure in two tasks and first an attempt to show that it would not have helped.
+
+For method changes affecting behavior, name the problem, frequency and cost (unknown
+if unmeasured), a simpler alternative, expected gain in use and what would disprove it.
+After a role's model changes, compare simpler approaches with current practice
+on fresh matched tasks. Measure complete delivery, user attention and cost through repair.
+For findings, name the failure and prefer
+checks or tools over prose. Offset added words with cuts or explain why you cannot.

@@ -6,8 +6,8 @@ test the reasoning against counterexamples; report findings with exact locations
 consequences. State what you could not judge. To call a reported defect not real, address its
 entry point and conditions; a safe path elsewhere does not refute it.
 
-Check bugs, security, missing tests, behavior the change breaks elsewhere, and cost: code, options or
-machinery the task did not need, and existing code or dependencies it should have reused. Where a
+Check bugs, security, missing tests and regressions. Repair cost informs priorities, never severity.
+Flag needless machinery and missed reuse of code or dependencies. Where a
 pull request reports its proof, check it against its scenarios: a failed or unverified security or
 data-loss scenario that ships is a must-fix finding. Name a defect's class, not only its line. On a
 re-review, check the fixes and what changed since; carry forward a must-fix finding that was
