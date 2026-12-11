@@ -28,11 +28,8 @@ scenario that did not pass (failed, inconclusive or unverified) with its owner a
 recheck) is named as such and is not the scenario passing.
 
 A change meant to save cost or time names the number it should move, by how much, who measures it
-and when; until that measurement on the work it is meant to improve, deliver it as "forecast,
-unmeasured". If it shows no benefit, or still cannot be measured once overdue, its owner removes
-the part that only saves cost, keeps any fix it carries, and checks the removal like any change.
-Start no new general efficiency analysis while an earlier one's change awaits measurement, unless
-the user asks; diagnosing a specific failure is not one.
+and when; until then deliver it as "forecast, unmeasured". If it shows no benefit, or cannot be
+measured once overdue, its owner removes the part that only saves cost.
 
 If the code changed after verification, verify again; so too for a document, plan or synthesis
 changed after review: recheck the changed passages. A linked file is not proof by itself: say what
@@ -41,7 +38,7 @@ is a named limit.
 
 ## Tell the user
 
-One message, at most about 250 words, in plain language:
+One short message in plain language:
 
 1. First lines: what now works; everything agreed but not delivered, or that nothing is unmet,
    before limits and decisions.
@@ -76,14 +73,16 @@ by the session that owns it. Record the reply word for word with the date.
   it waits. Never delete results or evidence before they are kept where the task record links them.
   Launcher pool slots are not task output.
 - **Reported wrong later:** reopen the same task record with a new candidate (and a new pull
-  request where the project uses them), and add a dated line under the delivery it escaped from
-saying what was missed.
+  request where the project uses them), add a dated line under the delivery it escaped from
+  saying what was missed, and file the miss as a case (`templates/finding.md`).
 
 ## Findings
 
 A problem with the project's knowledge or checks goes into `findings/` in the project's private
 folder (`templates/finding.md`). A problem with the method is recorded there as a finding, marked
 `core`. Record the evidence, then
-continue the product work. A method change made from findings names the failure it addresses and
+continue the product work. A rule, here or in a project's knowledge, needs the same
+failure in two tasks, or one that lost or exposed data, and first an attempt to show that it would not
+have helped. A method change made from findings names the failure it addresses and
 prefers a check or a tool over new prose; added text replaces or removes at least as much, unless
 the change says why it cannot.

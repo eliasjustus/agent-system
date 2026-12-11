@@ -40,8 +40,8 @@ reason. The launcher refuses a third verifier launch into one results folder wit
 decision in `round-decision.md` there, written after the newest verifier result; each later
 verification needs a newer one.
 
-After a repair, independently rerun the reproducer, the affected must-not-break checks and the required
-checks on the repaired candidate. Close a finding with recheck evidence or with evidence it was
+The verifier of a repair gets the last verifier's report and checks (`templates/packets.md`) and
+follows its guide's "Recheck". A redesign gets a whole verification. Close a finding with recheck evidence or with evidence it was
 mistaken.
 
 ## Continue or stop

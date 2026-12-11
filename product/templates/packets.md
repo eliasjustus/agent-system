@@ -67,6 +67,8 @@ Must not break: <IDs and text>
 Inputs come from: <who or what produces each input, and which producers are not trusted>
 Candidate: <committed candidate>   Baseline: <commit, read from Git at launch, or none>
 Start the system: <commands, ports, data>
+Earlier verification: <for a repair only: that candidate's commit, its verifier's report unedited, a
+copy of its check scripts outside the private folder>
 Evidence folder: named by the launcher
 ```
 
