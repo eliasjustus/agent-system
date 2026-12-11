@@ -7,11 +7,11 @@ launcher's default.
 
 ## Briefs
 
-Use only `templates/packets.md`; briefs must suffice without private records, except for investigators
-without `--web`. Builder briefs state promises, reasons, exclusions and checks deciding
-done, not how to build.
-In briefs with a scenario or contract list, put requirements only there, never in paragraphs
-explaining changes or reporting measurements: verifiers disregard explanations.
+Use only `templates/packets.md`. Make briefs self-contained except for investigators without
+`--web`. Keep user constraints distinct from proposed means. Give builders promises, reasons,
+exclusions and acceptance checks, not implementation instructions. With scenarios or a contract,
+put requirements only there. Verifiers disregard explanations, including measurements.
+
 Require no evidence the session cannot produce: check the project's `worker-notes.md`.
 
 ## Run reviews

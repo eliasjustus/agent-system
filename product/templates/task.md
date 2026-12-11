@@ -4,13 +4,13 @@
 
 ## Current view
 
-<!-- At most 150 words. Rewrite in place when the owner, a blocker or the state changes. -->
+<!-- 150 words maximum. Update owner, blocker and state in place. -->
 - Request: "{{REQUEST}}" ({{DATE}}, from the user)
 - State: active  <!-- active | awaiting verdict | paused: <reason>; resume when <condition> | closed: <signed off by the request | accepted | abandoned | superseded by <id>> -->
 - Depth: undecided  <!-- above | below, with the harm below -->
 - Owner: <session, date>
 - Estimate: <time range>; started <UTC time from date -u>
-- Plan:
+- Plan: <observable outcome, user constraints, assumptions to test>
 - Now:
 - Next:
 - Open for user: nothing
@@ -41,8 +41,8 @@ Settled: pending  <!-- date; date the user was told; any reply word for word -->
 
 ## Decisions
 
-<!-- Dated lines: design decision with the rejected alternative and its reason, user choices and their exact words, depth changes, challenger
-cases adopted or rejected. -->
+<!-- Date design choices and alternatives with reasons, user decisions verbatim, depth changes and
+challenger cases adopted or rejected. -->
 
 ## Assignments
 

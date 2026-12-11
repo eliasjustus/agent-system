@@ -22,8 +22,8 @@ Ask builders for no commit; commit candidates as the commit policy says.
 
 ```
 You are a builder. Follow the builder contract.
-Outcome: <one sentence>
-Scenarios or contract: <the agreed list, IDs and text>
+Outcome: <observable result>
+Scenarios or contract: <agreed IDs, text and user constraints>
 Why: <need and design promises>
 Assignment: <bounded part owned>
 Left out: <exclusions>
@@ -62,7 +62,7 @@ Never the design or your reasoning.
 ```
 You are a verifier. Follow the verifier contract and the verification guide.
 The user asked, in their words: "<exact words>"
-Deliver: <IDs and text>
+Deliver: <IDs, text and user constraints>
 Must not break: <IDs and text>
 Inputs come from: <who or what produces each input, and which producers are not trusted>
 Candidate: <committed candidate>   Baseline: <commit, read from Git at launch, or none>
