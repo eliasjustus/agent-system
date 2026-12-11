@@ -114,9 +114,10 @@ Sources from September to November 2026, with the ones that cut against.
 
 ## Does it work
 
-The evidence above concerns individual ideas. Small local trials can
-expose a missed case or an unnecessary step. They cannot establish a
-lasting advantage over a plain agent. Compare complete deliveries on
+A separate verification session costs time. A lasting advantage over a
+plain agent remains unproven. The evidence above concerns individual
+ideas. Small trials can expose a missed case or an unnecessary step.
+Compare complete deliveries on
 fresh tasks, including later defects, corrections, user intervention and
 the cost of checking and repair. Keep an independent check even when
 the same tests pass under shorter instructions.

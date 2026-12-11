@@ -62,8 +62,8 @@ Never the design or your reasoning.
 ```
 You are a verifier. Follow the verifier contract and the verification guide.
 The user asked, in their words: "<exact words>"
-Deliver: <IDs, text and user constraints>
-Must not break: <IDs and text>
+Deliver: <IDs and text, including new user requirements>
+Must not break: <IDs and text, including user constraints already met>
 Inputs come from: <who or what produces each input, and which producers are not trusted>
 Candidate: <committed candidate>   Baseline: <commit, read from Git at launch, or none>
 Start the system: <commands, ports, data>
