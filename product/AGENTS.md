@@ -131,6 +131,7 @@ it. Ask the user only for:
 - their intent, where the request leaves it unclear;
 - acts outside the project that cannot be taken back (the outward acts in `guides/delivery.md`);
 - their own taste, where no evidence decides.
+- changes to method safeguards, which require evidence and the user's approval.
 
 Ask the moment you learn it blocks, as one proposal with your recommendation; a question only carried in a
 record was never asked.

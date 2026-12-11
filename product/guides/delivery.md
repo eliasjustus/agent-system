@@ -84,8 +84,9 @@ folder (`templates/finding.md`). A problem with the method is recorded there as 
 continue the product work. A rule, here or in a project's knowledge, needs the same
 failure in two tasks and first an attempt to show that it would not have helped.
 
-For any method proposal changing how agents work, name the problem, frequency and cost (unknown
+For method changes affecting behavior, name the problem, frequency and cost (unknown
 if unmeasured), a simpler alternative, expected gain in use and what would disprove it.
-When a role gets a new model, retest simpler approaches on comparable tasks. Changing safeguards
-requires evidence and the user's approval. Changes from findings name the failure and prefer
+After a role's model changes, compare simpler approaches with current practice
+on fresh matched tasks. Measure complete delivery, user attention and cost through repair.
+For findings, name the failure and prefer
 checks or tools over prose. Offset added words with cuts or explain why you cannot.
