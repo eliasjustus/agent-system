@@ -57,10 +57,11 @@ Count attention first, then local CPU, memory and disk, CI runners and merge que
 
 ## Invariants
 
-1. Whoever builds is never the only judge of the work: an independent check covers it. Build a
-   part yourself or hand it to one builder, who owns it until its checks pass; prefer that for what is
-   large and can be stated without your conversation. Whoever builds never changes a check unless
-   their brief names it for replacement: one that looks wrong goes to `guides/recovery.md`.
+1. Whoever builds is never the only judge. Require an independent check.
+   Build it yourself by default, regardless of size. Delegate implementation only for a concrete
+   gain that outweighs handoff costs, such as parallel work, expertise or focused context.
+   One builder owns each part until its checks pass. Whoever builds never changes a check unless
+   their brief names it for replacement. Take suspect checks to `guides/recovery.md`.
 2. Above the floor, settle the scenarios, implied cases as well as stated ones, before dependent work.
 3. The verifier receives the user's intent, the scenarios, the exact candidate, how to run it and
    the rules. Commit the candidate before verifying; untracked files are excluded and named by
