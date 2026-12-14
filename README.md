@@ -47,8 +47,8 @@ read November 2026.)
 ## What is in here
 
 - `product/`: the instructions. Start with [the entry](product/AGENTS.md)
-  (about 1,400 words); it is the method. Seven guides, five role contracts and
-  templates hang off it. A test caps the whole text at 8,807 words.
+  and follow the guides as needed. The method is about 5,000 words including
+  role contracts and templates. Agents look up the checks relevant to the work.
 - `scripts/setup.py`: copies the instructions to `~/.local/share/agent-method`
   and writes an `AGENTS.md` into your project.
 - `scripts/run.py`: optional. Starts a verifier in its own checkout of the
@@ -118,12 +118,10 @@ Sources from September to November 2026, with the ones that cut against.
 
 A separate verification session costs time. A lasting advantage over a
 plain agent remains unproven. The evidence above concerns individual
-ideas. Small trials can expose a missed case or an unnecessary step.
-Compare small repairs and ambitious multi-hour assignments separately
-under matched conditions. Measure quality in use, unexpected gains,
+ideas. Evaluate completed work in use, including unexpected gains,
 user interventions, what survives integration, later defects and total
-cost through repair. Keep an independent check even when
-the same tests pass under shorter instructions.
+cost through repair. Keep an independent check even when the same
+tests pass under shorter instructions.
 
 ## Status
 

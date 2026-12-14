@@ -1,25 +1,17 @@
-# Takeover and pausing
+# Takeover and pause
 
-## Taking over a task
+Verify authority and time terms against original trusted user sources. Hold dependent work if unconfirmed. Before reading answers reconcile
+queued and running work with stops. Confirm ownership, identity and original cutoff with host.
+Preserve authorized open-ended work. On stop, expiry or unenforceable hard deadline cancel
+through the authorized route. Confirm termination and cleanup. Restore remaining waits.
+If uncertain, immediately alert controlling owner or user and hold dependent work.
+Never signal guessed processes or assume termination.
 
-1. Recover authority, time terms and stop conditions from the request and current view, including older records.
-   Immediately check queued and running work against any original cutoff. Verify ownership,
-   live identity and cutoff with the host. Preserve authorized open-ended work. Cancel through
-   the authorized route on a stop, expiry or unenforceable hard deadline. Confirm termination
-   and cleanup. Restore waits for continuing work. If identity or control is uncertain,
-   immediately alert the controlling owner or user and hold dependent work.
-   Never signal guessed processes or assume termination.
-2. Read finished answers. Check the outcome against the user's words. Compare the record
-   with `git status`, branch, candidate, best version and dependencies.
-   Recover mode and count the union of productive UTC intervals. Mark gaps unknown.
-3. Record discrepancies, resolutions and dated ownership. A note alone transfers nothing.
-   Keep rejected hypotheses and open findings.
+Read finished answers. Recheck applicable project rules and checks before dependent action. Check outcome against user words, status, branch, candidate,
+best version and dependencies. Count productive UTC intervals once. Mark gaps unknown.
+Record dated ownership and resolve discrepancies. A note alone transfers nothing.
 
-## Pausing or stopping
-
-Before stopping, bring the current view up to date so a stranger could continue: what is done, pointers to
-what is running, what is next and what would let it resume. Create temporary checkouts as shared clones
-that write nothing into the source repository, inside your session's temporary folder
-($TMPDIR in sessions the launcher starts). Remove them before stopping, after keeping anything
-unique, and stop the processes you started. Leave launcher pool slots registered and in place.
-Treat interrupted checks as not run.
+Leave current view resumable with blockers and next action. Create temporary checkouts
+as shared clones in session temporary storage ($TMPDIR in sessions the launcher starts).
+Remove them before stopping after preserving unique evidence. Stop processes you started,
+leave launcher slots registered. Interrupted checks remain unverified.

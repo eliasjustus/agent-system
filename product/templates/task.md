@@ -4,63 +4,29 @@
 
 ## Current view
 
-<!-- Keep current in place. Link evidence. Omit unused sections. -->
-- Request: "{{REQUEST}}" ({{DATE}}, from the user)
-- State: active  <!-- active | awaiting | paused with resume condition | closed with verdict -->
-- Depth: undecided  <!-- above | below, with the harm below -->
-- Owner: <session, date>
-- Estimate: <time range>; started <UTC time from date -u>
-- Plan: <mode, observable outcome, constraints, assumptions>
-- Long work: <time terms, productive UTC intervals for minima, best runnable version, evidence, dependencies>
-- Now:
-- Next:
-- Open for user: nothing
+- Request: "{{REQUEST}}" (user, {{DATE}})
+- State: active
+- Owner: <session and date>
+- Next: <action or blocker>
 
-<!-- Below the floor combine harm, contract, counterexample and proof in one short entry.
-For discussion keep the current view, decisions and necessary log only. -->
+<!-- State is active, awaiting, paused with resume condition or closed with verdict.
+For discussion or routine work combine applicable details below. Omit unused fields.
+Record decisions verbatim with source, time, scope and conditions. -->
 
-## Depth
+## Work
 
-Worst plausible harm: <what, and the file or behavior that decides it>
+Observable outcome, mode, constraints, material assumptions, depth and deciding harm. Contract and counterexample below
+the floor, otherwise settled cases with IDs and kind. Link assignments and evidence.
+Record material decisions and reasons.
 
-## Contract (below the floor; delete above)
+For substantial work include estimate and UTC start. For long work keep time terms,
+productive UTC intervals for minima, launches and cutoffs, dependencies, best version,
+evidence and next test current above.
 
-Outcome: ... Boundary and exclusions: ... Design: ... Escalate if: ...
+## Delivery
 
-| ID | Kind | Check | Evidence |
-| --- | --- | --- | --- |
-| C1 | deliver | ... | pending |
+<!-- Append each delivery with UTC date. Preserve earlier outcomes and annotate escapes. -->
 
-## Scenarios (above the floor; delete below)
+Candidate, pull request, proof and limits. Verdict by request or user merge as applicable.
 
-Settled: pending  <!-- date; date the user was told; any reply word for word -->
-
-| ID | Kind | Scenario | Evidence |
-| --- | --- | --- | --- |
-| S1 | deliver | ... | pending |
-| P1 | must not break | ... | pending |
-
-## Decisions
-
-<!-- Date design choices and alternatives with reasons, user decisions verbatim, depth changes and
-challenger cases adopted or rejected. -->
-
-## Assignments
-
-<!-- One line each: role, model, brief file, result file. -->
-
-## Deliveries
-
-<!-- One block per delivery; never rewrite an earlier one. -->
-### Delivery 1, {{DATE}}
-
-- Candidate: <commit verified>, pull request: <link>
-- Scenarios: <ID: pass | fail | unverified: reason>, ...
-- Caught before delivery: <defects the challenger, verifier or reviewer found, one line each, or none>
-- Limits:
-- Cost: estimate <range>, actual <time>; delivered <UTC time>; size <changed lines, PRs, sessions>
-- Verdict: signed off by the request  <!-- or, where you asked: pending, then the user's words and date -->
-
-## Log
-
-<!-- Dated events a successor needs, not narration. -->
+- Cost: <estimate, actual, delivery UTC and size>

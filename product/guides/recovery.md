@@ -1,52 +1,22 @@
 # Recovery
 
-A failed or inconclusive check stays attached to its scenario in the task record, with an owner and
-a next action. Whoever builds owns progress; the verifier judges whether a check is valid. A
-consequential question about intent goes to the orchestrator, and to the user only if the intent
-itself is unclear.
+Keep failed or inconclusive evidence with case, owner, candidate, command, expectation,
+actual result and next step. Establish what ran. Separate implementation defects from bad
+checks, environment failures, unclear intent and unknowns. Compare via launcher baseline
+or shared clone inside $TMPDIR. Never stash or revert. Retry suspected environmental
+failures from warm checkouts with `--clean-checkout`. Keep both results.
 
-## Diagnose
+Builder owns progress. Verifier judges check validity. Correct checks only when contradicted
+by the settled case, real interface or proved fixture error. Document why, retain original
+failure and preserve detection where possible.
 
-Write down in a few lines: expected and observed behavior, which candidate and check, how it was
-run, the original output, and the next question. First establish whether the behavior under test
-actually ran. Then classify it: implementation defect, invalid check, environment failure, unclear
-intent or unknown. Prefer one small observation that separates the explanations over another broad
-run. For a verifier, compare with the `--before` checkout named by the launcher, or a shared clone
-inside $TMPDIR that writes nothing into the source repository, never by stashing or reverting.
-After an environment-looking failure in a warm checkout, retry with `--clean-checkout` and keep both
-results; do not silently count the retry as proof about the original failure.
+Group open findings by cause. Include neighboring cases before repair. Return to baseline
+where proven adequate. Send latest failure output, last verifier report and checks.
+Follow verification guide for recheck. Verify redesigns fully.
 
-## Correct a check only on evidence
-
-Only when the settled scenario, the actual interface or a demonstrated fixture error contradicts it.
-Keep the old result and say which assumption changed. Builder and verifier agreeing does not make a
-check wrong. Where feasible, the corrected check still rejects the original defect.
-
-## Recheck
-
-Repair briefs carry all open findings at once, grouped into one repair plan per cause, not per
-symptom, and only the latest failure output. Earlier outputs stay in the task's results folder. Where
-the baseline's behavior is shown to meet the settled scenarios for the failing part, the plan
-returns that part to it; new machinery needs a scenario the baseline cannot meet, named in the plan. When a
-failure belongs to a class of cases (a race, a late or stale reply, a reload), add its neighbouring
-cases to the scenarios before the repair.
-
-A second failed verification ends the repair sequence, and a table of cases does not continue it.
-After a part's first ended sequence: redesign or narrow the scope, with its reason, named in the
-delivery; or report the blocker. After its second: no further
-repair; deliver only what is verified, with what is unmet, or report the blocker. A failure
-of the environment, contention or a flaky check is not a failed verification: retry, with the
-reason. The launcher refuses a third verifier launch into one results folder without that
-decision in `round-decision.md` there, written after the newest verifier result; each later
-verification needs a newer one.
-
-The verifier of a repair gets the last verifier's report and checks (`templates/packets.md`) and
-follows its guide's "Recheck". A redesign gets a whole verification. Close a finding with recheck evidence or with evidence it was
-mistaken.
-
-## Continue or stop
-
-Ordinary technical recovery needs no approval. If recovery cannot finish now, write down the blocker
-and what would let it resume, and deliver a verified subset with its known gaps. Reducing scope is your decision, recorded with its reason and named in the delivery as a
-limit; it never turns missing verification into a pass. The cap on verifications never relaxes
-an invariant or a scenario: stop and report instead.
+Two verifications per candidate. Second failed verification ends a sequence. Redesign or
+narrow once, disclosing why and retaining unmet cases. After two ended sequences stop repairs.
+Deliver verified scope or report blocker. Explain environmental, flaky or contention retries.
+These aren't failed verdicts. For every third or later counted verification in a results
+folder write a new nonempty `round-decision.md` after the newest counted result, including
+interruptions. Explain redesign, narrowing or retry. Apply manually too. Close findings only with recheck or refutation evidence.
