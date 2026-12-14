@@ -13,11 +13,11 @@ Verify changed work under the recheck rule. Check current inputs through deliver
 Never ship security or data-loss defects or unverified protection against either.
 
 Use the pull request or private record for proof, following project publication rules.
-Give outcome, candidate, verifier model, risks and departures. Include the verifier's scenario
-table with results and decisive sanitized output per case or reason unverified.
+Give outcome, candidate, verifier model, risks and departures. For each case give independent
+before-and-after results and decisive sanitized evidence or explain why unverified.
 Published proof must stand alone without private records. Keep failures visible with owner and reason to ship. Distinguish
 narrow checks from full passes. Keep full reports private. Remove secrets and private paths.
-Record estimate, actual cost, UTC delivery and size.
+Record actual cost and size briefly.
 
 Tell the user briefly what changed, proof, limits and material decisions with reasons.
 Continue independent work while reserved questions wait.

@@ -11,7 +11,7 @@
 
 <!-- State is active, awaiting, paused with resume condition or closed with verdict.
 For discussion or routine work combine applicable details below. Omit unused fields.
-Record decisions verbatim with source, time, scope and conditions. -->
+Keep exact words, source, time, scope and conditions for permissions, stops and consequential decisions or constraints. -->
 
 ## Work
 
@@ -19,14 +19,15 @@ Observable outcome, mode, constraints, material assumptions, depth and deciding 
 the floor, otherwise settled cases with IDs and kind. Link assignments and evidence.
 Record material decisions and reasons.
 
-For substantial work include estimate and UTC start. For long work keep time terms,
-productive UTC intervals for minima, launches and cutoffs, dependencies, best version,
+Keep applicable time terms, launches and cutoffs,
+productive UTC intervals for minima, dependencies, best version,
 evidence and next test current above.
 
 ## Delivery
 
-<!-- Append each delivery with UTC date. Preserve earlier outcomes and annotate escapes. -->
+<!-- Append each delivery. Preserve earlier outcomes and annotate escapes. -->
 
 Candidate, pull request, proof and limits. Verdict by request or user merge as applicable.
 
-- Cost: <estimate, actual, delivery UTC and size>
+<!-- If itemizing, use the following line for the counter -->
+- Cost: <actual effort and size>

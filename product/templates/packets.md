@@ -1,15 +1,15 @@
 # Briefs
 
-Save under private `briefs/<role>-<n>.md`. Give each role its contract, relevant user
-decisions verbatim with source, time, scope and conditions, proved prerequisites and
-applicable time terms. For hard deadlines identify the host cutoff and covered tools.
+Save under private `briefs/<role>-<n>.md`. Give each role its contract, applicable time terms and
+proved prerequisites. Summarize relevant routine decisions. For relevant permissions, stops and consequential decisions or constraints
+pass exact words, source, time, scope and conditions. For hard deadlines identify the host cutoff and covered tools.
 No private paths except for local investigators needing records. Keep author context
 out of independent checks.
 
 ## Builder
 
 Ask builders for no commit. Give outcome, constraints, why, mode, reference, bounded assignment,
-time terms separate from estimate, scenarios or contract, exclusions, known failed approaches
+time terms distinct from any estimate, scenarios or contract, exclusions, known failed approaches
 and acceptance checks with expected outcomes. For repairs include a reproducer or why unavailable. Specify an approved durable checkpoint path
 for long work.
 

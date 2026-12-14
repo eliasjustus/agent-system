@@ -503,10 +503,11 @@ challenger or reviewer snapshot.
 ## Counting sessions
 
 `python3 scripts/count.py <tasks folder>` (in this repository, not installed) reads the result
-files under a project's task folders and prints, per task, the sessions, hours, results and
-verifier verdicts for each role, with the task's own `- Cost:` line; `--json` for further counting.
-It sees only what has a launcher header: work inside the orchestrator's own session, or by its
-subagents, is not counted. Folders whose name ends in `evidence` are skipped; of a file larger than
+files under a project's task folders. It counts sessions, hours, results and verifier
+verdicts by role from launcher headers. A task can also appear through Git activity
+or a recorded cost. The last `- Cost:` line supplies the cost. With `--json` a missing
+cost is `null`. Work without a launcher header adds no session to these totals.
+Folders whose name ends in `evidence` are skipped; of a file larger than
 32 MB only the first megabyte is read, so its verdict may be missed.
 
 It also estimates how much of each task's time was waiting: `time: elapsed … h; active … h (folder
