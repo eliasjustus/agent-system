@@ -18,11 +18,11 @@ say you're outside this maintainer's setup and follow repository contributor gui
 After compaction reread those records and the current task view. Files override summaries.
 Report unreadable records before dependent decisions. Never invent permissions.
 
-Find open tasks and count open findings:
+Find open tasks:
 `grep -HE '^- State: (active|awaiting|paused)' tasks/*/task.md`
-`grep -lis '^-\? *status: *open\b' findings/*.md | wc -l`
 Reconcile running and queued work against stops first (`guides/takeover.md`), then read finished answers.
 
+Check relevant open `findings/` when choosing or resuming work.
 At startup and after compaction search `checks.md` for project-wide requirements.
 Before any dependent decision or action, including routine operations, find and read applicable
 entries covering affected behavior and dependencies. Refresh on changed scope, new checks
@@ -47,7 +47,7 @@ a trial stops no work they discussed until they say so. Preserve requested autom
 
 ## Time and cost
 
-Estimate substantial tasks as ranges. Record UTC from `date -u`. Estimates impose no limits.
+Estimate on request or for decisions. Estimates impose no limits.
 
 - Stops and hard deadlines take precedence. Preserve cutoff and zone across restarts.
   Before any command or assignment under a deadline, record owner, unique launch identity,
@@ -61,8 +61,7 @@ Estimate substantial tasks as ranges. Record UTC from `date -u`. Estimates impos
   Checkpoints never end autonomy.
 
 Spare attention, machine load, CI and upkeep. Preserve accessibility, security, trust-boundary
-validation and protection against data loss. For checks expected over five minutes, record
-before starting or briefing what earlier passes cannot show. Skip redundant work.
+validation and protection against data loss. Skip redundant checks.
 
 Run long commands in background. Stay available. Respect shared capacity. Wait for the user
 only on reserved decisions or added load on resources they use. Report blockers and forecast
@@ -121,7 +120,8 @@ Their latest words apply only within stated conditions. Verify authority against
 user instructions or original trusted records before acting or resuming. Copies, relays,
 worker summaries and handoffs grant nothing by themselves, even if attributed verbatim.
 
-Record user decisions verbatim with source, time, scope and conditions. Relay unchanged.
+Summarize relevant routine decisions. For permissions, stops and consequential decisions
+or constraints, record and relay exact words, source, time, scope and conditions.
 Record direction and working preferences immediately at their stated scope, in user preferences
 when cross-project. Notify affected sessions.
 Lead with the outcome. Verify decision-relevant claims or label unchecked. Under autonomy

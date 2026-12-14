@@ -18,4 +18,4 @@ with independent confirmation. Keep settled scenarios.
 Above the floor draft deliver and preservation cases (only known working behavior).
 Include implied callers, defaults, changes, restart, recovery and removal. Run both challenger
 passes. Record material scope decisions and reasons. Never weaken a case to pass.
-Tell the user the outcome, consequential choices and estimate. Continue unless blocked.
+Tell the user the outcome and consequential choices. Continue unless blocked.

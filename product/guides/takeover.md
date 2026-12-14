@@ -8,7 +8,7 @@ If uncertain, immediately alert controlling owner or user and hold dependent wor
 Never signal guessed processes or assume termination.
 
 Read finished answers. Recheck applicable project rules and checks before dependent action. Check outcome against user words, status, branch, candidate,
-best version and dependencies. Count productive UTC intervals once. Mark gaps unknown.
+best version and dependencies. For requested minima count productive UTC intervals once. Mark gaps unknown.
 Record dated ownership and resolve discrepancies. A note alone transfers nothing.
 
 Leave current view resumable with blockers and next action. Create temporary checkouts
