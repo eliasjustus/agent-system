@@ -38,19 +38,8 @@ is a named limit.
 
 ## Tell the user
 
-One short message in plain language:
-
-1. First lines: what now works; everything agreed but not delivered, or that nothing is unmet,
-   before limits and decisions.
-2. **What you'll see:** the delivered behavior, as the user would try it.
-3. **How it was checked:** one or two lines.
-4. **Limits.**
-5. **Decisions I made**, if any, each with its reason, so the user can reverse it.
-
-Ask nothing (the entry's invariant 7). A decision the entry reserves for the user is asked before
-acting, not here.
-
-Never promise future behavior. Leave out internal bookkeeping.
+Send one short account of the observable result, unmet work, checks, limits and decisions
+with reasons. Leave out bookkeeping, promises and requests for a verdict.
 
 **Outward acts need the user's yes:** merging into a default branch where the project's knowledge
 does not allow it, releases and tags, sending mail, sharing files, deleting a repository, changing
@@ -59,11 +48,8 @@ is recorded (an old template's "Not set" is none), commit locally and push nothi
 
 ## On the verdict
 
-Where a reserved question
-is still open, keep only that change waiting (a draft pull request where pushing is allowed, the question in the task
-record's `Open for user`) and carry on with the rest. Ask it once, one question, never a list. Do not repeat it, such as after a background result,
-unless the user returns to it or its evidence changes. A question several sessions share is asked
-by the session that owns it. Record the reply word for word with the date.
+Hold only work blocked by a reserved question. Record it under `Open for user`.
+The owning session asks once, repeating only on new evidence or user request.
 
 - **Accepted:** finish cleanup, add the delivered scenarios to the project's `checks.md` with how to
   run them, close the task record. Reply in at most three sentences.
@@ -86,7 +72,11 @@ failure in two tasks and first an attempt to show that it would not have helped.
 
 For method changes affecting behavior, name the problem, frequency and cost (unknown
 if unmeasured), a simpler alternative, expected gain in use and what would disprove it.
-After a role's model changes, compare simpler approaches with current practice
-on fresh matched tasks. Measure complete delivery, user attention and cost through repair.
+On substantive workflow or role model changes compare against current practice and simpler
+alternatives. Pair fresh small repairs and ambitious multi-hour assignments separately.
+Fix criteria before results. Match
+starting context, model and available budget. Judge independently. Follow actual quality in use,
+unexpected gains, user interventions, what survives integration, escaped defects and cost through
+repair. Keep failures and interruptions. Mark missing observations unknown.
 For findings, name the failure and prefer
 checks or tools over prose. Offset added words with cuts or explain why you cannot.

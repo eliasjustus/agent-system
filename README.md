@@ -12,19 +12,21 @@ A change to the safeguards needs its own evidence and approval.
 
 ## How it works
 
-1. The agent identifies what should work in real use. It asks when intent
-   is unclear and shows you a trial first when your eye decides.
-2. The worst plausible harm determines how much preparation to do.
-   Serious risks get scenarios up front and a fresh session looking for
-   missing cases and unnecessary demands.
-3. The agent builds or delegates. A separate session checks the committed
-   result against your request and the scenarios without seeing the
-   builder's explanation.
-4. Two failed verifications end a repair sequence. The agent can narrow
-   or redesign once, then reports what works and what remains unmet.
+The agent infers the work from your intent, independently of risk.
 
-Project knowledge and task records live in a private folder outside the
-repository.
+- **Delivery** meets a defined need with a focused change.
+- **Exploration** tests what's possible against an ambitious reference.
+- **Advancement** improves the strongest working version through comparison.
+
+For ambitious work, expect an early working example, experiments against
+its weakest point and a recoverable best version. Specify a deadline,
+a productive minimum, both or leave the duration open. Estimates impose
+neither limit. Private records support resuming without chat history.
+
+You judge matters of taste on an isolated, disposable trial first. Serious risks require
+scenarios and independent challenge up front. One owner integrates
+separate efforts. A fresh session checks each committed delivery against
+your request without seeing the builder's explanation.
 
 ## How this differs from a default Claude Code
 
@@ -34,18 +36,18 @@ read November 2026.)
 
 | | Default Claude Code | With this installed |
 |---|---|---|
-| Unclear request | Starts in auto mode, which "nudges Claude to keep working without stopping for clarifying questions". It interviews you if you ask. | Says its reading back in two or three lines and asks, wherever the request leaves room. |
-| What "done" means | Decided inside the loop as it goes. | Written down before the first edit. |
-| Review | `/code-review` runs in a fresh subagent when you type it or ask. | Every change is checked by a separate session that never sees the builder's conversation. |
+| Unclear request | Starts in auto mode, which "nudges Claude to keep working without stopping for clarifying questions". It interviews you if you ask. | Asks when your intent remains unclear. |
+| What "done" means | Decided inside the loop as it goes. | A defined outcome for delivery, a question or improvement target for experiments. |
+| Review | `/code-review` runs in a fresh subagent when you type it or ask. | A separate session checks deliveries. You judge visual trials. |
 | How careful | Same loop for everything; plan mode if you switch it on. | The worst the change could plausibly do decides, with notes per project on what really went wrong there. |
-| Failed fixes | Advice to you: "after two failed corrections run /clear". | A rule for the agent: after two failed verifications it narrows or redesigns, once. |
+| Failed fixes | Advice to you: "after two failed corrections run /clear". | Two failed verifications end a sequence. Redesign or narrow once, then report any blocker. |
 | After compaction | Root CLAUDE.md and auto memory are reloaded; instructions given only in conversation can be lost. | Goals, project knowledge and the task record are files and are reread. |
 | Subagent model | The parent's model unless one is named. | Named in the call or the agent's definition. |
 
 ## What is in here
 
 - `product/`: the instructions. Start with [the entry](product/AGENTS.md)
-  (about 1,700 words); it is the method. Seven guides, five role contracts and
+  (about 1,400 words); it is the method. Seven guides, five role contracts and
   templates hang off it. A test caps the whole text at 8,807 words.
 - `scripts/setup.py`: copies the instructions to `~/.local/share/agent-method`
   and writes an `AGENTS.md` into your project.
@@ -117,9 +119,10 @@ Sources from September to November 2026, with the ones that cut against.
 A separate verification session costs time. A lasting advantage over a
 plain agent remains unproven. The evidence above concerns individual
 ideas. Small trials can expose a missed case or an unnecessary step.
-Compare complete deliveries on
-fresh tasks, including later defects, corrections, user intervention and
-the cost of checking and repair. Keep an independent check even when
+Compare small repairs and ambitious multi-hour assignments separately
+under matched conditions. Measure quality in use, unexpected gains,
+user interventions, what survives integration, later defects and total
+cost through repair. Keep an independent check even when
 the same tests pass under shorter instructions.
 
 ## Status

@@ -466,7 +466,8 @@ git worktree add --detach /path/to/checkout COMMIT
 
 Before a manual verifier session, run `.agents/preflight` if present in that checkout; require an
 executable regular file, exit 0 and tracked files still matching the candidate. Keep its build output
-for verification. Builders also run the project's preflight before handing back.
+for verification. Builders run the project's preflight before handing back, except for isolated,
+disposable trials shown for the user's judgment.
 Start a fresh session in that checkout, using the model named in the user's `models.md`. Give it the appropriate installed
 role contract and brief, plus `guides/verification.md` for a verifier. Configure the session's
 permissions for the role, save its full answer unedited outside the repository, and retain verifier

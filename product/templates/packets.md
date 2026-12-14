@@ -16,8 +16,9 @@ Leave alone: <running processes, worktrees or files not to touch>
 
 ## Builder
 
-One builder per part; never give two builders parts changing the same files. Trial briefs (entry,
-"Shown first") hold only `Outcome`, what to show and `Left out`: no preflight.
+Give builders disjoint files. For disposable trials specify what to show, exclusions and a durable
+demo path. Arm a host notice to show the first demo promptly. Without live notice end that
+assignment at first demo, show it and resume authorized exploration.
 Ask builders for no commit; commit candidates as the commit policy says.
 
 ```
@@ -25,11 +26,11 @@ You are a builder. Follow the builder contract.
 Outcome: <observable result>
 Scenarios or contract: <agreed IDs, text and user constraints>
 Why: <need and design promises>
-Assignment: <bounded part owned>
+Assignment: <bounded part, mode, reference, durable checkpoint path and demo signal if needed>
 Left out: <exclusions>
 Acceptance checks: <commands or observations and expected results; for repairs, reproducer route
 or why it cannot run>
-Estimate: <time range>
+Estimate: <range, separate from user deadline or productive minimum>
 Proven failures: <approaches an earlier builder proved fail, or none>
 ```
 

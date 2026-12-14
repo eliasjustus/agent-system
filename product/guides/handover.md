@@ -5,6 +5,17 @@
 The entry's invariant 1 says when. A delegated builder's model: the user's `models.md`, else the
 launcher's default.
 
+One orchestrator owns integration. Record goal, owners, disjoint write scopes, interfaces,
+starting versions and dependencies. Keep coupled work together. Request notices of blockers
+and interface changes. Let independent work continue through checkpoints.
+At handoff reconcile artifacts with current dependencies. Hold stale or conflicting work.
+Independently verify the committed combination through affected interfaces.
+Record versions and state checked. At each use of a pass, including integration and delivery,
+confirm current candidate, dependencies and interfaces match that evidence. Pin them through
+use or compare atomically.
+Hold on drift or uncertainty even without notice. Reconcile and independently recheck
+affected behavior on current inputs before proceeding.
+
 ## Briefs
 
 Use only `templates/packets.md`. Make briefs self-contained except for investigators without
@@ -12,6 +23,7 @@ Use only `templates/packets.md`. Make briefs self-contained except for investiga
 exclusions and acceptance checks, not implementation instructions. With scenarios or a contract,
 put requirements only there. Verifiers disregard explanations, including measurements.
 
+Pass mode, reference, time commitments and an allowed durable checkpoint location when relevant.
 Require no evidence the session cannot produce: check the project's `worker-notes.md`.
 
 ## Run reviews
@@ -49,15 +61,13 @@ files can leave the machine, so never for projects whose files must stay local.
 
 ## Long work
 
-Before repeating
-something that timed out, check whether it already took effect. Stop only the processes you
-started, by their recorded identity, never by name matching. Wait for launcher sessions with
-`python3 {{METHOD}}/run.py --wait <out>`, which ends however they end, never with a timed check-in:
-the result then sits until the timer.
-
-Wait on the outcome, not on one hoped-for state: a pull request whose required check failed stays
-open with auto-merge on. Use the project's own wait command where it has one. When it ends, for
-any reason, read why, act, and arm the next wait if something is still pending.
+Check what took effect before retrying. Track each assignment through completion, failure and
+stall. Use the project's wait command for external work. For launcher sessions use
+`python3 {{METHOD}}/run.py --wait <out>`. Read the verdict and cleanup status even on exit zero.
+Wait expiry only ends waiting. Worker timeouts cover execution alone. Apply the entry's hard deadline rule
+before admission, including checkout, preflight and discovery.
+On stop cancel queued and running task work only under verified control.
+Confirm termination and cleanup or escalate uncertainty immediately. Keep remaining waits armed.
 
 ## After each delegation
 

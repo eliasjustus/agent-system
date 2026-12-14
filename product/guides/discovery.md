@@ -1,50 +1,45 @@
-# Discovery, scenarios and design
+# Discovery and design
 
-## Discover
+## Find the outcome
 
-Find what the outcome depends on and what it displaces: the affected behavior, what produces and
-consumes it, the lifecycle of any saved state, existing code to reuse and code the change retires.
-For a defect, capture its conditions so a check can reproduce it, and reproduce it once on the real
-system if that is cheap.
+Trace behavior from producers to real use, including saved state, dependencies, reuse and what
+this work displaces. Capture reported defects in reproducible terms. Reproduce cheaply on the
+real system when possible. What could pass every check and still fail the user?
+Test the central assumption. If weak, recommend a cheap diagnosis or safer alternative.
 
-**Check the premise.** What could pass every proposed check and still fail the user?
-Test the assumption behind the approach against existing behavior. If the link is weak,
-recommend a cheap diagnosis or safer alternative. Stop at a credible route, representative
-cases and a clear boundary. Mention unrelated opportunities once with cost. Do not pursue them.
+## Choose a stopping point
 
-## Decide the depth
+- **Delivery.** Once discovery gives a credible route, representative cases and a clear boundary,
+  implement the simplest adequate solution. Prefer existing code, standard libraries and installed
+  dependencies. Finish through verification and honor any requested minimum.
+- **Exploration.** Set an ambitious comparison in terms the user can experience. Build a working
+  example early enough to change direction. Try a materially different approach where promising.
+- **Advancement.** Reproduce the strongest existing result first. Find its most consequential
+  limitation in use. Improve that while preserving what works.
 
-Use the entry's section. Write the harm so a stranger could check it: "a crash while saving loses the
-user's order", not "touches storage". Reassess when you find another owner of the data, the design
-changes, or a check fails for an unexplained reason.
-**Moving above:** stop dependent work, keep what is valid and add the missing safeguards; work you
-built yourself gets full verification. **Moving below** needs another
-agent to confirm the harm cannot happen. Settled scenarios are never removed by a depth change.
+For both ambitious modes inspect successive results under comparable conditions. Let the biggest
+observed gap drive the next attempt. Try an unfamiliar case that might overturn the result.
+Build tools when the insight repays their cost. Rethink a failing design, preserve a runnable
+best version before risks and revert losing experiments without losing evidence. Honor time
+commitments. Once any minimum is met, finish when the question is answered or further gains
+no longer justify their cost.
+Explain limits and unmet goals. Delivery still requires independent verification.
 
-## Scenarios (above the floor)
+Follow useful leads within the agreed outcome. Mention unrelated opportunities once with cost.
+For a material choice compare reuse, repair and restructuring by cost through upkeep.
+Record the deciding tradeoff.
 
-Draft them yourself, never the builder.
+## Settle the scope
 
-- Stated and **implied** cases. For a boundary failure, follow the result from where it is produced
-  to where the user sees it, including other paths to it. For saved state, follow creation, defaults,
-  updates, restart, recovery and removal.
-- Mark each **deliver** or **must not break**. Must not break is only for behavior that works today.
-- Then run the challenger (`guides/handover.md`) and adopt or reject each of its cases with a
-  reason; reject one that widens the outcome beyond the request.
+Apply entry depth before building. Reassess on changed ownership, design or unexplained failure.
+Moving up keeps valid work and adds all safeguards including verification of existing changes.
+Moving down needs independent confirmation that the harm cannot happen. Keep settled scenarios.
 
-## Tell the user once, then proceed
+Above the floor the orchestrator drafts stated and implied cases. Trace boundary failures through
+all affected paths. Cover defaults, changes, restart, recovery and removal for saved state.
+Mark each deliver or must not break (only known working behavior). Run the challenger
+(`guides/handover.md`). Give reasons for adopting or rejecting cases. Reject scope expansion.
 
-Send one short message without waiting. Give the finding in two or three lines, numbered
-deliverables with scenario IDs in user terms, one line on preserved behavior, numbered
-decisions with reasons and consequences so the user can reverse them, and a time range.
-
-Ask only where the entry's "Deciding" section reserves the decision for the user, above all an
-unclear intent; then wait only for that. Change a settled scenario only with a reason recorded in the
-task record and named in the delivery. Never drop or weaken a scenario to make a check pass.
-
-## Design
-
-Name the problem addressed and the responsibilities the change creates or removes. Only for a
-material choice, compare keeping the approach, a bounded
-repair and restructuring by their cost to build, run, verify and change later. Choose the cheapest
-adequate approach and write the decision in two to four sentences.
+Tell the user once in plain terms what changes, what stays, consequential choices and estimated
+time. Proceed unless a reserved decision blocks. Record and disclose scenario changes and reasons.
+Never weaken a scenario to make a check pass.
