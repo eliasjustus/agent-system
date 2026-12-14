@@ -1,27 +1,27 @@
 # Briefs
 
-Save under private `briefs/<role>-<n>.md`. Give each role its contract, applicable time terms and
-proved prerequisites. Summarize relevant routine decisions. For relevant permissions, stops and consequential decisions or constraints
-pass exact words, source, time, scope and conditions. For hard deadlines identify the host cutoff and covered tools.
-No private paths except for local investigators needing records. Keep author context
-out of independent checks.
+Save private `briefs/<role>-<n>.md`. Include contract, time terms, proved prerequisites
+and relevant decisions. Relay permissions, stops and consequential decisions or constraints
+verbatim with source, time, scope and conditions. Name deadline cutoff and covered tools.
+Private paths only for local investigators needing records.
 
 ## Builder
 
-Ask builders for no commit. Give outcome, constraints, why, mode, reference, bounded assignment,
-time terms distinct from any estimate, scenarios or contract, exclusions, known failed approaches
-and acceptance checks with expected outcomes. For repairs include a reproducer or why unavailable. Specify an approved durable checkpoint path
-for long work.
+Ask builders for no commit. Include outcome, constraints, purpose, mode, reference,
+scope, scenarios or contract, exclusions, failed approaches and expected checks.
+Separate estimates from time terms. For repairs include reproducer or explain absence.
+Specify approved durable checkpoint paths for long work.
 
-For disposable trials specify what to show, exclusions and a durable demo path.
-Arm a live notice for the first demonstration. Without one end the assignment there,
-show the user and resume authorized exploration.
+Specify trial demo, exclusions and durable path. Arm live notice for first demonstration.
+Otherwise end assignment there, show user and resume authorized exploration.
 
 ## Challenger
 
 Pass one gets user words and code locations only by default. Record why if adding more.
-Pass two adds the unedited first answer and scenario IDs, kinds and text. Omit design
-and rationale.
+Pass two adds the unedited first answer and scenario IDs, kinds and text. Omit rationale and design.
+For familiar, undisputed risks with precedent, one fresh isolated interactive challenger may
+complete both passes. Freeze the first answer before revealing any draft.
+Otherwise use separate sessions, including on interruption, mandated separation or uncertainty.
 
 ## Verifier
 
@@ -32,6 +32,7 @@ and rationale.
   private storage for a repair>
 
 Include the verification guide. Never include builder explanations.
+For combined work supply reviewer duties and sources without author context.
 
 ## Reviewer
 

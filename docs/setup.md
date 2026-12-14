@@ -34,7 +34,8 @@ matter was changed or left open counts as project-owned. The same recognition ap
 `builder.md` that is a symbolic link or has multiple hard links, and adds no Git exclude line
 for them. Remove the project-owned definition yourself to get the generated one on the next install.
 Setup refuses a `--method` folder that holds the project's `.claude/agents` folder or lies inside
-it, as it refuses one that overlaps the source, project or private files. A `.claude/agents` that
+it. It also refuses overlap with the source or private root and a method folder
+containing the project root. A `.claude/agents` that
 is a symbolic link is compared at the folder it points to, so a method folder at the project's
 `.claude` is not refused then: keep the method folder outside the project's `.claude`.
 
@@ -47,6 +48,25 @@ You can choose paths with `--private /path/to/private` and `--method /path/to/me
 private root per method install: reinstalling with another `--private` changes the installed
 launcher's default for every project using that install. An explicit launcher `--private` overrides
 that default.
+
+Keep the method and private records in separate, non-overlapping directories. Setup compares
+resolved root paths and existing directory identities. It also checks the user and
+project record directories and their immediate links, including links for tasks,
+findings and topic pages. These paths must also stay outside the method along the
+way to their targets. A link inside the method can disappear on upgrade even if its
+target survives elsewhere.
+
+Existing directory names follow filesystem lookup. When both paths have missing
+components under the same directory, setup conservatively refuses possible overlaps
+after case folding and Unicode canonical normalization. For distinct names on a
+case-sensitive filesystem, creating one of the separate empty roots first lets setup
+check the distinction. Keep the entire private tree independent of the method
+folder. Setup does not scan arbitrary nested links inside task histories, follow every
+mount alias or protect against concurrent changes. Keep paths stable through installation.
+Older versions could replace records inside a custom method folder during an upgrade or rerun. If setup refuses overlapping roots, preserve the old
+folder and records, choose a separate empty method directory and preview every project
+before reinstalling. Check the records and links before resuming. Keep the roots separate
+when rolling back to an older installer too.
 
 ## First session
 
@@ -132,6 +152,14 @@ lease of the slot replaces its own.
 
 To roll back, stop current sessions, remove their pool with the procedure above, check out the earlier commit in this clone (the `SOURCE` file in the method folder names the commit an install came from) and rerun setup for each
 project with those same arguments.
+
+With separate roots, setup retains existing private project records during upgrades and rollback. Keep topic
+links, instructions for when to follow them and dated corrections in the startup goals
+or knowledge, even for older entries. Link active corrections to their dated originals before replacing stale guidance. Before resuming
+under either version, check the routes from those files. If a required topic is missing,
+pause the affected work until it is recovered. If a later decision supersedes a procedure,
+follow the correction within its stated scope. Rolling back the method does not restore
+an earlier permission.
 
 To remove the method from a project, remove its generated `AGENTS.md` and
 `.claude/agents/builder.md`, the `/.claude/agents/builder.md` line from Git's `info/exclude`, and any

@@ -6,11 +6,11 @@ Pool resets retain ignored output. Require `--clean-checkout` when build tasks o
 source folders disappear. Report environmental failures or reliance on unrelated ignored
 files and request a clean retry. Preserve both results.
 
-Identify build, inputs and state actually tested. Use real interfaces and processes for
-boundary failures and serious risks. Report limits of substitutes. Use isolated temporary
-resources. Never use another session's service or write shared dependency trees. Report
-shared resources touched. From outside your process scope restore owner apps you stopped
-and show they run again. Check shared code in merged changes before narrower checks.
+Identify build, inputs and state tested. Use real interfaces and processes for
+boundary failures and serious risks. Report substitute limits. Isolate temporary resources.
+Never use another session's service or write shared dependency trees. Report shared
+resources touched. Restore stopped owner apps outside your process scope and show they run.
+Check merged shared code before narrower checks.
 
 ## Before and after
 

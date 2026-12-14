@@ -12,21 +12,20 @@ Verify changed work under the recheck rule. Check current inputs through deliver
 (`handover.md`). Confirm required CI on the exact candidate or disclose gaps.
 Never ship security or data-loss defects or unverified protection against either.
 
-Use the pull request or private record for proof, following project publication rules.
-Give outcome, candidate, verifier model, risks and departures. For each case give independent
-before-and-after results and decisive sanitized evidence or explain why unverified.
-Published proof must stand alone without private records. Keep failures visible with owner and reason to ship. Distinguish
-narrow checks from full passes. Keep full reports private. Remove secrets and private paths.
-Record actual cost and size briefly.
+Document proof under project policy in the pull request or private record. Include
+outcome, candidate, verifier model, risks, departures, cost and size. Give independent
+before-and-after evidence per case or identify self-checks or unverified cases with
+reasons. Distinguish narrow checks from full passes. Name failures, owner and reason
+to ship. Published proof must stand alone. Sanitize evidence. Exclude private details, paths, secrets and full reports.
 
-Tell the user briefly what changed, proof, limits and material decisions with reasons.
-Continue independent work while reserved questions wait.
+Briefly report changes, proof, limits and material decisions with reasons.
 
 ## Close
 
-On acceptance add regressions with run instructions to `checks.md`. Correct `knowledge.md`
-with reusable facts beyond code. Above 25 KB move finished accounts to `history.md`,
-skipped at startup. Close the record. After merge or abandonment preserve evidence and
+On acceptance add runnable regressions to `checks.md`. Correct `knowledge.md`
+with reusable facts beyond code. Keep goals, risks, permissions and current decisions visible. Keep trigger
+links and corrections in startup records. Link corrections to retained dated originals. Above 25 KB move finished accounts to
+`history.md`, skipped at startup. Close the record. After merge or abandonment preserve evidence and
 remove task checkouts and build output. Leave launcher pools intact.
 
 If wrong later reopen the record, annotate the delivery and file an escape.
@@ -35,9 +34,8 @@ the same failure in two tasks and an attempt to disprove their benefit.
 
 ## Evaluating the method
 
-Use real work as it occurs. Document the failure or opportunity, frequency, costs, cheaper alternative, expected gain and what would disprove it. Track quality, unexpected gains, user interventions,
+Use real work. Record problem, frequency, cost, cheaper alternative, expected gain and disproof criteria. Track quality, unexpected gains, user interventions,
 survival through integration, later defects and cost through repair. Include interruptions
-and unknowns. Never infer success from silence or commission comparison jobs just to test
-the method. For cost reductions name the baseline, target, owner and follow-up date.
+and unknowns. Never infer success from silence or commission comparison runs just to test the method. For cost reductions name the baseline, target, owner and follow-up date.
 Mark forecasts unmeasured until checked. Remove changes justified only by savings if
 overdue and unmeasurable or ineffective, respecting approval rules.
