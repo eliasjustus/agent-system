@@ -1,31 +1,28 @@
 === file: goals.md
 # Project goals: {{PROJECT}}
 
-What this project is for and who uses it. Written with the user; agents propose changes, the user
-agrees them. Say what will show, outside the repository, that it worked, who looks and by when;
-the goal is unmeasured until they have looked.
+Describe purpose, audience and user-approved goals. Name observable results,
+who checks and when. Goals remain unmeasured until checked.
 
 === file: knowledge.md
 # Project knowledge: {{PROJECT}}
 
-Decisions, pitfalls and how to run things that cannot be read cheaply from the code. Each entry: the
-knowledge, its source and date, and when it applies. Remove entries that stop helping; replace an
-entry a newer one supersedes rather than adding a contradicting one. Keep
-project-scoped preferences here, at the narrowest scope the user stated.
+Record decisions, pitfalls and procedures beyond the code with source, date
+and scope. Preserve preference scope. Link corrections here to retained dated originals.
+Include topic links and reading triggers.
 
 ## Risks
 
-What a change here could really break, from faults that happened: first what is serious (cannot be
-remade, undone or noticed in time), then what is cheap to get wrong and needs no heavy process.
+From past failures distinguish serious harm (irreversible or detected too late)
+from cheap mistakes.
 
 ## Commit policy
 
-Until the user sets another, recorded here with its date: commit locally as you see fit; push and
-publish nothing.
+Commit locally. Push and publish nothing. Record dated user overrides here.
 
 ## How to run and check
 
-Name one fast check that runs inside the checkers' restricted environment.
+Name a fast check for restricted environments.
 
 ## Decisions
 
@@ -34,5 +31,4 @@ Name one fast check that runs inside the checkers' restricted environment.
 === file: checks.md
 # Project checks: {{PROJECT}}
 
-Regression checks from accepted deliveries and checks added for observed misses. Each: ID, behavior,
-how to run it, source delivery.
+For deliveries and misses record ID, behavior, command and source.

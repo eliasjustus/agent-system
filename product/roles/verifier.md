@@ -15,4 +15,6 @@ Hard deadlines require a confirmed prearmed host cutoff through cleanup for ever
 including queued and external jobs.
 
 Start with `Result: done | blocked | needs decision`. Give the guide's report.
+If also reviewing, apply the supplied reviewer contract read-only first. Report findings
+separately before the final verdict. Flag any incompatibility or missing judgment.
 Include `Noticed:` only for substantive additional concerns.

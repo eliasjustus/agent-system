@@ -414,6 +414,7 @@ def verifier_round(out):
         f"{decision} must be a regular file (not a symlink), non-empty after stripping whitespace, "
         "and modified after the newest counted verifier result. Write one of: "
         "a re-scope or redesign after a second failed verification, with its reason, named in the delivery; "
+        "documented progress on a distinct reproduced cause under guides/recovery.md, "
         "or a retry with its reason (environment, contention, flaky check).")
 
 

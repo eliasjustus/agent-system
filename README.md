@@ -25,8 +25,8 @@ neither limit. Private records support resuming without chat history.
 
 You judge matters of taste on an isolated, disposable trial first. Serious risks require
 scenarios and independent challenge up front. One owner integrates
-separate efforts. A fresh session checks each committed delivery against
-your request without seeing the builder's explanation.
+separate efforts. A fresh session checks behavior changes without the builder's explanation.
+Only trivial reversible cosmetics qualify for self-checks. Project rules still apply.
 
 ## How this differs from a default Claude Code
 
@@ -38,9 +38,9 @@ read November 2026.)
 |---|---|---|
 | Unclear request | Starts in auto mode, which "nudges Claude to keep working without stopping for clarifying questions". It interviews you if you ask. | Asks when your intent remains unclear. |
 | What "done" means | Decided inside the loop as it goes. | A defined outcome for delivery, a question or improvement target for experiments. |
-| Review | `/code-review` runs in a fresh subagent when you type it or ask. | A separate session checks deliveries. You judge visual trials. |
+| Review | `/code-review` runs in a fresh subagent when you type it or ask. | Ordinary review and verification can share an independent session. You judge trials. |
 | How careful | Same loop for everything; plan mode if you switch it on. | The worst the change could plausibly do decides, with notes per project on what really went wrong there. |
-| Failed fixes | Advice to you: "after two failed corrections run /clear". | Two failed verifications end a sequence. Redesign or narrow once, then report any blocker. |
+| Failed fixes | Advice to you: "after two failed corrections run /clear". | Continue on demonstrated progress. Rethink repeated failures and stop loops. |
 | After compaction | Root CLAUDE.md and auto memory are reloaded; instructions given only in conversation can be lost. | Goals, project knowledge and the task record are files and are reread. |
 | Subagent model | The parent's model unless one is named. | Named in the call or the agent's definition. |
 
@@ -71,7 +71,7 @@ start your agent in the project.
 
 Sources from September to November 2026, with the ones that cut against.
 
-- **The builder is not the only judge.** A fresh-context verifier found more
+- **Check behavior independently.** A fresh-context verifier found more
   of 46 seeded faults than the builder's own tests (p = 0.006); a verifier
   from another provider added nothing
   ([Sion & April, 16 Oct 2026](https://arxiv.org/abs/2610.28667)). One
@@ -92,11 +92,11 @@ Sources from September to November 2026, with the ones that cut against.
   requirement that later proved necessary, and models lost 53 to 67 points of
   success on partial instructions. Against: a plan-mode harness did not close
   that gap ([Liu et al., 13 Oct 2026](https://arxiv.org/abs/2610.17757)).
-- **Cap the repair rounds.** Anthropic's Claude Code team saw one pull request
+- **Limit repeated failures.** Anthropic's Claude Code team saw one pull request
   go through more than fifty review-and-fix rounds overnight. A cap of three
   rounds, then a rethink, cut pull requests needing five or more rounds from
   8.9% to 1.5% ([15 Oct 2026](https://claude.dev/blog/solving-code-review-at-anthropic/)).
-  Their cap is three, this one is two. Against: letting a run continue beat
+  Continuing a run beat
   restarting it in 216 of 224 settings, though that measured token budgets,
   not verification rounds
   ([Srinivasan et al., 26 Oct 2026](https://arxiv.org/abs/2610.35971)).
@@ -120,8 +120,7 @@ A separate verification session costs time. A lasting advantage over a
 plain agent remains unproven. The evidence above concerns individual
 ideas. Evaluate completed work in use, including unexpected gains,
 user interventions, what survives integration, later defects and total
-cost through repair. Keep an independent check even when the same
-tests pass under shorter instructions.
+cost through repair. Track missed defects alongside savings.
 
 ## Status
 

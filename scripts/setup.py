@@ -15,6 +15,7 @@ import shutil
 import stat
 import subprocess
 import tempfile
+import unicodedata
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,6 +87,104 @@ def without_metadata(text):
                   "", first) + separator + body
 
 
+def existing_prefix(path):
+    """Let the filesystem identify the deepest existing ancestor."""
+    missing = []
+    for candidate in (path, *path.parents):
+        try:
+            return candidate.stat(), tuple(reversed(missing))
+        except FileNotFoundError:
+            # Canonical caseless matching needs combining marks ordered before folding.
+            name = unicodedata.normalize("NFD", candidate.name)
+            missing.append(unicodedata.normalize("NFD", name.casefold()))
+    raise FileNotFoundError(path)
+
+
+def contains(parent, path):
+    if path.is_relative_to(parent):
+        return True
+    identity, tail = existing_prefix(parent)
+    if tail:
+        # Only compare uncertain spellings below the same existing directory.
+        # An existing sibling and a missing name are demonstrably distinct.
+        anchor, suffix = existing_prefix(path)
+        return os.path.samestat(identity, anchor) and tail == suffix[:len(tail)]
+    for candidate in (path, *path.parents):
+        try:
+            if os.path.samestat(identity, candidate.stat()):
+                return True
+        except FileNotFoundError:
+            continue
+    return False
+
+
+def traverses_method(path, method_identity):
+    """An intermediate link or directory can disappear even if the target survives."""
+    current = Path(path.anchor)
+    pending = list(reversed(path.parts[1:]))
+    links = 0
+    while pending:
+        part = pending.pop()
+        if part == "..":
+            current = current.parent
+            continue
+        entry = current / part
+        try:
+            info = entry.lstat()
+        except FileNotFoundError:
+            # Like non-strict resolve(), allow a later .. to return to existing paths.
+            current = entry
+            continue
+        if os.path.samestat(info, method_identity):
+            return True
+        if stat.S_ISLNK(info.st_mode):
+            links += 1
+            if links > 40:
+                raise ValueError(f"Too many links in record path: {path}")
+            target = entry.readlink()
+            if target.is_absolute():
+                current = Path(target.anchor)
+            pending.extend(reversed(target.parts[1:] if target.is_absolute() else target.parts))
+        else:
+            current = entry
+    return False
+
+
+def overlaps_records(method, private_path, private):
+    """Check record roots and top-level destinations, including linked project folders."""
+    try:
+        method_identity = method.stat()
+    except FileNotFoundError:
+        method_identity = None
+
+    def overlaps(path):
+        if method_identity and traverses_method(path, method_identity):
+            return True
+        dest = path.resolve()
+        return contains(method, dest) or contains(dest, method)
+
+    # Check the supplied route, then enumerate the exact root used for writes.
+    # A missing component followed by .. can make the original path unlistable.
+    if method_identity and traverses_method(private_path, method_identity):
+        return True
+    if overlaps(private):
+        return True
+    projects = private / "projects"
+    if overlaps(projects):
+        return True
+    roots = [private / "user"]
+    if projects.is_dir():
+        roots.extend(p for p in projects.iterdir() if p.is_dir() or p.is_symlink())
+    for root in roots:
+        if overlaps(root):
+            return True
+        if root.is_dir():
+            for child in root.iterdir():
+                if child.is_symlink() and overlaps(child):
+                    return True
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", required=True)
@@ -95,13 +194,15 @@ def main():
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
-    project, private = (Path(p).expanduser().resolve() for p in (args.project, args.private))
+    project = Path(args.project).expanduser().resolve()
+    private_path = Path(args.private).expanduser().absolute()
+    private = private_path.resolve()
     if not re.fullmatch(r"[\w.-]+", args.id) or args.id in (".", ".."):
         parser.error("--id must be a single project directory name")
     method = Path(args.method).expanduser().resolve()
     agents = (project / ".claude/agents").resolve()
     if (ROOT.is_relative_to(method) or method.is_relative_to(ROOT)
-            or project.is_relative_to(method) or private.is_relative_to(method)
+            or project.is_relative_to(method) or overlaps_records(method, private_path, private)
             or agents.is_relative_to(method) or method.is_relative_to(agents)):
         parser.error("method replacement would overlap source, project, private or builder definition files")
     if os.path.lexists(method):

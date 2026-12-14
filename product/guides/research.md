@@ -19,5 +19,8 @@ Bound absence claims by coverage. Distinguish prior work from new ideas.
 Set experimental criteria before results. Keep failures and scores for every attempt.
 Require independent judgment of held-out results.
 
-Update the ledger including rejections and reasons. For every survey report independent
-verdicts on process against logs and text against sources and arithmetic, without author context.
+Update the ledger with adopted and rejected approaches and reasons. Report both independent
+verdicts without author context, process against logs and conclusions against sources and arithmetic.
+One reader may handle both only for low-stakes interactive surveys with compatible access and
+isolation. Require separate sessions for noninteractive work, interruption, uncertainty, broad
+absence or novelty claims, consequential recommendations or safeguards. Never widen access.

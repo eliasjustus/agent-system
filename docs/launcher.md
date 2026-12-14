@@ -251,10 +251,10 @@ The first two verifier launches into one results folder (the `--out` directory) 
 decision. Before a third or later launch leases any checkout, `round-decision.md` in that folder must
 be a regular file, not a symlink, non-empty after stripping whitespace, and modified after the newest
 counted result. Otherwise the launcher writes `Result: launch refused` with a reason and exits 2.
-The decision records a re-scope or redesign after a second failed verification, with its reason,
-named in the delivery; or a retry with its reason (environment, contention, flaky check). A table
-of cases alone no longer continues a repair sequence. The launcher does
-not judge its contents. An accepted decision adds `Round: <n>; decision: round-decision.md` to the
+Keep the same results directory for a part across restarts and routes. Reconcile earlier
+attempts before switching. Record evidence of progress under the [recovery rules](../product/guides/recovery.md),
+a redesign or narrower scope with reasons, or grounds for an environment, contention or flaky retry.
+The launcher checks freshness and nonempty content. The owner judges progress and limits. An accepted decision adds `Round: <n>; decision: round-decision.md` to the
 header. Every later launch needs a decision newer than the newest counted result.
 Concurrent launches in that folder serialize counting and writing their running markers, even
 when they use different output stems.
@@ -458,11 +458,48 @@ started with. The list is found through the first line of the repository's `AGEN
 project cannot be located, the launch proceeds without hiding and without a `Hidden folders:` line,
 so a session that changes that line switches the hiding off for later launches.
 
+## Mixed versions
+
+A version warning does not stop a launch. Before launch or resume reconcile earlier
+attempts and compare the project entry, installed guides, contracts and brief. Apply
+exceptions only when all agree. An older entry requiring a stop after a second failed
+verification still governs until upgraded. Never treat a successful launch as permission.
+
+## Combining checks
+
+Use separate reviewer and verifier invocations here. A verifier skips reviewer folder
+hiding, can retain Codex integrations, may write and can run candidate preflight before
+review. A second contract in its prompt cannot enforce the reviewer boundary.
+
+Only interactive hosts enforcing the full sequence below may combine ordinary review and verification
+under [handover](../product/guides/handover.md). Use separate sessions if any guarantee
+is missing. Never use an ordinary operator checkout for combined work.
+
+1. The host enforces both roles’ restrictions from admission through cleanup. Have the
+   host reconcile attempts, confirm eligibility and complete normal verifier admission and
+   durable recording as described below, before preparing the candidate.
+2. Enforce both roles' isolation, including reviewer exclusions, hidden folders, plugin,
+   app, skill, MCP and network restrictions, from admission through cleanup. Inside
+   that isolation prepare the detached exact commit without running hooks, filters,
+   preflight or any candidate code. Confirm its identity and contents.
+3. Start one fresh independent session with both contracts and the verification guide.
+   Enforce read-only inspection. Record the review judgment before enabling execution.
+4. Only then enter the verifier sandbox, retaining the access restrictions above.
+   Reconfirm the unchanged commit. Run required preflight and tests inside that sandbox.
+   Preserve both judgments and evidence. Count one verifier session. A header or completed
+   wait alone proves neither judgment.
+
+This launcher takes one brief per invocation. Use separate challenger sessions here.
+On eligible interactive hosts save both answers under one challenger header with
+`Role: challenger` and `Start UTC:` on separate lines followed by a blank line.
+Freeze the first answer before revealing the draft. Add `End UTC:` to that header on
+completion. Count actual sessions only.
+
 ## Manual verification
 
 Follow the [handover guide](../product/guides/handover.md) and
 [recovery rules](../product/guides/recovery.md) even when switching between manual and launcher
-sessions. Use the same private results directory for the repair sequence. Reconcile legacy
+sessions. Use the same private results directory for the part. Reconcile legacy
 attempts before switching. Hold if either route would miss any attempt.
 
 Before each manual verification, acquire an exclusive `flock` on the results directory
@@ -482,19 +519,17 @@ Release the directory lock only once the record is durable and visible. Keep it 
 interrupted before the first answer. Append the unedited answer below the header so the
 attempt counts exactly once. Track manual sessions through the host.
 
-For a committed candidate use a detached worktree at its exact commit:
+For combined sessions follow the numbered sequence above. For verification alone use
+a fresh isolated verifier session on the detached exact commit. Prepare it without
+executing repository code or hooks under the operator's privileges. Use the role model
+from `models.md`, the installed contract, brief and verification guide.
 
-```sh
-git worktree add --detach /path/to/checkout COMMIT
-```
+In both cases run `.agents/preflight` if present at the start of the verification phase,
+inside the verifier sandbox. Require an executable regular file, exit 0 and tracked files
+still matching the candidate. Keep build output for verification. Retain evidence outside
+the repository and remove the temporary checkout after checking. Builders run project
+preflight before handing back except for isolated disposable trials shown for user judgment.
 
-Before a manual verifier session, run `.agents/preflight` if present in that checkout; require an
-executable regular file, exit 0 and tracked files still matching the candidate. Keep its build output
-for verification. Builders run the project's preflight before handing back, except for isolated,
-disposable trials shown for the user's judgment.
-Start a fresh session in that checkout, using the model named in the user's `models.md`. Give it the appropriate installed
-role contract and brief, plus `guides/verification.md` for a verifier. Configure the session's
-permissions for the role and retain evidence outside the repository. Remove the checkout with `git worktree remove /path/to/checkout` after checking.
 Manually started third and later verifications need the same fresh `round-decision.md` in the
 task's results folder before starting.
 Commit the candidate before verification. Uncommitted work may go through `run.py` for a
