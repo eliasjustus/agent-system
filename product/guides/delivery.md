@@ -1,82 +1,43 @@
-# Delivery and verdict
+# Delivery
 
-## Complete the change
+Finish indirect effects and retire displaced paths unless needed for saved data, external
+consumers or rollback. Record removal conditions for retained paths.
 
-Before proof: address indirect effects, simplify where justified and retire displaced code. A path
-still needed by stored data, an outside consumer or rollback stays, with its removal condition
-written down as open work.
+Commit and merge under project policy. Without one commit locally, push and publish nothing.
+Outward acts require the user's explicit yes, including publication, releases, tags, sending
+mail or files, deleting repositories, changing secrets and merges beyond policy.
+A preference or relay alone never authorizes them.
 
-## Proof
+Verify changed work under the recheck rule. Check current inputs through delivery
+(`handover.md`). Confirm required CI on the exact candidate or disclose gaps.
+Never ship security or data-loss defects or unverified protection against either.
 
-The delivery record is the pull request, or the task record where the delivery has none. Where the
-project has its own publication rules (for example, proof in a review comment rather than the pull
-request body), they decide where each part goes:
+Use the pull request or private record for proof, following project publication rules.
+Give outcome, candidate, verifier model, risks and departures. Include the verifier's scenario
+table with results and decisive sanitized output per case or reason unverified.
+Published proof must stand alone without private records. Keep failures visible with owner and reason to ship. Distinguish
+narrow checks from full passes. Keep full reports private. Remove secrets and private paths.
+Record estimate, actual cost, UTC delivery and size.
 
-1. **What changed and why**, in the words of a future commit message.
-2. **Proof:** each settled scenario with its result, or `unverified: <reason>`, with the verifier's
-   report table and the decisive output for each scenario pasted in (short excerpts, secrets
-   removed), so a reviewer can judge it without the private folder. Full outputs stay in the task
-   folder, linked from the task record; nothing in the pull request names the private folder. Say
-   which model verified.
-3. **Limits:** anything unverified, deferred or newly risky, and any departure from these rules.
-4. **Cost:** the estimate, the actual effort, the delivery time (UTC) and the size (changed lines,
-   pull requests, agent sessions).
+Tell the user briefly what changed, proof, limits and material decisions with reasons.
+Continue independent work while reserved questions wait.
 
-A failed scenario stays failed here. You may ship with it or narrow the outcome when you can judge
-that better than the user, except that a known security or data-loss defect, or such a scenario left unverified, never ships. List every
-scenario that did not pass (failed, inconclusive or unverified) with its owner and why it ships. A pass of a narrower check (one component, test intent, a partial
-recheck) is named as such and is not the scenario passing.
+## Close
 
-A change meant to save cost or time names the number it should move, by how much, who measures it
-and when; until then deliver it as "forecast, unmeasured". If it shows no benefit, or cannot be
-measured once overdue, its owner removes the part that only saves cost.
+On acceptance add regressions with run instructions to `checks.md`. Correct `knowledge.md`
+with reusable facts beyond code. Above 25 KB move finished accounts to `history.md`,
+skipped at startup. Close the record. After merge or abandonment preserve evidence and
+remove task checkouts and build output. Leave launcher pools intact.
 
-If the code changed after verification, verify again; so too for a document, plan or synthesis
-changed after review: recheck the changed passages. A linked file is not proof by itself: say what
-the evidence shows. The required CI checks of the exact candidate are green, or a red or pending one
-is a named limit.
+If wrong later reopen the record, annotate the delivery and file an escape.
+Record other project or method findings privately (`templates/finding.md`). New rules need
+the same failure in two tasks and an attempt to disprove their benefit.
 
-## Tell the user
+## Evaluating the method
 
-Send one short account of the observable result, unmet work, checks, limits and decisions
-with reasons. Leave out bookkeeping, promises and requests for a verdict.
-
-**Outward acts need the user's yes:** merging into a default branch where the project's knowledge
-does not allow it, releases and tags, sending mail, sharing files, deleting a repository, changing
-secrets, making something public. Commit and merge only as the project's commit policy says; if none
-is recorded (an old template's "Not set" is none), commit locally and push nothing.
-
-## On the verdict
-
-Hold only work blocked by a reserved question. Record it under `Open for user`.
-The owning session asks once, repeating only on new evidence or user request.
-
-- **Accepted:** finish cleanup, add the delivered scenarios to the project's `checks.md` with how to
-  run them, close the task record. Reply in at most three sentences.
-- **Cleanup**, when a task or one of its pull requests is merged or abandoned: remove that work's
-  worktrees and the build output in them, after keeping anything still needed. A worktree kept for
-  later work holds no generated build output (such as `target/`, `build/` or `node_modules/`) while
-  it waits. Never delete results or evidence before they are kept where the task record links them.
-  Launcher pool slots are not task output.
-- **Reported wrong later:** reopen the same task record with a new candidate (and a new pull
-  request where the project uses them), add a dated line under the delivery it escaped from
-  saying what was missed, and file the miss as a case (`templates/finding.md`).
-
-## Findings
-
-A problem with the project's knowledge or checks goes into `findings/` in the project's private
-folder (`templates/finding.md`). A problem with the method is recorded there as a finding, marked
-`core`. Record the evidence, then
-continue the product work. A rule, here or in a project's knowledge, needs the same
-failure in two tasks and first an attempt to show that it would not have helped.
-
-For method changes affecting behavior, name the problem, frequency and cost (unknown
-if unmeasured), a simpler alternative, expected gain in use and what would disprove it.
-On substantive workflow or role model changes compare against current practice and simpler
-alternatives. Pair fresh small repairs and ambitious multi-hour assignments separately.
-Fix criteria before results. Match
-starting context, model and available budget. Judge independently. Follow actual quality in use,
-unexpected gains, user interventions, what survives integration, escaped defects and cost through
-repair. Keep failures and interruptions. Mark missing observations unknown.
-For findings, name the failure and prefer
-checks or tools over prose. Offset added words with cuts or explain why you cannot.
+Use real work as it occurs. Document the failure or opportunity, frequency, costs, cheaper alternative, expected gain and what would disprove it. Track quality, unexpected gains, user interventions,
+survival through integration, later defects and cost through repair. Include interruptions
+and unknowns. Never infer success from silence or commission comparison jobs just to test
+the method. For cost reductions name the baseline, target, owner and follow-up date.
+Mark forecasts unmeasured until checked. Remove changes justified only by savings if
+overdue and unmeasurable or ineffective, respecting approval rules.

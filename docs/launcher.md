@@ -458,7 +458,31 @@ started with. The list is found through the first line of the repository's `AGEN
 project cannot be located, the launch proceeds without hiding and without a `Hidden folders:` line,
 so a session that changes that line switches the hiding off for later launches.
 
-For a committed candidate, the manual route is a detached worktree at its exact commit:
+## Manual verification
+
+Follow the [handover guide](../product/guides/handover.md) and
+[recovery rules](../product/guides/recovery.md) even when switching between manual and launcher
+sessions. Use the same private results directory for the repair sequence. Reconcile legacy
+attempts before switching. Hold if either route would miss any attempt.
+
+Before each manual verification, acquire an exclusive `flock` on the results directory
+itself. While holding it, count attempts under the rules above, check the limits and require
+a fresh `round-decision.md` before every third or later attempt. Before starting work,
+atomically publish a durable, unique regular file such as `manual-2.md` in that directory.
+Use a fresh name, never overwrite an earlier result. Start with these lines, substituting
+the actual UTC timestamp, and include a blank line after the header.
+
+```text
+Role: verifier
+Start UTC: 2026-12-14T12:00:00+00:00
+
+```
+
+Release the directory lock only once the record is durable and visible. Keep it even if
+interrupted before the first answer. Append the unedited answer below the header so the
+attempt counts exactly once. Track manual sessions through the host.
+
+For a committed candidate use a detached worktree at its exact commit:
 
 ```sh
 git worktree add --detach /path/to/checkout COMMIT
@@ -470,8 +494,7 @@ for verification. Builders run the project's preflight before handing back, exce
 disposable trials shown for the user's judgment.
 Start a fresh session in that checkout, using the model named in the user's `models.md`. Give it the appropriate installed
 role contract and brief, plus `guides/verification.md` for a verifier. Configure the session's
-permissions for the role, save its full answer unedited outside the repository, and retain verifier
-evidence. Remove the checkout with `git worktree remove /path/to/checkout` after checking.
+permissions for the role and retain evidence outside the repository. Remove the checkout with `git worktree remove /path/to/checkout` after checking.
 Manually started third and later verifications need the same fresh `round-decision.md` in the
 task's results folder before starting.
 Commit the candidate before verification. Uncommitted work may go through `run.py` for a
