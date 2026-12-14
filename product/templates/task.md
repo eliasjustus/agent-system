@@ -4,19 +4,20 @@
 
 ## Current view
 
-<!-- 150 words maximum. Update owner, blocker and state in place. -->
+<!-- Keep current in place. Link evidence. Omit unused sections. -->
 - Request: "{{REQUEST}}" ({{DATE}}, from the user)
-- State: active  <!-- active | awaiting verdict | paused: <reason>; resume when <condition> | closed: <signed off by the request | accepted | abandoned | superseded by <id>> -->
+- State: active  <!-- active | awaiting | paused with resume condition | closed with verdict -->
 - Depth: undecided  <!-- above | below, with the harm below -->
 - Owner: <session, date>
 - Estimate: <time range>; started <UTC time from date -u>
-- Plan: <observable outcome, user constraints, assumptions to test>
+- Plan: <mode, observable outcome, constraints, assumptions>
+- Long work: <time terms, productive UTC intervals for minima, best runnable version, evidence, dependencies>
 - Now:
 - Next:
 - Open for user: nothing
 
-<!-- Below the floor, the depth answer, contract, proof and verdict may be one short paragraph each
-instead of these sections. A discussion or analysis keeps only the current view, Decisions and Log. -->
+<!-- Below the floor combine harm, contract, counterexample and proof in one short entry.
+For discussion keep the current view, decisions and necessary log only. -->
 
 ## Depth
 

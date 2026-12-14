@@ -1,12 +1,14 @@
 # Research: studies of approaches
 
-For a study that asks which approaches exist and which to pursue, where the answer decides a design
-or the next experiments. A routine choice inside a step (a library, a flag, a known fix) follows the
-ordinary rungs instead; a question a look-up and a trial answer (does this exist, can this tool do
-it) is looked up, tried and shown.
+Use this guide when a survey of approaches will decide a design or experiments.
+For routine choices follow discovery. If a lookup and trial answer the question, try it and show it.
 
-The session holding the study keeps the notes and the ledger, downloads and runs experiments; an
-investigator may run part of the survey within its role and returns rows for the notes.
+The study owner keeps notes and the ledger, downloads sources and runs experiments.
+Before direct or delegated survey searches confirm that the tool or host saves each actual
+search event durably before returning results. The owner must be able to recover it after
+interruption and cleanup without chat. If unavailable, use another permitted route or mark
+that survey blocked. On resumption verify the log against this study. Repeat missing searches
+under capture before relying on them. Never reconstruct evidence from summaries.
 
 ## Before the choice
 
@@ -32,7 +34,8 @@ Statements about the literature ("nothing exists", "only", "no newer") need thre
 searches, one in a more thorough mode where the tool has one; otherwise say what the search returned.
 "Considered" needs a survey row or a measurement; otherwise "not looked at".
 
-Notes, kept as you go: a survey table (time read from the clock or log, area, query or URL, open /
+Keep the actual tool search log outside temporary storage as you go, even without a transcript.
+Missing evidence stays unverified. Keep a survey table (time from clock or log, area, query or URL, open /
 named / source, level and parts read, what it gave) and a candidate table (area, line, origin,
 nearest ledger row, chosen and why).
 
@@ -43,7 +46,7 @@ failed lines kept with their figures; where one number judges, log every attempt
 tried or rejected to the ledger. Name the nearest prior work; do not rate the result's novelty.
 
 Before delivery, two checks by sessions without author context: the **process**, from the
-transcript's search log, the notes, the new ledger rows and the report (survey before the choice,
+retained search log, the notes, the new ledger rows and the report (survey before the choice,
 open searches open, levels matching the log, rows for every "considered" and absence statement,
 three candidates per area checked against the ledger, ledger appended); and the **text**, the report
 against its sources (`templates/packets.md`, reviewer of a text, with arithmetic recomputed).

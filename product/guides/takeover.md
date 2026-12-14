@@ -2,14 +2,18 @@
 
 ## Taking over a task
 
-1. Read the current view and what the next action needs. Check the outcome against the user's words.
-2. Compare the record with reality: `git status`, the branch and the candidate it names, uncommitted
-   work, and any builder or review still running or finished but unread. Read finished answers
-   before acting.
-3. Write yourself in as owner, with the date. A handoff note or an old owner line transfers nothing
-   by itself.
-4. Write down any discrepancy and how you resolved it. Keep rejected hypotheses and open findings; do
-   not restart the investigation.
+1. Recover authority, time terms and stop conditions from the request and current view, including older records.
+   Immediately check queued and running work against any original cutoff. Verify ownership,
+   live identity and cutoff with the host. Preserve authorized open-ended work. Cancel through
+   the authorized route on a stop, expiry or unenforceable hard deadline. Confirm termination
+   and cleanup. Restore waits for continuing work. If identity or control is uncertain,
+   immediately alert the controlling owner or user and hold dependent work.
+   Never signal guessed processes or assume termination.
+2. Read finished answers. Check the outcome against the user's words. Compare the record
+   with `git status`, branch, candidate, best version and dependencies.
+   Recover mode and count the union of productive UTC intervals. Mark gaps unknown.
+3. Record discrepancies, resolutions and dated ownership. A note alone transfers nothing.
+   Keep rejected hypotheses and open findings.
 
 ## Pausing or stopping
 
