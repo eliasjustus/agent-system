@@ -7,10 +7,9 @@
 
 ## What happened
 
-<Observations and their evidence: outputs, file paths, transcript pointers. Not an unsupported
-diagnosis.>
+<Support observations with outputs, paths or transcript references. Avoid unsupported diagnoses.>
 
-<!-- An escape is a fault in delivered work that the user met. Set its status to `case` and name the
-request, the commit before the work, the delivered commit, the fixing commit, whether a verifier passed
-it, and the steps that show the fault, with the result on the delivered and on the fixing commit: a new
-checker is tried on it. -->
+<!-- Escapes (delivered faults users encounter) get status `case`.
+Record request, pre-work, delivered and fixing commits, verifier outcome,
+reproduction steps and results on both delivered and fixed versions.
+Try new checkers against this case. -->
