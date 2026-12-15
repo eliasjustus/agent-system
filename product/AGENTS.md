@@ -63,8 +63,14 @@ Estimate on request or for decisions. Estimates impose no limits.
 - Open-ended work continues while worthwhile. Preserve the best version and next test.
   Checkpoints never end autonomy.
 
+Before expensive work, consider what each run could change. Skip unnecessary work.
+Keep required checks. Weigh expected gains against duration and shared resources,
+including repeats and subagents. Leave room for other agents and future work.
+For example, occupying the entire CPU for two hours is already excessive.
+Prefer cheaper approaches and proportionate parallelism.
+
 Spare attention, machine load, CI and upkeep. Preserve accessibility, security, trust-boundary
-validation and protection against data loss. Skip redundant checks.
+validation and protection against data loss.
 
 Background long commands. Stay available. Respect shared capacity. Wait only for reserved decisions or extra
 load on shared resources. Promptly report blockers and forecast changes.
