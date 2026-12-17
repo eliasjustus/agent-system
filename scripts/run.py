@@ -126,6 +126,19 @@ def utc():
     return datetime.now(timezone.utc).isoformat()
 
 
+# Mesa's vendor file for glvnd, the GL dispatch used by Linux distributions.
+MESA_EGL_VENDOR = "/usr/share/glvnd/egl_vendor.d/50_mesa.json"
+
+
+def software_graphics():
+    """Environment for Codex roles. Codex's Linux sandbox shows no GPU device, so a GPU vendor
+    picked by glvnd fails there: NVIDIA's EGL crashes Xvfb at start-up (a core dump each time)
+    and its GLX client rejects contexts. Mesa renders in software instead."""
+    if not sys.platform.startswith("linux") or not os.path.isfile(MESA_EGL_VENDOR):
+        return {}
+    return {"__EGL_VENDOR_LIBRARY_FILENAMES": MESA_EGL_VENDOR, "__GLX_VENDOR_LIBRARY_NAME": "mesa"}
+
+
 def write_bytes():
     try:
         values = dict(line.split(":") for line in Path("/proc/self/io").read_text().splitlines())
@@ -2311,6 +2324,8 @@ def launch(parser, args, result):
             diagnostic(f"Warning: TMPDIR is {length} bytes; programs such as Chromium may fail "
                        "to create Unix sockets in it above 62 bytes; starting anyway")
         agent_env = dict(os.environ, TMPDIR=str(temporary), TMP=str(temporary), TEMP=str(temporary))
+        if args.family == "codex":
+            agent_env.update(software_graphics())
         registry = temporary / "gradle-daemons"
         if not re.search(r"[\s'\"\\$`;&|<>(){}*?\[\]]", str(registry)):
             agent_env["GRADLE_OPTS"] = " ".join(filter(None, (

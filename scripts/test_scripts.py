@@ -7704,6 +7704,51 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
         self.assertEqual(self.env, before)
         self.assertEqual(list(inherited.iterdir()), [])
 
+    def graphics_environment(self, mesa_installed, platform="linux"):
+        self.inject_launcher(f'''
+import os.path
+isfile = os.path.isfile
+os.path.isfile = lambda path: ({mesa_installed!r} if os.fspath(path) ==
+    "/usr/share/glvnd/egl_vendor.d/50_mesa.json" else isfile(path))
+sys.platform = {platform!r}
+''')
+        self.agent_extra('''
+record["graphics"] = {key: os.environ.get(key) for key in
+                      ("__EGL_VENDOR_LIBRARY_FILENAMES", "__GLX_VENDOR_LIBRARY_NAME")}
+pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
+''')
+        caller = {"__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
+                  "__GLX_VENDOR_LIBRARY_NAME": "nvidia"}
+        self.env.update(caller)
+        before = dict(self.env)
+        seen = {}
+        for family in ("codex", "claude"):
+            for role in ("builder", "investigator", "verifier", "challenger", "reviewer"):
+                with self.subTest(role=role, family=family):
+                    if role == "verifier":
+                        self.round_decision()
+                    result = self.launch(role, family, "--author-family",
+                                         "claude" if family == "codex" else "codex")
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    seen[family, role] = json.loads(self.record.read_text())["graphics"]
+        self.assertEqual(self.env, before)
+        return caller, seen
+
+    def test_T1_codex_roles_get_software_graphics(self):
+        # Codex's Linux sandbox shows no GPU device: a GPU vendor crashes Xvfb and fails GL clients.
+        caller, seen = self.graphics_environment(mesa_installed=True)
+        for (family, role), graphics in seen.items():
+            with self.subTest(role=role, family=family):
+                self.assertEqual(graphics, {
+                    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json",
+                    "__GLX_VENDOR_LIBRARY_NAME": "mesa"} if family == "codex" else caller)
+
+    def test_T1_graphics_environment_kept_without_mesa_or_off_linux(self):
+        for mesa_installed, platform in ((False, "linux"), (True, "darwin")):
+            with self.subTest(mesa_installed=mesa_installed, platform=platform):
+                caller, seen = self.graphics_environment(mesa_installed, platform)
+                self.assertEqual(set(map(json.dumps, seen.values())), {json.dumps(caller)})
+
     def test_T1_temporary_folder_creation_failure_prevents_agent(self):
         self.inject_launcher('''
 import pathlib
