@@ -582,3 +582,15 @@ resolved path exceeds 62 bytes, the launcher warns on stderr and starts anyway. 
 for Chromium's typical socket name on Linux; the warning does not make sockets work. Use a
 shorter absolute `XDG_CACHE_HOME` if needed. After upgrading, `<cache>/agent-method/sessions/`
 can be deleted once no session started by an older version is running.
+
+On Linux, when Mesa's glvnd file `/usr/share/glvnd/egl_vendor.d/50_mesa.json` exists, the Codex
+session's launch command gets `__EGL_VENDOR_LIBRARY_FILENAMES` set to that file and
+`__GLX_VENDOR_LIBRARY_NAME=mesa`, replacing any values from the caller. The launcher's own scope and
+lease wrappers around that command also see them; they load no graphics libraries. Codex's sandbox
+shows no GPU device, so another vendor can fail there. On an NVIDIA host, for example, Xvfb crashed at
+start-up and GL clients could not create contexts. Mesa renders in software when no GPU is available,
+so private displays and GL clients work. Commands that Codex rules run outside its sandbox get these
+values as far as Codex's shell environment policy passes them on; a command there that needs a GPU
+vendor sets its own. The verifier preflight, MCP discovery and Claude sessions keep the caller's values.
+When the sandbox's network isolation refuses the X server's socket, builders and verifiers need
+`--network` for a private display.
