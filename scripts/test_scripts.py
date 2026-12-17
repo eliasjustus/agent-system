@@ -39,6 +39,8 @@ if args == ["mcp", "list", "--json"]:
     pathlib.Path(os.environ["RECORD"] + ".discovery").write_text(json.dumps({
         "executable": sys.argv[0], "cwd": str(cwd), "tmpdir": os.environ.get("TMPDIR"),
         "temporary": {key: os.environ.get(key) for key in ("TMPDIR", "TMP", "TEMP")},
+        "graphics": {key: os.environ.get(key) for key in
+                     ("__EGL_VENDOR_LIBRARY_FILENAMES", "__GLX_VENDOR_LIBRARY_NAME")},
         "pid": os.getpid()}))
     if os.environ.get("MCP_STDERR"):
         print(os.environ["MCP_STDERR"], file=sys.stderr, flush=True)
@@ -7717,20 +7719,34 @@ record["graphics"] = {key: os.environ.get(key) for key in
                       ("__EGL_VENDOR_LIBRARY_FILENAMES", "__GLX_VENDOR_LIBRARY_NAME")}
 pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
 ''')
+        # The verifier's preflight and MCP discovery run outside the sandbox and keep the caller's values.
+        outside = self.base / "outside.json"
+        if not (self.repo / ".agents/preflight").exists():
+            self.install_preflight(f'''
+pathlib.Path({str(outside)!r}).write_text(json.dumps({{key: os.environ.get(key) for key in
+    ("__EGL_VENDOR_LIBRARY_FILENAMES", "__GLX_VENDOR_LIBRARY_NAME")}}))
+''')
         caller = {"__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json",
                   "__GLX_VENDOR_LIBRARY_NAME": "nvidia"}
         self.env.update(caller)
         before = dict(self.env)
         seen = {}
+        discovery = Path(str(self.record) + ".discovery")
         for family in ("codex", "claude"):
             for role in ("builder", "investigator", "verifier", "challenger", "reviewer"):
                 with self.subTest(role=role, family=family):
                     if role == "verifier":
                         self.round_decision()
+                    for stale in (self.record, outside, discovery):
+                        stale.unlink(missing_ok=True)
                     result = self.launch(role, family, "--author-family",
                                          "claude" if family == "codex" else "codex")
                     self.assertEqual(result.returncode, 0, result.stderr)
                     seen[family, role] = json.loads(self.record.read_text())["graphics"]
+                    if role == "verifier":
+                        self.assertEqual(json.loads(outside.read_text()), caller)
+                    if family == "codex" and role in ("challenger", "reviewer"):
+                        self.assertEqual(json.loads(discovery.read_text())["graphics"], caller)
         self.assertEqual(self.env, before)
         return caller, seen
 

@@ -2324,8 +2324,6 @@ def launch(parser, args, result):
             diagnostic(f"Warning: TMPDIR is {length} bytes; programs such as Chromium may fail "
                        "to create Unix sockets in it above 62 bytes; starting anyway")
         agent_env = dict(os.environ, TMPDIR=str(temporary), TMP=str(temporary), TEMP=str(temporary))
-        if args.family == "codex":
-            agent_env.update(software_graphics())
         registry = temporary / "gradle-daemons"
         if not re.search(r"[\s'\"\\$`;&|<>(){}*?\[\]]", str(registry)):
             agent_env["GRADLE_OPTS"] = " ".join(filter(None, (
@@ -2692,7 +2690,11 @@ def launch(parser, args, result):
                     result.spawning = True
                     try:
                         process = subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=stdout,
-                                                   stderr=log, env=agent_env, start_new_session=True,
+                                                   stderr=log, start_new_session=True,
+                                                   # Only the sandboxed session: preflight and MCP
+                                                   # discovery run outside it and may use the GPU.
+                                                   env=(agent_env | software_graphics()
+                                                        if args.family == "codex" else agent_env),
                                                    pass_fds=tuple(lock.fileno() for lock in leases))
                         agent_started = True
                     finally:

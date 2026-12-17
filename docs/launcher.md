@@ -583,10 +583,12 @@ for Chromium's typical socket name on Linux; the warning does not make sockets w
 shorter absolute `XDG_CACHE_HOME` if needed. After upgrading, `<cache>/agent-method/sessions/`
 can be deleted once no session started by an older version is running.
 
-On Linux, when Mesa's glvnd file `/usr/share/glvnd/egl_vendor.d/50_mesa.json` exists, Codex
-sessions also get `__EGL_VENDOR_LIBRARY_FILENAMES` set to that file and `__GLX_VENDOR_LIBRARY_NAME=mesa`,
-replacing any values from the caller. Codex's sandbox shows no GPU device, so a GPU vendor fails
-there: NVIDIA's EGL crashes Xvfb at start-up and its GLX client rejects contexts. Mesa renders in
-software, so private displays and GL clients work. A private display still needs `--network`,
-because Codex's sandbox refuses to bind the X server's socket without it. Claude sessions keep the
-caller's values.
+On Linux, when Mesa's glvnd file `/usr/share/glvnd/egl_vendor.d/50_mesa.json` exists, the Codex
+session process gets `__EGL_VENDOR_LIBRARY_FILENAMES` set to that file and `__GLX_VENDOR_LIBRARY_NAME=mesa`,
+replacing any values from the caller. Codex's sandbox shows no GPU device, so another vendor can
+fail there. With NVIDIA, for example, Xvfb crashes at start-up and GL clients cannot create contexts.
+Mesa falls back to software rendering, so private displays and GL clients work. Commands that Codex
+rules run outside its sandbox inherit these values too; one that needs a GPU vendor sets its own.
+The verifier preflight, MCP discovery and Claude sessions keep the caller's values. If the
+effective sandbox policy refuses the X server's socket, builders and verifiers need `--network`
+for a private display.
