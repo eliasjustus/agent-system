@@ -63,9 +63,18 @@ Estimate on request or for decisions. Estimates impose no limits.
 - Open-ended work continues while worthwhile. Preserve the best version and next test.
   Checkpoints never end autonomy.
 
+Keep required checks. Cost decides when they run, at any depth, never whether:
+
+- Every change runs all quick checks, safety included.
+- Checks adding over about ten minutes or needing another operating system, a clean machine
+  or an installer wait for a planned release (without releases, for the version the user is given to use).
+  So does installer work unless requested. List them under `Open for the next release` in
+  `checks.md`. They hold up no integration and stay unverified until passed there.
+- Bring one forward only on request or before a merge, install or run that would
+  irreversibly change real data.
+
 Before expensive work, consider what each run could change. Skip unnecessary work.
-Keep required checks. Weigh expected gains against duration and shared resources,
-including repeats and subagents. Leave room for other agents and future work.
+Weigh expected gains against duration and shared resources, including repeats and subagents. Leave room for other agents and future work.
 For example, occupying the entire CPU for two hours is already excessive.
 Prefer cheaper approaches and proportionate parallelism.
 
@@ -147,7 +156,9 @@ Read in `guides/` at each step: `handover.md` before delegation or integration, 
 before verification, `recovery.md` on failure or uncertainty, `takeover.md` on transfer or pause,
 `research.md` for studies and `delivery.md` before outward acts and delivery.
 
-Two verifications per candidate and one re-review per review.
-Apply `guides/recovery.md` on repeated failure. Stop loops. Ask before changing
-direction or adding substantial load.
+Each piece of work gets one independent check and at most one recheck, about 30 minutes each,
+however often its candidate changes. Check small related changes together. Reviews get one
+re-review. Then apply `guides/recovery.md`. A redesign gets one fresh check, only once.
+Only security or data loss earns more.
+Stop loops. Ask before changing direction or adding substantial load.
 Never ship a known security or data-loss defect.

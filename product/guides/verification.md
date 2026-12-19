@@ -37,6 +37,11 @@ Fail only when the agreed outcome is not delivered, working behavior breaks,
 data is lost or security weakens. Investigate related failures. Refute defects on their actual
 path. Record other concerns separately.
 
+Aim for about 30 minutes, first on whether the change works in use. Leave checks over about ten
+minutes or needing another operating system, a clean machine or an installer to the release unless
+your brief requires them. Name what you left out as unverified. That alone never fails a candidate.
+Running out of time is never a pass. Report unfinished required cases as inconclusive.
+
 Once a finding fails the candidate, stop or skip checks expected to exceed five minutes
 except your own cases and checks expressly required regardless. Say which and why.
 

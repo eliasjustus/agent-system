@@ -40,7 +40,7 @@ read November 2026.)
 | What "done" means | Decided inside the loop as it goes. | A defined outcome for delivery, a question or improvement target for experiments. |
 | Review | `/code-review` runs in a fresh subagent when you type it or ask. | Ordinary review and verification can share an independent session. You judge trials. |
 | How careful | Same loop for everything; plan mode if you switch it on. | The worst the change could plausibly do decides, with notes per project on what really went wrong there. |
-| Failed fixes | Advice to you: "after two failed corrections run /clear". | Continue on demonstrated progress. Rethink repeated failures and stop loops. |
+| Failed fixes | Advice to you: "after two failed corrections run /clear". | One check and one recheck per piece of work. Then integrate what works, narrow, redesign once or stop. Only security and data loss get more. |
 | After compaction | Root CLAUDE.md and auto memory are reloaded; instructions given only in conversation can be lost. | Goals, project knowledge and the task record are files and are reread. |
 | Subagent model | The parent's model unless one is named. | Named in the call or the agent's definition. |
 

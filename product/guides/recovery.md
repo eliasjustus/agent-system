@@ -13,19 +13,23 @@ failure and preserve detection where possible.
 Group findings by cause. Include neighboring cases. Return to baseline where proven
 adequate. Send latest failure output, last verifier report and checks. Follow recheck rules.
 
-Before launch or resume reconcile attempts. Use exceptions only when entry, guides, contracts and brief agree.
-Two verifications maximum per candidate. Preserve the best version.
-Track causes and attempts across restarts, renaming, folders and routes in one results
-folder per part.
+One check and one recheck maximum per piece of work. Preserve the best version.
+Track causes and attempts across candidates, restarts, renaming, folders and routes in one
+results folder per piece.
 
-From the second failed verification onward, continue repairs only on a distinct newly
-reproduced cause with independent evidence clearing earlier failures, concrete progress
-and a safe in-scope fix. Otherwise redesign or narrow once for the unresolved failures.
-Disclose why. Retain unmet cases. Stop on recurrence after redesign or narrowing,
-cycles, stalled progress or unclear authority. Report blockers or deliver only verified
-scope. Ask before changing direction or adding substantial load.
+After a failed recheck:
 
-Justify environment, contention or flaky retries separately. They count as attempts,
+- If the outcome works, repair the rest with tests that failed before and
+  integrate without another check, disclosed as not independently checked.
+- If part works, integrate what passed and list the rest as unmet.
+- If the basis is wrong, redesign once with one fresh check.
+- Otherwise stop and report the blocker.
+
+Never integrate a reproduced security or data-loss defect this way, nor missing proof against
+one that needs no waiting check. These earn further checks limited to them while each brings
+a distinct cause and concrete progress.
+
+Justify environment, contention or flaky retries separately, one per cause. They count as attempts,
 not failed verdicts. Inconclusive never passes.
 Before every third or later counted launch, including after interruptions, write a fresh
 nonempty `round-decision.md` in the results directory after the newest counted result.

@@ -46,6 +46,6 @@ including hidden folders and integrations. Then prepare the exact commit without
 candidate execution. Enforce read-only review and record findings before sandboxed
 verifier preflight, tests and verdict. Never widen access.
 Resolve every must-fix with evidence. After one re-review fix and disclose remaining required
-changes without third review, except security, data loss or missing proof thereof require
-further review. Reverify changed candidates. Independently check consequential transformations
-when synthesizing others' answers.
+changes without third review, except security, data loss or missing proof thereof (unless it
+waits for a release check) require further review. Reverify changed candidates within the limits in `guides/recovery.md`.
+Independently check consequential transformations when synthesizing others' answers.

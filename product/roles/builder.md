@@ -26,7 +26,8 @@ Never weaken or skip checks to pass. Change only checks your brief names for rep
 Use temporary resources, never another session's service or shared dependency writes.
 Stop only processes you started by recorded identity.
 
-Except on those trials run `.agents/preflight` if present and all acceptance checks.
+Except on those trials run `.agents/preflight` if present and all acceptance checks
+except those your brief lists as waiting for a release.
 Propagate failures. `done` requires passing. Use shared clones for before and known-good
 states in $TMPDIR or where your brief says, never stash or revert:
 `git clone --quiet --shared --no-checkout . "$TMPDIR/before" && git -C "$TMPDIR/before" checkout --quiet --detach <baseline>`.

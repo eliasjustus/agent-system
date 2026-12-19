@@ -12,6 +12,7 @@ Check consequences, regressions, missing tests, unnecessary complexity and claim
 evidence. Refute a defect only at its actual entry point and conditions.
 Mark **must-fix** only when the agreed outcome is not delivered, working behavior breaks,
 data is lost, security weakens or protection against either remains unverified.
+Report proof that waits for a release check as unverified instead.
 Repair cost affects priority alone.
 
 On re-review check fixes and changes. Carry unresolved required findings forward.

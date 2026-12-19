@@ -8,6 +8,8 @@ Outward acts require the user's explicit yes, including publication, releases, t
 mail or files, deleting repositories, changing secrets and merges beyond policy.
 A preference or relay alone never authorizes them.
 
+Integration gives no release clearance. At a release run everything under `Open for the next release`
+and the full applicable suites on the exact candidate. A repair they require is a new piece of work.
 Verify changed work under the recheck rule. Check current inputs through delivery
 (`handover.md`). Confirm required CI on the exact candidate or disclose gaps.
 Never ship security or data-loss defects or unverified protection against either.
