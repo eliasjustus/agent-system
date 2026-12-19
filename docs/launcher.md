@@ -251,8 +251,8 @@ The first two verifier launches into one results folder (the `--out` directory) 
 decision. Before a third or later launch leases any checkout, `round-decision.md` in that folder must
 be a regular file, not a symlink, non-empty after stripping whitespace, and modified after the newest
 counted result. Otherwise the launcher writes `Result: launch refused` with a reason and exits 2.
-Keep the same results directory for a part across restarts and routes. Reconcile earlier
-attempts before switching. Record evidence of progress under the [recovery rules](../product/guides/recovery.md),
+Keep the same results directory for a piece of work across repaired candidates, restarts and routes. Reconcile earlier
+attempts before switching. Record the security or data-loss defect still open under the [recovery rules](../product/guides/recovery.md),
 a redesign or narrower scope with reasons, or grounds for an environment, contention or flaky retry.
 The launcher checks freshness and nonempty content. The owner judges progress and limits. An accepted decision adds `Round: <n>; decision: round-decision.md` to the
 header. Every later launch needs a decision newer than the newest counted result.

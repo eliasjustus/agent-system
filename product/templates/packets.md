@@ -8,7 +8,7 @@ Private paths only for local investigators needing records.
 ## Builder
 
 Ask builders for no commit. Include outcome, constraints, purpose, mode, reference,
-scope, scenarios or contract, exclusions, failed approaches and expected checks.
+scope, scenarios or contract, exclusions, failed approaches, expected checks and those waiting for a release.
 Separate estimates from time terms. For repairs include reproducer or explain absence.
 Specify approved durable checkpoint paths for long work.
 
@@ -28,6 +28,7 @@ Otherwise use separate sessions, including on interruption, mandated separation 
 - User's words and deliver and preservation cases
 - Inputs come from: <producers and trust>
 - Candidate, baseline or none, startup, rules, evidence folder
+- Checks waiting for a release
 - Earlier verification: <previous commit, unedited verdict report and check copies outside
   private storage for a repair>
 

@@ -47,5 +47,5 @@ candidate execution. Enforce read-only review and record findings before sandbox
 verifier preflight, tests and verdict. Never widen access.
 Resolve every must-fix with evidence. After one re-review fix and disclose remaining required
 changes without third review, except security, data loss or missing proof thereof require
-further review. Reverify changed candidates. Independently check consequential transformations
-when synthesizing others' answers.
+further review. Reverify changed candidates within the limits in `guides/recovery.md`.
+Independently check consequential transformations when synthesizing others' answers.

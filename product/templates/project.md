@@ -32,3 +32,8 @@ Name a fast check for restricted environments.
 # Project checks: {{PROJECT}}
 
 For deliveries and misses record ID, behavior, command and source.
+Mark checks that wait for a release.
+
+## Open for the next release
+
+Check, reason and commit that raised it.
