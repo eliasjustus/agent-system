@@ -19,8 +19,8 @@ results folder per piece.
 
 After a failed recheck:
 
-- If the outcome works, repair the rest with tests that failed before, disclose and
-  integrate without another check.
+- If the outcome works, repair the rest with tests that failed before and
+  integrate without another check, disclosed as not independently checked.
 - If part works, integrate what passed and list the rest as unmet.
 - If the basis is wrong, redesign once with one fresh check.
 - Otherwise stop and report the blocker.
@@ -29,7 +29,7 @@ Never integrate a reproduced security or data-loss defect this way, nor missing 
 one that needs no waiting check. These earn further checks limited to them while each brings
 a distinct cause and concrete progress.
 
-Justify environment, contention or flaky retries separately. They count as attempts,
+Justify environment, contention or flaky retries separately, one per cause. They count as attempts,
 not failed verdicts. Inconclusive never passes.
 Before every third or later counted launch, including after interruptions, write a fresh
 nonempty `round-decision.md` in the results directory after the newest counted result.

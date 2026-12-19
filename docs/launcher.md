@@ -499,7 +499,7 @@ completion. Count actual sessions only.
 
 Follow the [handover guide](../product/guides/handover.md) and
 [recovery rules](../product/guides/recovery.md) even when switching between manual and launcher
-sessions. Use the same private results directory for the part. Reconcile legacy
+sessions. Use the same private results directory for the piece of work. Reconcile legacy
 attempts before switching. Hold if either route would miss any attempt.
 
 Before each manual verification, acquire an exclusive `flock` on the results directory

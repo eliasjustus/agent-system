@@ -37,7 +37,7 @@ For combined work supply reviewer duties and sources without author context.
 
 ## Reviewer
 
-Give user words, exact scope and risks. For text supply sources and request every
+Give user words, exact scope, risks and checks waiting for a release. For text supply sources and request every
 unsupported or contradictory claim and correction, including unsupported absence claims.
 
 ## Investigator

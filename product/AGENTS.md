@@ -67,10 +67,11 @@ Keep required checks. Cost decides when they run, at any depth, never whether:
 
 - Every change runs all quick checks, safety included.
 - Checks adding over about ten minutes or needing another operating system, a clean machine
-  or an installer wait for a planned release (without releases, for the version handed over).
+  or an installer wait for a planned release (without releases, for the version the user is given to use).
   So does installer work unless requested. List them under `Open for the next release` in
   `checks.md`. They hold up no integration and stay unverified until passed there.
-- Bring one forward only on request or before an irreversible act on real data.
+- Bring one forward only on request or before a merge, install or run that would
+  irreversibly change real data.
 
 Before expensive work, consider what each run could change. Skip unnecessary work.
 Weigh expected gains against duration and shared resources, including repeats and subagents. Leave room for other agents and future work.
@@ -157,6 +158,7 @@ before verification, `recovery.md` on failure or uncertainty, `takeover.md` on t
 
 Each piece of work gets one independent check and at most one recheck, about 30 minutes each,
 however often its candidate changes. Check small related changes together. Reviews get one
-re-review. Then apply `guides/recovery.md`. Only security or data loss earns more.
+re-review. Then apply `guides/recovery.md`. A redesign gets one fresh check, only once.
+Only security or data loss earns more.
 Stop loops. Ask before changing direction or adding substantial load.
 Never ship a known security or data-loss defect.
