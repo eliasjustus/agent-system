@@ -276,7 +276,7 @@ def main():
             path.mkdir(parents=True, exist_ok=True)
 
     builder = (BUILDER_FRONT_MATTER
-               + f"model: {os.environ.get('AGENT_CLAUDE_MODEL') or 'claude-opus-5-5'}\n---\n"
+               + f"model: {os.environ.get('AGENT_CLAUDE_MODEL') or 'claude-opus-5-6'}\n---\n"
                + fill((ROOT / "product/roles/builder.md").read_text(encoding="utf-8")))
     installed = tree(ROOT / "product")
     installed = {name: fill(data.decode("utf-8")).encode("utf-8") if name.endswith(".md") else data
