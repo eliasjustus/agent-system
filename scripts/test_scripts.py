@@ -5470,7 +5470,7 @@ subprocess.run([sys.executable, "-c",
                         settings = {"permissions": {"deny": [] if role == "investigator" else
                                     [f"{tool}(/{self.private}/**)" for tool in ("Read", "Edit")]}}
                         tools = "Read,Grep,Glob,Bash,Write,Edit" if writable else "Read,Grep,Glob"
-                        expected = ["-p", "--model", "claude-opus-5-5", "--output-format", "text",
+                        expected = ["-p", "--model", "claude-opus-5-6", "--output-format", "text",
                                     "--settings", json.dumps(settings), "--allowedTools", tools,
                                     "--tools", tools, "--strict-mcp-config"]
                     if role == "verifier":
@@ -6673,7 +6673,7 @@ subprocess.check_output = fail
                 self.assertEqual(result.returncode, 0, result.stderr)
                 for path in (self.method / "claude-builder.md",
                              self.repo / ".claude/agents/builder.md"):
-                    self.assertIn(f"\nmodel: {model or 'claude-opus-5-5'}\n---\n", path.read_text())
+                    self.assertIn(f"\nmodel: {model or 'claude-opus-5-6'}\n---\n", path.read_text())
 
     def test_S7_codex_effort_override_default_and_cli_rejection(self):
         self.agent_extra('''
@@ -6834,7 +6834,7 @@ os.lstat = lambda *args, **kwargs: checked_stat(original_lstat, *args, **kwargs)
                                 "-s", "read-only", "-C", str(self.repo), "-o",
                                 str(Path(record["tmpdir"]).parent / "answer"), "-"]
                 else:
-                    expected = ["-p", "--model", "claude-opus-5-5", "--output-format", "text",
+                    expected = ["-p", "--model", "claude-opus-5-6", "--output-format", "text",
                                 "--settings", '{"permissions": {"deny": []}}', "--allowedTools",
                                 "Read,Grep,Glob", "--tools", "Read,Grep,Glob", "--strict-mcp-config"]
                 executable = self.env[f"AGENT_{family.upper()}_CMD"]
@@ -6945,7 +6945,7 @@ os.lstat = lambda *args, **kwargs: checked_stat(original_lstat, *args, **kwargs)
         settings = {"permissions": {"deny": [f"{tool}(/{self.private}/**)" for tool in ("Read", "Edit")]}}
         settings["disableAllHooks"] = True
         tools = "Read,Grep,Glob,WebSearch,WebFetch"
-        expected = ["-p", "--model", "claude-opus-5-5", "--output-format", "text", "--settings",
+        expected = ["-p", "--model", "claude-opus-5-6", "--output-format", "text", "--settings",
                     json.dumps(settings), "--allowedTools", tools, "--tools", tools, "--strict-mcp-config",
                     "--setting-sources", "", "--safe-mode", "--no-chrome"]
         self.assertIn("Shield: private folder hidden (bwrap)\n", self.out.read_text())
@@ -7197,7 +7197,7 @@ tempfile.TemporaryDirectory.cleanup = cleanup
                             expected_roots.append(record["tmpdir"])
                         self.assertEqual(roots, expected_roots)
                     else:
-                        self.assertEqual(args[:5], ["-p", "--model", "claude-opus-5-5",
+                        self.assertEqual(args[:5], ["-p", "--model", "claude-opus-5-6",
                                                    "--output-format", "text"])
                         settings = json.loads(args[args.index("--settings") + 1])
                         self.assertEqual(settings["permissions"]["deny"],
@@ -11472,7 +11472,7 @@ pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()))
         self.assertTrue((project / "findings").is_dir())
         self.assertTrue((self.private / "user/preferences.md").is_file())
         builder = (self.repo / ".claude/agents/builder.md").read_text()
-        self.assertIn("model: claude-opus-5-5\n---\n", builder)
+        self.assertIn("model: claude-opus-5-6\n---\n", builder)
         self.assertTrue(builder.endswith((ROOT / "product/roles/builder.md").read_text()))
         exclude = (self.repo / ".git/info/exclude").read_text()
         self.assertEqual(exclude.splitlines().count("/.claude/agents/builder.md"), 1)
