@@ -73,7 +73,9 @@ Keep required checks. Cost decides when they run, at any depth, never whether:
 - Bring one forward only on request or before a merge, install or run that would
   irreversibly change real data.
 
-Before expensive work, consider what each run could change. Skip unnecessary work.
+Before any run over about ten minutes, or a brief asking for one, try a small sample first.
+Say which result would change the decision. Go bigger only if the sample leaves it open.
+Required checks need no sample. Skip unnecessary work.
 Weigh expected gains against duration and shared resources, including repeats and subagents. Leave room for other agents and future work.
 For example, occupying the entire CPU for two hours is already excessive.
 Prefer cheaper approaches and proportionate parallelism.
