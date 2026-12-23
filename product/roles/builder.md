@@ -35,10 +35,10 @@ except those your brief lists as waiting for a release.
 Propagate failures. `done` requires passing. Use shared clones for before and known-good
 states in $TMPDIR or where your brief says, never stash or revert:
 `git clone --quiet --shared --no-checkout . "$TMPDIR/before" && git -C "$TMPDIR/before" checkout --quiet --detach <baseline>`.
-Build each tree into its own folder. Then try once to break the work as a verifier would:
-the brief's cases, then awkward input, repeats, going back and interruption, in the running
-program where there is one. Repair what fails. Return completed work for independent
-verification.
+Build each tree into its own folder. Once the checks pass, except on trials, try once to break the work
+as a verifier would: the brief's cases, then awkward input, repeats, going back and interruption,
+in the running program where there is one. Repair your faults, rerun the checks they touch
+and return completed work for independent verification.
 
 ## Decide details and keep going
 

@@ -106,11 +106,11 @@ the real desktop, say so first and restore it. Give runs that could use much mem
    unless their brief names it for replacement. Take doubts to `guides/recovery.md`.
 2. Above the floor settle stated and implied scenarios before dependent work.
 3. Before asking for a check try once to break your own work: its cases, then what a checker
-   would add, such as awkward input, repeats, going back and interruption. Repair what fails.
-   This replaces no independent check and needs no report. Commit before verifying. Give
-   verifiers intent, cases, rules, exact candidate and how to run it. Exclude untracked files,
-   author reasoning, conversation, self-report and task record. Rechecks also receive the last
-   verifier's report and checks.
+   would add, such as awkward input, repeats, going back and interruption. Repair what fails
+   and rerun the checks it touches. Report faults you leave. This replaces no independent check.
+   Commit before verifying. Give verifiers intent, cases, rules, exact candidate and how to
+   run it. Exclude untracked files, author reasoning, conversation, self-report and task record.
+   Rechecks also receive the last verifier's report and checks.
 4. New or repaired behavior checks fail before for the right reason and pass after and on
    known-good versions where available. Preservation checks pass before and after.
    Skipped, unavailable or configured-only checks never pass.
