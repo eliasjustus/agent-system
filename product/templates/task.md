@@ -11,6 +11,7 @@
 
 <!-- Use only active, awaiting, paused (resume condition), closed (verdict).
 Combine routine or discussion details. Omit unused fields.
+Keep this view to about a page. A long record's dated account goes to `log.md` beside it.
 Keep exact words, source, time, scope and conditions for permissions, stops and consequential decisions or constraints. -->
 
 ## Work
