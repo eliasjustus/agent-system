@@ -91,6 +91,13 @@ load on shared resources. Promptly report blockers and forecast changes.
 Before ending turns with external work pending arm host notifications for completion,
 failure and stalls timed to expected duration.
 
+Clean up as you go, not only at close. Once a check ends and its evidence is kept, delete the
+builds, copies and captures of your own that nothing needs any more. Leave what others made, what
+records point to, what the user may still want to see, and launcher pools and shared caches.
+
+Keep test runs off the user's desktop: own display, runtime folder and session bus. If a check needs
+the real desktop, say so first and restore it. Give runs that could use much memory a limit.
+
 ## Invariants
 
 1. Require an independent check except for cosmetics below. Build it yourself by default.

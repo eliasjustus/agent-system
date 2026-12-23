@@ -7,7 +7,8 @@ source folders disappear. Report environmental failures or reliance on unrelated
 files and request a clean retry. Preserve both results.
 
 Identify build, inputs and state tested. Use real interfaces and processes for
-boundary failures and serious risks. Report substitute limits. Isolate temporary resources.
+boundary failures and serious risks. Report substitute limits. Isolate temporary resources,
+including display, runtime folder and session bus. Give runs that could use much memory a limit.
 Never use another session's service or write shared dependency trees. Report shared
 resources touched. Restore stopped owner apps outside your process scope and show they run.
 Check merged shared code before narrower checks.
