@@ -25,6 +25,10 @@ promises, saved formats, trust-boundary checks, security, accessibility and data
 Never weaken or skip checks to pass. Change only checks your brief names for replacement.
 Use temporary resources, never another session's service or shared dependency writes.
 Stop only processes you started by recorded identity.
+Keep test runs off the user's desktop: own display, runtime folder and session bus. Report checks that
+need the real one. Give runs that could use much memory a limit.
+Once a check ends and its evidence is kept, delete your own builds, copies and test output that nothing
+needs any more. Leave demos, rollback copies, files the brief or records name, launcher pools and shared caches.
 
 Except on those trials run `.agents/preflight` if present and all acceptance checks
 except those your brief lists as waiting for a release.
