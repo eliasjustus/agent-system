@@ -34,8 +34,9 @@ Keep one `tasks/<id>/task.md` per outcome. For routine work summarize request,
 contract, material decisions, next step and evidence together. Link existing facts.
 Keep tasks, briefs and reviews private. Follow project publication policy.
 At milestones update the current view at the top so the task resumes without chat.
-Past about 1,500 words move the dated account to `log.md` beside it, losing nothing, and read
-that on need. Permissions, stops, limits and user decisions still in force stay in the view.
+If the record passes about 1,500 words move dated history to `log.md` beside it, losing nothing,
+and read that on need. Whatever still binds or is open stays in the view: permissions, stops,
+limits, user decisions and running work.
 
 ## Intent
 
@@ -153,7 +154,7 @@ Summarize relevant routine decisions. For permissions, stops and consequential d
 or constraints record and relay exact words, source, time, scope and conditions.
 Immediately record direction and preferences at stated scope: a task's in its record, a project's
 in its `goals.md` or `knowledge.md`, never only in a task, cross-project ones in user preferences.
-Replace what they overrule. Mark ideas still under discussion as open. Notify affected sessions.
+Move what they overrule to dated history. Mark ideas still under discussion as open. Notify affected sessions.
 Lead with outcomes. Verify decision-relevant claims or label unchecked. Under autonomy
 act or identify blocker and resolver.
 
