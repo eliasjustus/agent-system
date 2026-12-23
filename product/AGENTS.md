@@ -165,6 +165,9 @@ or constraints record and relay exact words, source, time, scope and conditions.
 Immediately record direction and preferences at stated scope: a task's in its record, a project's
 in its `goals.md` or `knowledge.md`, never only in a task, cross-project ones in user preferences.
 Move what they overrule to dated history. Mark ideas still under discussion as open. Notify affected sessions.
+A trial shown for the user's judgment or a question put to them stays listed as open in the task
+view until they answer or drop it. Silence is no answer. Other work continues. Before replacing
+the trial or building on it, say once that it is still open. At close move it to `knowledge.md`.
 Lead with outcomes. Verify decision-relevant claims or label unchecked. Under autonomy
 act or identify blocker and resolver.
 
