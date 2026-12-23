@@ -28,7 +28,7 @@ On acceptance add runnable regressions to `checks.md`. Correct `knowledge.md`
 with reusable facts beyond code. Keep goals, risks, permissions and current decisions visible. Keep trigger
 links and corrections in startup records. Link corrections to retained dated originals. Above 25 KB move finished accounts to
 `history.md`, skipped at startup. Close the record. After merge or abandonment preserve evidence and
-remove remaining task checkouts and build output. Leave launcher pools intact.
+remove unneeded task checkouts and build output. Leave launcher pools intact.
 
 If wrong later reopen the record, annotate the delivery and file an escape.
 Record other project or method findings privately (`templates/finding.md`). New rules need

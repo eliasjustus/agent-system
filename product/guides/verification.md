@@ -58,4 +58,4 @@ earlier with evidence. Broaden for uncertainty. Verify redesigns fully.
 Identify candidate and unmet needs. Give each case's before and after results with evidence,
 additional cases and limits. End the assessment on its own line:
 `Verdict: pass | fail | inconclusive` with the reason.
-Stop your processes, remove temporary checkouts and leave launcher slots registered.
+Stop your processes, remove temporary checkouts and builds, and leave launcher slots registered.
