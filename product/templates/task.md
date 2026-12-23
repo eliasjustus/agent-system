@@ -11,6 +11,8 @@
 
 <!-- Use only active, awaiting, paused (resume condition), closed (verdict).
 Combine routine or discussion details. Omit unused fields.
+Aim for a page here without dropping anything still in force. A long record's dated history goes to
+`log.md` beside it. The `- Cost:` line stays in this file.
 Keep exact words, source, time, scope and conditions for permissions, stops and consequential decisions or constraints. -->
 
 ## Work

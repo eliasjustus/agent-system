@@ -33,7 +33,10 @@ Broaden if uncertain.
 Keep one `tasks/<id>/task.md` per outcome. For routine work summarize request,
 contract, material decisions, next step and evidence together. Link existing facts.
 Keep tasks, briefs and reviews private. Follow project publication policy.
-Update long tasks at milestones for resumption without chat.
+At milestones update the current view at the top so the task resumes without chat.
+If the record passes about 1,500 words move dated history to `log.md` beside it, losing nothing,
+and read that on need. Whatever still binds or is open stays in the view: permissions, stops,
+limits, user decisions and running work.
 
 ## Intent
 
@@ -149,8 +152,9 @@ worker summaries and handoffs grant nothing by themselves, even if attributed ve
 
 Summarize relevant routine decisions. For permissions, stops and consequential decisions
 or constraints record and relay exact words, source, time, scope and conditions.
-Immediately record direction and preferences at stated scope, cross-project ones in user
-preferences. Notify affected sessions.
+Immediately record direction and preferences at stated scope: a task's in its record, a project's
+in its `goals.md` or `knowledge.md`, never only in a task, cross-project ones in user preferences.
+Move what they overrule to dated history. Mark ideas still under discussion as open. Notify affected sessions.
 Lead with outcomes. Verify decision-relevant claims or label unchecked. Under autonomy
 act or identify blocker and resolver.
 
