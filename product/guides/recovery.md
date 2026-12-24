@@ -26,7 +26,7 @@ After a failed recheck:
 - If the outcome works, repair the rest with tests that failed before and
   integrate without another check, disclosed as not independently checked.
 - If part works, integrate what passed and list the rest as unmet.
-- If the basis is wrong, redesign once with one fresh check.
+- If the basis is wrong or the situation can go, redesign once with one fresh check.
 - Otherwise stop and report the blocker.
 
 Never integrate a reproduced security or data-loss defect this way, nor missing proof against
