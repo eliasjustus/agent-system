@@ -813,12 +813,17 @@ def interrupted(signum, frame):
     raise KeyboardInterrupt(signum)
 
 
+# Discovery needs these too: disabling a plugin's server by name in a session without plugins is a
+# configuration error that ends it.
+CODEX_RESTRICTED = ("--disable", "plugins", "--disable", "apps")
+
+
 def discover_servers(executable, cwd, env, timeout, log, result):
     process = None
     try:
         result.spawning = True
         try:
-            process = subprocess.Popen([executable, "mcp", "list", "--json"], cwd=cwd, env=env,
+            process = subprocess.Popen([executable, "mcp", "list", "--json", *CODEX_RESTRICTED], cwd=cwd, env=env,
                                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                        stderr=log, start_new_session=True)
         finally:
@@ -1047,6 +1052,29 @@ def hidden_folders(repo, private, method, cache):
         folders.add(folder)
     return sorted(folder for folder in folders
                   if not any(folder != other and folder.is_relative_to(other) for other in folders))
+
+
+def sign_in_folders(apart, covered):
+    """The user's SSH, AWS and GitHub sign-ins, by resolved path, where they exist. Every role loses them."""
+    found = []
+    for name in (".ssh", ".aws", ".config/gh"):
+        path = Path.home() / name
+        try:
+            folder = Path(os.path.realpath(path, strict=True))
+        except (FileNotFoundError, NotADirectoryError):
+            continue  # nothing there to read
+        if any(other.is_relative_to(folder) for other in apart):
+            raise ValueError(f"cannot hide {path}: it leads to {folder}, which holds a folder the session needs")
+        if any(char in "*?[]{}()\\" or unicodedata.category(char) == "Cc" for char in str(folder)):
+            raise ValueError(f"cannot hide {path}: a control character or one of * ? [ ] {{ }} ( ) \\ in its path")
+        if not any(folder.is_relative_to(other) for other in (*covered, *found)):
+            found.append(folder)
+    return found
+
+
+def sign_in_variable(name):
+    return (name.startswith("AWS_") or name == "SSH_AUTH_SOCK"
+            or re.fullmatch(r"(GH|GITHUB)(_ENTERPRISE)?_TOKEN", name) is not None)
 
 
 def worker_notes(repo, private, private_forms, role, family):
@@ -2225,15 +2253,19 @@ def launch(parser, args, result):
               "private folder hidden (bwrap)")
     if hidden:
         shield += "\nHidden folders: " + header_value(", ".join(map(str, hidden)))
-    result.header += f"Shield: {shield}\n"
-    if args.web:
-        check_claude_web_configuration()
-    bwrap_prefix = []
     session_paths = []
     if shielded:
         runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}").resolve()
         session_paths = [path for path in (runtime, Path("/tmp/.X11-unix")) if path.exists()]
-    if shielded and args.family == "codex":
+    sign_ins = sign_in_folders([Path.home().resolve(), repo, method, private, cache.resolve(), *roots],
+                               [private, *session_paths, *hidden] if shielded else [])
+    if sign_ins:
+        shield += "\nSign-ins hidden: " + header_value(", ".join(map(str, sign_ins)))
+    result.header += f"Shield: {shield}\n"
+    if args.web:
+        check_claude_web_configuration()
+    bwrap_prefix = []
+    if (shielded or sign_ins) and args.family == "codex":
         config_path = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
         try:
             with config_path.open("rb") as config_file:
@@ -2246,33 +2278,37 @@ def launch(parser, args, result):
                 for profile in config.get("profiles", {}).values()):
             return result.refused(
                 f"Codex config sets sandbox_mode: {config_path}; "
-                "it would override the private-folder deny. Remove sandbox_mode from "
+                f"it would override the {'private-folder' if shielded else 'sign-in'} deny. Remove sandbox_mode from "
                 "config.toml and all profiles. For full access, start the Codex orchestrator "
                 "with codex -s danger-full-access -a never on its own command line, "
                 "never in config.toml or a profile.")
-    if shielded and (args.family == "claude" or (args.role == "verifier" and git(
+    if (shielded or sign_ins) and (args.family == "claude" or (args.role == "verifier" and git(
             repo, "ls-tree", candidate, "--", ".agents/preflight"))):
+        purpose = "private folder" if shielded else "sign-in"
         bwrap = shutil.which("bwrap")
         if bwrap is None:
-            return result.refused("Cannot find bwrap for private folder shield")
+            return result.refused(f"Cannot find bwrap for {purpose} shield")
         bwrap_prefix = [os.path.abspath(bwrap), "--unshare-user", "--unshare-pid", "--dev-bind", "/", "/",
-                         "--proc", "/proc", "--tmpfs", str(private), "--remount-ro", str(private)]
-        for path in [*session_paths, *(path for path in (
-                Path(f"/tmp/cc-daemon-{os.getuid()}"), Path(f"/tmp/codex-daemon-{os.getuid()}"),
-                Path.home() / ".codex/ipc") if path.exists())]:
-            bwrap_prefix += ["--tmpfs", str(path)]
+                         "--proc", "/proc"]
+        if shielded:
+            bwrap_prefix += ["--tmpfs", str(private), "--remount-ro", str(private)]
+            for path in [*session_paths, *(path for path in (
+                    Path(f"/tmp/cc-daemon-{os.getuid()}"), Path(f"/tmp/codex-daemon-{os.getuid()}"),
+                    Path.home() / ".codex/ipc") if path.exists())]:
+                bwrap_prefix += ["--tmpfs", str(path)]
         # Last, so that a listed folder the mounts above also cover ends read-only.
-        for path in hidden:
-            bwrap_prefix += ["--tmpfs", str(path), "--remount-ro", str(path)]
+        for path in [*hidden, *sign_ins]:
+            bwrap_prefix += (["--tmpfs", str(path), "--remount-ro", str(path)] if path.is_dir()
+                             else ["--ro-bind", "/dev/null", str(path)])
         # Unset inside bwrap: the outer systemd-run scope keeps its environment.
         for name in ("DBUS_SESSION_BUS_ADDRESS", "DISPLAY", "WAYLAND_DISPLAY",
-                     "HYPRLAND_INSTANCE_SIGNATURE", "SSH_AUTH_SOCK"):
+                     "HYPRLAND_INSTANCE_SIGNATURE", "SSH_AUTH_SOCK") if shielded else ():
             bwrap_prefix += ["--unsetenv", name]
         bwrap_prefix += ["--cap-drop", "ALL", "--die-with-parent", "--"]
         probe = subprocess.run([*bwrap_prefix, "true"], stdin=subprocess.DEVNULL,
                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
         if probe.returncode:
-            return result.refused("Private folder shield probe failed: "
+            return result.refused(f"{purpose.capitalize()} shield probe failed: "
                                   + (probe.stderr.strip() or f"exit {probe.returncode}"))
     restricted = args.family == "codex" and args.role in ("challenger", "reviewer")
     environment = ("restricted; discovery did not run"
@@ -2323,7 +2359,8 @@ def launch(parser, args, result):
         if length > 62:
             diagnostic(f"Warning: TMPDIR is {length} bytes; programs such as Chromium may fail "
                        "to create Unix sockets in it above 62 bytes; starting anyway")
-        agent_env = dict(os.environ, TMPDIR=str(temporary), TMP=str(temporary), TEMP=str(temporary))
+        agent_env = {name: value for name, value in os.environ.items() if not sign_in_variable(name)}
+        agent_env.update(TMPDIR=str(temporary), TMP=str(temporary), TEMP=str(temporary))
         registry = temporary / "gradle-daemons"
         if not re.search(r"[\s'\"\\$`;&|<>(){}*?\[\]]", str(registry)):
             agent_env["GRADLE_OPTS"] = " ".join(filter(None, (
@@ -2599,9 +2636,10 @@ def launch(parser, args, result):
             if args.family == "codex":
                 effort = os.environ.get("AGENT_CODEX_EFFORT") or "high"
                 command = [executable, "exec", "-m", model, "-c", f"model_reasoning_effort={effort}"]
-                if shielded:
+                denied = [*([private, *session_paths, *hidden] if shielded else []), *sign_ins]
+                if denied:
                     filesystem = ", ".join(json.dumps(str(path), ensure_ascii=False) + '="deny"'
-                                           for path in dict.fromkeys([private, *session_paths, *hidden]))
+                                           for path in dict.fromkeys(denied))
                     command += ["-c", 'default_permissions="am-shield"',
                                 "-c", 'permissions.am-shield.extends="'
                                 + (":workspace" if writable else ":read-only") + '"',
@@ -2616,8 +2654,7 @@ def launch(parser, args, result):
                 if args.network:
                     command += ["-c", "permissions.am-shield.network.enabled=true"]
                 if restricted:
-                    command += ["--disable", "plugins", "--disable", "apps",
-                                "-c", "skills.include_instructions=false"]
+                    command += [*CODEX_RESTRICTED, "-c", "skills.include_instructions=false"]
                     out.parent.mkdir(parents=True, exist_ok=True)
                     with open_result(out.with_suffix(".log"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, "wb") as log:
                         environment = "restricted; MCP discovery did not complete"
@@ -2649,8 +2686,9 @@ def launch(parser, args, result):
                         raise ValueError(reason)
                 command += ["-"]
             else:
-                settings = {"permissions": {"deny": [f"{tool}(/{path}/**)" for path in [private, *hidden]
-                                                     for tool in ("Read", "Edit")] if shielded else []}}
+                denied = [*([private, *hidden] if shielded else []), *sign_ins]
+                settings = {"permissions": {"deny": [f"{tool}(/{path}{'' if path.is_file() else '/**'})"
+                                                     for path in denied for tool in ("Read", "Edit")]}}
                 tools = "Read,Grep,Glob,Bash,Write,Edit" if writable else "Read,Grep,Glob"
                 if args.web:
                     tools += ",WebSearch,WebFetch"

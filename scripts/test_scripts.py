@@ -33,7 +33,7 @@ FAKE = '''#!/usr/bin/env python3
 import json, os, pathlib, re, subprocess, sys, time
 args = sys.argv[1:]
 cwd = pathlib.Path.cwd()
-if args == ["mcp", "list", "--json"]:
+if args == ["mcp", "list", "--json", "--disable", "plugins", "--disable", "apps"]:
     attempts = pathlib.Path(os.environ["RECORD"] + ".discovery-attempts")
     attempts.write_text(attempts.read_text() + "attempt\\n" if attempts.exists() else "attempt\\n")
     pathlib.Path(os.environ["RECORD"] + ".discovery").write_text(json.dumps({
@@ -1041,6 +1041,151 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))""")
         result, header, policy = self.hide_launch("builder", "codex", "--writable", self.base / "cache")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assert_hidden("codex", policy, self.hidden)
+
+    def sign_ins(self):
+        folders = [self.home / name for name in (".ssh", ".aws", ".config/gh")]
+        for folder in folders:
+            folder.mkdir(parents=True)
+            (folder / "canary").write_text("sign-in canary")
+        (self.home / ".config/public").write_text("public")
+        return folders
+
+    def test_SIGN_every_role_of_both_families_loses_sign_ins_and_their_variables(self):
+        folders = self.sign_ins()
+        self.env.update(GH_TOKEN="x", GITHUB_TOKEN="x", GH_ENTERPRISE_TOKEN="x", AWS_SECRET_ACCESS_KEY="x",
+                        SSH_AUTH_SOCK="/x", ANTHROPIC_API_KEY="kept", GH_HOST="kept")
+        self.agent_extra("""record["env"] = dict(os.environ)
+pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))""")
+        for family in ("codex", "claude"):
+            for role, extra in (("builder", ()), ("verifier", ()), ("challenger", ()), ("reviewer", ()),
+                                ("investigator", ()), ("investigator", ("--web",))):
+                if extra and family == "codex":
+                    continue
+                with self.subTest(family=family, role=role, extra=extra):
+                    result, header, policy = self.hide_launch(role, family, *extra)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn("Sign-ins hidden: " + ", ".join(map(str, folders)), header.splitlines())
+                    for folder in folders:
+                        self.assert_hidden(family, policy, folder)
+                    self.assert_hidden(family, policy, self.home / ".config", False)
+                    private = (str(self.private) in policy if family == "codex"
+                               else f"Read(/{self.private}/**)" in policy)
+                    self.assertEqual(private, role != "investigator" or bool(extra))
+                    record = json.loads(self.record.read_text())
+                    self.assertEqual({name for name in record["env"] if name in self.env and self.env[name] == "x"
+                                      or name == "SSH_AUTH_SOCK"}, set())
+                    self.assertEqual([record["env"][name] for name in ("ANTHROPIC_API_KEY", "GH_HOST")],
+                                     ["kept", "kept"])
+                    if family == "codex":
+                        writable = role in ("builder", "verifier")
+                        self.assertIn('permissions.am-shield.extends="'
+                                      + (":workspace" if writable else ":read-only") + '"', record["argv"])
+                        self.assertNotIn("-s", record["argv"])
+
+    def test_SIGN_links_files_and_missing_folders(self):
+        config = self.home / "dotfiles/config"
+        (config / "gh").mkdir(parents=True)
+        (self.home / ".config").symlink_to("dotfiles/config")
+        (self.home / ".ssh").symlink_to("dotfiles/missing")
+        (self.home / ".aws").write_text("a file")
+        for family in ("codex", "claude"):
+            for role in ("builder", "investigator"):
+                with self.subTest(family=family, role=role):
+                    result, header, policy = self.hide_launch(role, family)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(f"Sign-ins hidden: {self.home}/.aws, {config}/gh", header.splitlines())
+                    self.assert_hidden(family, policy, config / "gh")
+                    self.assert_hidden(family, policy, config, False)
+                    if family == "codex":
+                        self.assertIn(f"{self.home}/.aws", policy)
+                    else:
+                        self.assertIn(f"Read(/{self.home}/.aws)", policy)
+                        for pairs in (item[1] for item in policy if isinstance(item, tuple)):
+                            self.assertIn(("/dev/null", f"{self.home}/.aws"), pairs)
+
+    def test_SIGN_a_folder_that_cannot_be_hidden_alone_refuses(self):
+        for target, reason in ((self.home, "holds a folder the session needs"),
+                               (self.repo, "holds a folder the session needs"),
+                               (self.base / "odd[1]", "control character")):
+            target.mkdir(exist_ok=True)
+            (self.home / ".ssh").unlink(missing_ok=True)
+            (self.home / ".ssh").symlink_to(target, target_is_directory=True)
+            for family in ("codex", "claude"):
+                with self.subTest(target=str(target), family=family):
+                    result, header, policy = self.hide_launch("investigator", family)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIsNone(policy)
+                    self.assertIn("Result: launch refused\n", header)
+                    self.assertRegex(header, f"(?m)^Reason: .*{reason}")
+
+    def test_SIGN_investigators_refuse_when_they_cannot_be_kept_out(self):
+        self.sign_ins()
+        (self.home / ".codex").mkdir()
+        (self.home / ".codex/config.toml").write_text('sandbox_mode = "workspace-write"\n')
+        result, header, policy = self.hide_launch("investigator", "codex")
+        self.assertEqual(result.returncode, 2)
+        self.assertIsNone(policy)
+        self.assertIn("it would override the sign-in deny", header)
+        (self.bin / "bwrap").unlink()
+        result, header, policy = self.hide_launch("investigator", "claude")
+        self.assertEqual(result.returncode, 2)
+        self.assertIsNone(policy)
+        self.assertIn("Cannot find bwrap for sign-in shield", header)
+
+    def test_SIGN_real_sandboxes_keep_the_agent_and_preflight_out(self):
+        real = shutil.which("bwrap")
+        probe = real and subprocess.run([real, "--unshare-user", "--unshare-pid", "--dev-bind", "/", "/",
+                                         "--proc", "/proc", "--", "/usr/bin/true"], capture_output=True)
+        if not real or probe.returncode:
+            self.skipTest("no bubblewrap that may create a namespace here")
+        config = self.home / "dotfiles/config"
+        config.mkdir(parents=True)
+        (self.home / ".config").symlink_to("dotfiles/config")
+        self.sign_ins()
+        (self.bin / "bwrap").unlink()
+        (self.bin / "bwrap").symlink_to(real)
+        (self.bin / "true").symlink_to("/usr/bin/true")
+        look = """
+home = pathlib.Path.home()
+assert (home / ".config/public").read_text() == "public"
+for name in (".ssh", ".aws", ".config/gh", "dotfiles/config/gh"):
+    assert not (home / name / "canary").exists(), name
+"""
+        self.install_preflight(look)
+        self.agent_extra(look)
+        for role in ("builder", "verifier", "reviewer", "investigator"):
+            with self.subTest(role=role):
+                if role == "verifier":
+                    self.round_decision()
+                result = self.launch(role, "claude", "--author-family", "codex")
+                self.assertEqual(result.returncode, 0, result.stderr + self.out.with_suffix(".log").read_text())
+        self.agent_extra("")
+        for role in ("builder", "verifier", "investigator"):
+            with self.subTest(role=role, family="codex"):
+                if role == "verifier":
+                    self.round_decision()
+                self.record.unlink(missing_ok=True)
+                result = self.launch(role, "codex", "--author-family", "claude")
+                self.assertEqual(result.returncode, 0, result.stderr)  # the verifier's preflight looked, too
+                self.assert_codex_kept_out(json.loads(self.record.read_text()))
+
+    def assert_codex_kept_out(self, record):
+        codex = shutil.which("codex")
+        if not codex:
+            return
+        settings = [arg for flag, arg in zip(record["argv"], record["argv"][1:]) if flag == "-c"
+                    and arg.startswith(("default_permissions=", "permissions.am-shield."))]
+        command = [codex, "sandbox", *(part for item in settings for part in ("-c", item)), "-P", "am-shield", "--",
+                   "/bin/sh", "-c", 'cat "$0/.config/public"; cat "$0/.ssh/canary" "$0/.aws/canary" '
+                   '"$0/.config/gh/canary" "$0/dotfiles/config/gh/canary"', str(self.home)]
+        (self.home / ".codex").mkdir(exist_ok=True)
+        scratch = self.base / "sandbox-tmp"
+        scratch.mkdir(exist_ok=True)
+        result = subprocess.run(command, cwd=self.repo, capture_output=True, text=True, timeout=30,
+                                env={"HOME": str(self.home), "CODEX_HOME": str(self.home / ".codex"),
+                                     "TMPDIR": str(scratch), "PATH": os.environ["PATH"], "LC_ALL": "C"})
+        self.assertEqual(result.stdout, "public", result.stderr)
+        self.assertEqual(result.stderr.count("Permission denied"), 4, result.stderr)
 
     def test_HIDE_nothing_the_repository_holds_selects_or_refuses_a_list(self):
         self.hide_project()
@@ -5918,7 +6063,7 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
 import subprocess
 original = subprocess.Popen.communicate
 def communicate(self, *args, **kwargs):
-    if self.args[1:] == ["mcp", "list", "--json"]:
+    if self.args[1:] == ["mcp", "list", "--json", "--disable", "plugins", "--disable", "apps"]:
         assert kwargs["timeout"] == 30
         kwargs["timeout"] = 0.3
     return original(self, *args, **kwargs)
@@ -5939,7 +6084,7 @@ subprocess.Popen.communicate = communicate
 import subprocess
 original = subprocess.Popen.communicate
 def communicate(self, *args, **kwargs):
-    if self.args[1:] == ["mcp", "list", "--json"]:
+    if self.args[1:] == ["mcp", "list", "--json", "--disable", "plugins", "--disable", "apps"]:
         assert kwargs["timeout"] == 0.3, kwargs["timeout"]
     return original(self, *args, **kwargs)
 subprocess.Popen.communicate = communicate
@@ -5957,7 +6102,7 @@ subprocess.Popen.communicate = communicate
 import pathlib, subprocess
 original = subprocess.Popen
 def popen(command, *args, **kwargs):
-    if command[1:] == ["mcp", "list", "--json"]:
+    if command[1:] == ["mcp", "list", "--json", "--disable", "plugins", "--disable", "apps"]:
         with pathlib.Path({str(attempts)!r}).open("a") as log:
             log.write("attempt\\n")
         raise OSError("discovery launch error")
@@ -10980,7 +11125,7 @@ import os, pathlib, signal, subprocess, time
 original = subprocess.Popen
 def spawn(command, *args, **kwargs):
     process = original(command, *args, **kwargs)
-    if command[1:] == ["mcp", "list", "--json"]:
+    if command[1:] == ["mcp", "list", "--json", "--disable", "plugins", "--disable", "apps"]:
         pathlib.Path({str(child_pid)!r}).write_text(str(process.pid))
         deadline = time.monotonic() + 5
         while not pathlib.Path({str(self.record) + '.discovery-child'!r}).exists() and time.monotonic() < deadline:

@@ -153,7 +153,7 @@ Remove the throwaway folder after use.
 Without `--web`, investigators retain their existing permissions: the live project and private
 records are readable, with no private-folder shield. Claude gets only `Read,Grep,Glob`, without
 web tools or shell; Codex uses its read-only sandbox and user configuration, including configured
-web search and integrations. This default is not an offline guarantee.
+web search and integrations. Sign-ins stay hidden from them as well ([Sign-ins](#sign-ins)). This default is not an offline guarantee.
 
 For Codex builders and verifiers, add `--network` when checks need local servers, child processes
 from Node or network access. Without it, the user's network configuration applies. Add
@@ -405,6 +405,28 @@ shield. Claude web investigators additionally disable configured integrations as
 Other roles retain their existing integration settings, including external MCP servers for Codex
 builders, verifiers and investigators.
 Give checking sessions only the brief, role contract and evidence they need.
+
+## Sign-ins
+
+No launched session, investigators and the verifier's preflight included, can read `~/.ssh`,
+`~/.aws` or `~/.config/gh`. The launcher hides those that exist by their resolved path, so a link
+to them leads nowhere either: Codex gets a `deny` in its permission profile, Claude and the preflight
+an empty read-only mount, Claude also Read/Edit deny settings. It drops `GH_TOKEN`, `GITHUB_TOKEN`,
+their `_ENTERPRISE_` forms, `SSH_AUTH_SOCK` and every `AWS_` variable from the session's environment.
+The header names what is hidden: `Sign-ins hidden: <paths>`. The sign-ins of Claude and Codex
+themselves stay usable, and so does everything beside the hidden folders.
+
+So `gh`, and Git over SSH or with `gh` as its credential helper, are signed out in a session. Do such
+steps in the session that launches.
+
+A launch is refused with exit 2 when a folder can't be hidden: it leads to a folder that holds the home
+folder, the repository, the method, the private folder, the cache or a writable root; its path has
+characters the permission rules can't carry; bubblewrap is missing or fails for a Claude session; or
+Codex's `sandbox_mode` is set. Without any of the three folders, investigators start as before.
+
+Not covered: folders created after the start, copies, hard links and bind mounts elsewhere, `gh` or AWS
+settings moved by a variable, keyrings, Git remotes with a password in them, dotenv files, and
+MCP servers that Codex starts outside its sandbox.
 
 ## Project worker notes
 
