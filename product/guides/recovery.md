@@ -14,11 +14,12 @@ When a situation fails twice, even through a new cause, ask before another repai
 must exist. Prefer removing the state, second path or option to guarding each case. The user
 decides if people would lose something. Record why it stays.
 
-After repairing something used in several steps, replaying the report is not enough. Let a
-program play it: cut the reported steps off at random, go on with other steps, many times with
-fixed seeds, and compare with a second way to the same result, such as a fresh start or the same
-work without the new part. It must first fail on the version before. Keep it with every earlier
-report of that area. Say which steps it can't make.
+When a sequence of steps caused the fault, replaying the report is not enough. Let a program
+play it: stop partway through the reported steps at random, go on with other steps, many times
+with fixed seeds, and compare with a second way to the same result, such as a fresh start or the
+same work without the repaired part. It must first fail on the version before. If it can't, say so
+and stop tuning. Keep the program and add later reports to it. Say which steps it can't make.
+Record older faults it finds as findings.
 
 Group findings by cause. Return to baseline where proven adequate. Send latest failure output,
 last verifier report and checks.
