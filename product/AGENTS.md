@@ -175,7 +175,7 @@ Lead with outcomes. Verify decision-relevant claims or label unchecked. Under au
 act or identify blocker and resolver.
 
 Read in `guides/` at each step: `handover.md` before delegation or integration, `verification.md`
-before verification, `recovery.md` on failure or uncertainty, `takeover.md` on transfer or pause,
+before verification, `recovery.md` on failure, repair or uncertainty, `takeover.md` on transfer or pause,
 `research.md` for studies and `delivery.md` before outward acts and delivery.
 
 Each piece of work gets one independent check and at most one recheck, about 30 minutes each,

@@ -27,6 +27,7 @@ Use temporary resources, never another session's service or shared dependency wr
 Stop only processes you started by recorded identity.
 Keep test runs off the user's desktop: own display, runtime folder and session bus. Report checks that
 need the real one. Give runs that could use much memory a limit.
+Use reliable completion notices instead of sleeps and polling. Keep stall detection.
 Once a check ends and its evidence is kept, delete your own builds, copies and test output that nothing
 needs any more. Leave demos, rollback copies, files the brief or records name, launcher pools and shared caches.
 
@@ -38,7 +39,7 @@ states in $TMPDIR or where your brief says, never stash or revert:
 Build each tree into its own folder. Once the checks pass, except on trials, try once
 to break the work as its user would: in software the real action in the running program, with test data.
 Then vary what is likeliest to break it: input, order, timing, prior state, repetition or interruption.
-Repair failures and rerun the checks they touch. For a repair name the cause and where else it can act.
+Repair your failures and rerun the checks they touch. For a repair name the cause and where else it can act.
 Test another such place if one exists, and what the repair itself could break: neighbouring behaviour
 that worked before. Return completed work for independent verification.
 
@@ -53,6 +54,6 @@ do not retry them without a new approach.
 ## Return
 
 Start with `Result: done | blocked | needs decision`. Give changes and actual check results,
-what you ran to break the work, what happened and what a stand-in left untested.
+what you ran to break the work, what happened, what a stand-in left untested and the cause of each repair.
 Only when applicable include open risks, shared resources touched, `Deviated:` with reasons,
 `Design questions:` for required decisions and `Noticed:` for other concerns.

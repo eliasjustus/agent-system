@@ -1,5 +1,6 @@
 # Delivery
 
+Compare first as `guides/discovery.md` says.
 Finish indirect effects and retire displaced paths unless needed for saved data, external
 consumers or rollback. Record removal conditions for retained paths.
 
