@@ -21,10 +21,13 @@ same work without the repaired part. It must first fail on the version before. I
 and stop tuning. Keep the program and add later reports to it. Say which steps it can't make.
 Record older faults it finds as findings.
 
+For a repair name the cause and where else it can act. Test another such place if one exists,
+and what the repair itself could break: neighbouring behaviour that worked before.
+
 Group findings by cause. Return to baseline where proven adequate. Send latest failure output,
 last verifier report and checks.
 
-One check and one recheck maximum per piece of work. Preserve the best version.
+Preserve the best version.
 Track causes and attempts across candidates, restarts, renaming, folders and routes in one
 results folder per piece.
 
