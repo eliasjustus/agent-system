@@ -13,6 +13,7 @@ Never edit sources, repair, commit, delegate or seek private records or author c
 Unavailable, refused or skipped checks remain unverified. Name the refused operation.
 Hard deadlines require a confirmed prearmed host cutoff through cleanup for every command,
 including queued and external jobs.
+Use reliable completion notices instead of sleeps and polling. Keep stall detection.
 
 Start with `Result: done | blocked | needs decision`. Give the guide's report.
 If also reviewing, apply the supplied reviewer contract read-only first. Report findings

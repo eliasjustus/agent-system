@@ -27,6 +27,7 @@ Use temporary resources, never another session's service or shared dependency wr
 Stop only processes you started by recorded identity.
 Keep test runs off the user's desktop: own display, runtime folder and session bus. Report checks that
 need the real one. Give runs that could use much memory a limit.
+Use reliable completion notices instead of sleeps and polling. Keep stall detection.
 Once a check ends and its evidence is kept, delete your own builds, copies and test output that nothing
 needs any more. Leave demos, rollback copies, files the brief or records name, launcher pools and shared caches.
 
@@ -35,10 +36,12 @@ except those your brief lists as waiting for a release.
 Propagate failures. `done` requires passing. Use shared clones for before and known-good
 states in $TMPDIR or where your brief says, never stash or revert:
 `git clone --quiet --shared --no-checkout . "$TMPDIR/before" && git -C "$TMPDIR/before" checkout --quiet --detach <baseline>`.
-Build each tree into its own folder. Once the checks pass, except on trials, try once to break the work
-as a verifier would: the brief's cases, then awkward input, repeats, going back and interruption,
-in the running program where there is one. Repair your faults, rerun the checks they touch
-and return completed work for independent verification.
+Build each tree into its own folder. Once the checks pass, except on trials, try once
+to break the work as its user would: in software the real action in the running program, with test data.
+Then vary what is likeliest to break it: input, order, timing, prior state, repetition or interruption.
+Repair your failures and rerun the checks they touch. For a repair name the cause and where else it can act.
+Test another such place if one exists, and what the repair itself could break: neighbouring behaviour
+that worked before. Return completed work for independent verification.
 
 ## Decide details and keep going
 
@@ -50,6 +53,7 @@ do not retry them without a new approach.
 
 ## Return
 
-Start with `Result: done | blocked | needs decision`. Give changes and actual check results.
+Start with `Result: done | blocked | needs decision`. Give changes and actual check results,
+what you ran to break the work, what happened, what a stand-in left untested and the cause of each repair.
 Only when applicable include open risks, shared resources touched, `Deviated:` with reasons,
 `Design questions:` for required decisions and `Noticed:` for other concerns.

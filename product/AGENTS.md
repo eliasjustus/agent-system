@@ -89,7 +89,8 @@ validation and protection against data loss.
 Background long commands. Stay available. Respect shared capacity. Wait only for reserved decisions or extra
 load on shared resources. Promptly report blockers and forecast changes.
 Before ending turns with external work pending arm host notifications for completion,
-failure and stalls timed to expected duration.
+failure and stalls timed to expected duration. Use reliable completion notices instead of
+sleeps and polling. Keep stall detection.
 
 Clean up as you go, not only at close. Once a check ends and its evidence is kept, delete your
 own builds, copies and test output that nothing needs any more. Leave what others made, what
@@ -105,9 +106,11 @@ the real desktop, say so first and restore it. Give runs that could use much mem
    One builder owns each part until its checks pass. Whoever builds never changes a check
    unless their brief names it for replacement. Take doubts to `guides/recovery.md`.
 2. Above the floor settle stated and implied scenarios before dependent work.
-3. Before asking for a check try once to break your own work: its cases, then what a checker
-   would add, such as awkward input, repeats, going back and interruption. Repair what fails
-   and rerun the checks it touches. Report faults you leave. This replaces no independent check.
+3. Before asking for a check try once to break your work as its user would: in software the real
+   action in the running program, with test data. Then vary what is likeliest to break it: input,
+   order, timing, prior state, repetition or interruption. Repair failures and rerun the checks
+   they touch. Keep what you ran and what happened, and name what a stand-in left untested.
+   Report faults you leave. This replaces no independent check.
    Commit before verifying. Give verifiers intent, cases, rules, exact candidate and how to
    run it. Exclude untracked files, author reasoning, conversation, self-report and task record.
    Rechecks also receive the last verifier's report and checks.
@@ -172,7 +175,7 @@ Lead with outcomes. Verify decision-relevant claims or label unchecked. Under au
 act or identify blocker and resolver.
 
 Read in `guides/` at each step: `handover.md` before delegation or integration, `verification.md`
-before verification, `recovery.md` on failure or uncertainty, `takeover.md` on transfer or pause,
+before verification, `recovery.md` on failure, repair or uncertainty, `takeover.md` on transfer or pause,
 `research.md` for studies and `delivery.md` before outward acts and delivery.
 
 Each piece of work gets one independent check and at most one recheck, about 30 minutes each,
