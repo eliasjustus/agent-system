@@ -1061,8 +1061,10 @@ def sign_in_folders(apart, covered):
         path = Path.home() / name
         try:
             folder = Path(os.path.realpath(path, strict=True))
-        except (FileNotFoundError, NotADirectoryError):
-            continue  # nothing there to read
+        except OSError as error:
+            if error.errno in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP):
+                continue  # nothing there to read
+            raise
         if any(other.is_relative_to(folder) for other in apart):
             raise ValueError(f"cannot hide {path}: it leads to {folder}, which holds a folder the session needs")
         if any(char in "*?[]{}()\\" or unicodedata.category(char) == "Cc" for char in str(folder)):
@@ -1073,8 +1075,7 @@ def sign_in_folders(apart, covered):
 
 
 def sign_in_variable(name):
-    return (name.startswith("AWS_") or name == "SSH_AUTH_SOCK"
-            or re.fullmatch(r"(GH|GITHUB)(_ENTERPRISE)?_TOKEN", name) is not None)
+    return name.startswith("AWS_") or re.fullmatch(r"(GH|GITHUB)(_ENTERPRISE)?_TOKEN", name) is not None
 
 
 def worker_notes(repo, private, private_forms, role, family):

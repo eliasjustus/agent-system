@@ -412,7 +412,7 @@ No launched session, investigators and the verifier's preflight included, can re
 `~/.aws` or `~/.config/gh`. The launcher hides those that exist by their resolved path, so a link
 to them leads nowhere either: Codex gets a `deny` in its permission profile, Claude and the preflight
 an empty read-only mount, Claude also Read/Edit deny settings. It drops `GH_TOKEN`, `GITHUB_TOKEN`,
-their `_ENTERPRISE_` forms, `SSH_AUTH_SOCK` and every `AWS_` variable from the session's environment.
+their `_ENTERPRISE_` forms and every `AWS_` variable from the session's environment.
 The header names what is hidden: `Sign-ins hidden: <paths>`. The sign-ins of Claude and Codex
 themselves stay usable, and so does everything beside the hidden folders.
 
@@ -424,9 +424,11 @@ folder, the repository, the method, the private folder, the cache or a writable 
 characters the permission rules can't carry; bubblewrap is missing or fails for a Claude session; or
 Codex's `sandbox_mode` is set. Without any of the three folders, investigators start as before.
 
-Not covered: folders created after the start, copies, hard links and bind mounts elsewhere, `gh` or AWS
-settings moved by a variable, keyrings, Git remotes with a password in them, dotenv files, and
-MCP servers that Codex starts outside its sandbox.
+Not covered: folders created after the start, copies, hard links and bind mounts elsewhere, a key elsewhere
+that `~/.ssh` only links to, `gh` or AWS settings moved by a variable, keyrings, Git's own credential files
+(`~/.git-credentials`, `~/.config/git/credentials`), Git remotes with a password in them, dotenv files, and
+MCP servers that Codex starts outside its sandbox. `SSH_AUTH_SOCK` is handled as before: unset inside the
+Claude shield, kept elsewhere, though a shielded Codex session can't open the runtime folder.
 
 ## Project worker notes
 

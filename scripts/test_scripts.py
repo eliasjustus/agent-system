@@ -1053,7 +1053,7 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))""")
     def test_SIGN_every_role_of_both_families_loses_sign_ins_and_their_variables(self):
         folders = self.sign_ins()
         self.env.update(GH_TOKEN="x", GITHUB_TOKEN="x", GH_ENTERPRISE_TOKEN="x", AWS_SECRET_ACCESS_KEY="x",
-                        SSH_AUTH_SOCK="/x", ANTHROPIC_API_KEY="kept", GH_HOST="kept")
+                        ANTHROPIC_API_KEY="kept", GH_HOST="kept")
         self.agent_extra("""record["env"] = dict(os.environ)
 pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))""")
         for family in ("codex", "claude"):
@@ -1072,8 +1072,7 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))""")
                                else f"Read(/{self.private}/**)" in policy)
                     self.assertEqual(private, role != "investigator" or bool(extra))
                     record = json.loads(self.record.read_text())
-                    self.assertEqual({name for name in record["env"] if name in self.env and self.env[name] == "x"
-                                      or name == "SSH_AUTH_SOCK"}, set())
+                    self.assertEqual({name for name in record["env"] if self.env.get(name) == "x"}, set())
                     self.assertEqual([record["env"][name] for name in ("ANTHROPIC_API_KEY", "GH_HOST")],
                                      ["kept", "kept"])
                     if family == "codex":
@@ -1088,20 +1087,22 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))""")
         (self.home / ".config").symlink_to("dotfiles/config")
         (self.home / ".ssh").symlink_to("dotfiles/missing")
         (self.home / ".aws").write_text("a file")
-        for family in ("codex", "claude"):
-            for role in ("builder", "investigator"):
-                with self.subTest(family=family, role=role):
-                    result, header, policy = self.hide_launch(role, family)
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn(f"Sign-ins hidden: {self.home}/.aws, {config}/gh", header.splitlines())
-                    self.assert_hidden(family, policy, config / "gh")
-                    self.assert_hidden(family, policy, config, False)
-                    if family == "codex":
-                        self.assertIn(f"{self.home}/.aws", policy)
-                    else:
-                        self.assertIn(f"Read(/{self.home}/.aws)", policy)
-                        for pairs in (item[1] for item in policy if isinstance(item, tuple)):
-                            self.assertIn(("/dev/null", f"{self.home}/.aws"), pairs)
+        for family, role, target in (("codex", "builder", "dotfiles/missing"), ("codex", "investigator", ".ssh"),
+                                     ("claude", "builder", ".ssh"), ("claude", "investigator", "dotfiles/missing")):
+            (self.home / ".ssh").unlink()
+            (self.home / ".ssh").symlink_to(target)  # leads nowhere, or to itself
+            with self.subTest(family=family, role=role, target=target):
+                result, header, policy = self.hide_launch(role, family)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"Sign-ins hidden: {self.home}/.aws, {config}/gh", header.splitlines())
+                self.assert_hidden(family, policy, config / "gh")
+                self.assert_hidden(family, policy, config, False)
+                if family == "codex":
+                    self.assertIn(f"{self.home}/.aws", policy)
+                else:
+                    self.assertIn(f"Read(/{self.home}/.aws)", policy)
+                    for pairs in (item[1] for item in policy if isinstance(item, tuple)):
+                        self.assertIn(("/dev/null", f"{self.home}/.aws"), pairs)
 
     def test_SIGN_a_folder_that_cannot_be_hidden_alone_refuses(self):
         for target, reason in ((self.home, "holds a folder the session needs"),
