@@ -247,8 +247,14 @@ detects lasting changes, not an edit–test–restore: an unchanged result does 
 test ran on unchanged source. An incomplete candidate check fails too; a failed process stop keeps the
 session and evidence locations in the header.
 
-The first two verifier launches into one results folder (the `--out` directory) need no round
-decision. Before a third or later launch leases any checkout, `round-decision.md` in that folder must
+The first verifier launch into a results folder (the `--out` directory) needs `second-look.md` there: a
+regular file (hard links pass), not a symlink, non-empty, in which whoever built the work says what a last search for faults
+tried, found and repaired ([Second look](../product/guides/second-look.md)). Otherwise the launcher writes
+`Result: launch refused` with a reason and exits 2, before it leases any checkout. It judges only that the note
+is there. Folders that already hold a counted result don't need it. `--out` cannot name it, and inside the
+repository it stays out of review snapshots like the launcher's own files.
+
+The first two verifier launches into one results folder need no round decision. Before a third or later launch leases any checkout, `round-decision.md` in that folder must
 be a regular file, not a symlink, non-empty after stripping whitespace, and modified after the newest
 counted result. Otherwise the launcher writes `Result: launch refused` with a reason and exits 2.
 Keep the same results directory for a piece of work across repaired candidates, restarts and routes. Reconcile earlier
@@ -262,7 +268,7 @@ when they use different output stems.
 Each regular result file whose header says `Role: verifier` counts once, whatever its stem or
 suffix, including `.attempt-N` archives and interrupted or failed runs. A `Result: running` marker
 counts even if its launcher was killed: the agent may have run. `Result: launch refused`, other
-roles and results in other directories do not count; other roles are never gated. The decision,
+roles and results in other directories do not count; other roles are never gated. The decision, `second-look.md`,
 `.saving-*` temporaries, `.log` and `.lock` files (including archived siblings), entries ending in
 `-evidence` (files or directories, including archived siblings), subdirectories and their contents
 never count. The scan reads at most 64 KiB of each file's header; headers that do not end within
@@ -526,6 +532,7 @@ Follow the [handover guide](../product/guides/handover.md) and
 sessions. Use the same private results directory for the piece of work. Reconcile legacy
 attempts before switching. Hold if either route would miss any attempt.
 
+A first manual verification needs `second-look.md` in that directory too; there nothing enforces it.
 Before each manual verification, acquire an exclusive `flock` on the results directory
 itself. While holding it, count attempts under the rules above, check the limits and require
 a fresh `round-decision.md` before every third or later attempt. Before starting work,

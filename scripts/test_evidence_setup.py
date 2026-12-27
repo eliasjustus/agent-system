@@ -226,6 +226,9 @@ class Fixture:
         return process
 
     def launch_args(self, role, family, extra):
+        if role == "verifier":  # the launcher asks for it before a first check
+            self.out.parent.mkdir(parents=True, exist_ok=True)
+            (self.out.parent / "second-look.md").write_text("Tried twice, nothing found.\n")
         return ["--role", role, "--family", family, "--brief", self.brief, "--out", self.out,
                 "--repo", self.repo, "--method", self.method, "--private", self.private,
                 "--author-family", "claude" if family == "codex" else "codex",

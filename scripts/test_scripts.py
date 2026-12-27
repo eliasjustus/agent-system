@@ -252,6 +252,7 @@ class ScriptsTest(unittest.TestCase):
     def start_launcher(self, *extra, role="verifier", out=None, record=None):
         if role == "verifier":
             self.round_decision(out)
+            self.second_look(out=out)
         if role == "verifier" and "--before" not in extra:
             extra = ("--before", "none", *extra)
         env = dict(self.env, RECORD=str(record or self.record))
@@ -290,6 +291,13 @@ class ScriptsTest(unittest.TestCase):
                                *map(str, args)], env=self.env, cwd=self.repo,
                               text=True, capture_output=True)
 
+    looked = True  # most tests are about later steps than the second look
+
+    def second_look(self, text="Tried twice, nothing found.\n", out=None):
+        folder = (out or self.out).parent
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "second-look.md").write_text(text)
+
     @property
     def launcher_method(self):
         return self.method if self.method.is_dir() else self.method_fixture
@@ -297,6 +305,8 @@ class ScriptsTest(unittest.TestCase):
     def launch(self, role="builder", family="codex", *extra):
         if role == "verifier" and "--before" not in extra:
             extra = ("--before", "none", *extra)
+        if role == "verifier" and self.looked:
+            self.second_look()
         return self.run_script("run.py", "--role", role, "--family", family,
                                "--brief", self.brief, "--out", self.out,
                                "--repo", self.repo, "--method", self.launcher_method,
@@ -9029,6 +9039,68 @@ for i in range(35):
             paths.append(path)
         return paths
 
+    def test_LOOK_first_check_needs_a_second_look_and_later_ones_do_not(self):
+        self.looked = False
+        marker = self.base / "preflight-ran"
+        self.install_preflight(f'pathlib.Path({str(marker)!r}).touch()')
+        result = self.launch("verifier", "codex", "--author-family", "claude")
+        self.assert_launch_refused(result, "no second look yet")
+        self.assertIn("guides/second-look.md", self.out.read_text())
+        self.assertTrue((ROOT / "product/guides/second-look.md").is_file())
+        self.assertIn(str(self.out.parent / "second-look.md"), self.out.read_text())
+        self.assertFalse(self.pool_root().exists())
+        self.assertFalse(marker.exists())
+        self.second_look()
+        result = self.launch("verifier", "codex", "--author-family", "claude")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        (self.out.parent / "second-look.md").unlink()
+        result = self.launch("verifier", "codex", "--author-family", "claude")
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_LOOK_empty_linked_and_special_notes_are_refused(self):
+        self.looked = False
+        note = self.out.parent / "second-look.md"
+        self.second_look(" \n\t\n")
+        for kind in ("blank", "symlink", "folder", "pipe", "no text"):
+            with self.subTest(kind=kind):
+                if kind != "blank":
+                    shutil.rmtree(note) if note.is_dir() and not note.is_symlink() else note.unlink()
+                if kind == "symlink":
+                    (self.base / "real.md").write_text("Tried.\n")
+                    note.symlink_to(self.base / "real.md")
+                elif kind == "folder":
+                    note.mkdir()
+                elif kind == "pipe":
+                    os.mkfifo(note)
+                elif kind == "no text":
+                    note.write_bytes(b"\xff\xfe\x00")
+                result = self.launch("verifier", "codex", "--author-family", "claude")
+                self.assert_launch_refused(result, "no second look yet")
+
+    def test_LOOK_the_builders_note_stays_out_of_a_reviewers_snapshot(self):
+        self.out = self.repo / "results/answer.md"
+        self.second_look()
+        result = self.launch("reviewer", "codex", "--author-family", "claude")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        snapshot = next(line.split(": ", 1)[1] for line in self.out.read_text().splitlines()
+                        if line.startswith("Snapshot commit:"))
+        self.assertEqual(self.git("ls-tree", "-r", snapshot, "--", "results"), "")
+
+    def test_LOOK_other_roles_need_none_and_the_note_never_counts_or_gets_replaced(self):
+        self.looked = False
+        for role in ("builder", "reviewer"):
+            result = self.launch(role, "codex", "--author-family", "claude")
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.second_look("Role: verifier\n\nnot a result\n")
+        for _ in range(2):
+            result = self.launch("verifier", "codex", "--author-family", "claude")
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.out = self.out.parent / "second-look.md"
+        result = self.launch("verifier", "codex", "--author-family", "claude")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("--out must not replace second-look.md", result.stderr)
+        self.assertEqual(self.out.read_text(), "Role: verifier\n\nnot a result\n")
+
     def test_ROUND_R1_first_two_launches_run_then_third_is_refused(self):
         for _ in range(2):
             result = self.launch("verifier", "codex", "--author-family", "claude")
@@ -9069,6 +9141,7 @@ for i in range(35):
         self.assertTrue(self.record.exists())
 
     def test_ROUND_R2_output_cannot_supply_its_own_decision(self):
+        self.looked = False  # two results are there already
         self.round_results("Role: verifier\n\nanswer", "Role: verifier\n\nanswer")
         self.round_decision()
         self.out = self.out.parent / "round-decision.md"
@@ -9083,6 +9156,7 @@ for i in range(35):
         self.assertFalse(self.pool_root().exists())
 
     def test_ROUND_R2_reserved_decision_output_is_refused_for_every_role(self):
+        self.looked = False  # the name is refused before anything is asked for
         self.out.parent.mkdir()
         for role in ("builder", "investigator", "verifier", "reviewer", "challenger"):
             with self.subTest(role=role):

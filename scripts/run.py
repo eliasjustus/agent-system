@@ -377,12 +377,29 @@ def wait_sessions():
         states = {path: read(path) for path in pending}
 
 
+def require_second_look(note):
+    """The first check of a piece of work starts only after its builder looked for faults once more."""
+    try:
+        if stat.S_ISREG(note.lstat().st_mode):
+            with open_result(note, os.O_RDONLY, "r") as stream:
+                if any(chunk.strip() for chunk in iter(partial(stream.read, 65536), "")):
+                    return
+    except FileNotFoundError:
+        pass
+    except (OSError, UnicodeError) as error:
+        diagnostic(f"Warning: cannot read second look {note}: {error}")
+    raise ValueError(
+        "no second look yet. Whoever built the work follows guides/second-look.md of the method now, by running things, "
+        f"commits the repairs and writes what was tried, found and repaired to {note} "
+        "(a regular file, not a symlink, non-empty). Then launch this check again.")
+
+
 def verifier_round(out):
     count, newest = 0, 0
     decision = out.parent / "round-decision.md"
     # Read the preceding answer before claim() archives it or writes our marker.
     for path in out.parent.iterdir():
-        if (path == decision or path.name.endswith("-evidence") or ".saving-" in path.name
+        if (path.name in (decision.name, "second-look.md") or path.name.endswith("-evidence") or ".saving-" in path.name
                 or path.suffix in (".log", ".lock")):
             continue
         try:
@@ -411,6 +428,8 @@ def verifier_round(out):
                 newest = max(newest, info.st_mtime_ns)
         except OSError as error:
             diagnostic(f"Warning: cannot read round result {path}: {error}")
+    if count == 0:
+        require_second_look(out.parent / "second-look.md")
     if count < 2:
         return ""
     try:
@@ -515,8 +534,8 @@ class ResultDestination:
         self.mode = 0o666 & ~mask
 
     def claim(self, args):
-        if self.out.name == "round-decision.md":
-            raise ValueError("--out must not replace round-decision.md")
+        if self.out.name in ("round-decision.md", "second-look.md"):
+            raise ValueError(f"--out must not replace {self.out.name}")
         if self.out == self.out.with_name(self.out.stem + ".lock"):
             raise ValueError("--out must differ from its stem lock path")
         if self.out == self.out.with_suffix(".log"):
@@ -685,7 +704,7 @@ class ResultDestination:
         if not path.is_relative_to(self.out.parent):
             return False
         name = path.relative_to(self.out.parent).parts[0]
-        return (name in (self.out.name, self.out.with_suffix(".log").name,
+        return (name in (self.out.name, self.out.with_suffix(".log").name, "second-look.md",
                          self.out.stem + "-evidence", self.out.stem + ".lock")
                 or name.startswith((self.out.stem + ".attempt-", self.out.stem + ".saving-"))
                 or (name.startswith(".saving-")
