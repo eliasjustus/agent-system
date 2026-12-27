@@ -12271,8 +12271,9 @@ sys.addaudithook(audit)
 
 
 class MethodSizeTest(unittest.TestCase):
+    # Set to the size of the text itself: whatever is added has to replace something.
     # Raising this is a reviewed decision in the pull request, not a fix for a failing test.
-    BUDGET = 8807
+    BUDGET = 6339
 
     def test_method_text_stays_within_its_word_budget(self):
         words = sum(len(path.read_text().split()) for path in sorted((ROOT / "product").rglob("*.md")))

@@ -15,11 +15,10 @@ must exist. Prefer removing the state, second path or option to guarding each ca
 decides if people would lose something. Record why it stays.
 
 When a sequence of steps caused the fault, replaying the report is not enough. Let a program
-play it: stop partway through the reported steps at random, go on with other steps, many times
-with fixed seeds, and compare with a second way to the same result, such as a fresh start or the
-same work without the repaired part. It must first fail on the version before. If it can't, say so
-and stop tuning. Keep the program and add later reports to it. Say which steps it can't make.
-Record older faults it finds as findings.
+play it many times with fixed seeds: stop partway through the reported steps at random, go on
+with other steps and compare with
+a second way to the same result, such as a fresh start. It must first fail on the version before. If it
+can't, say so and stop tuning. Say which steps it can't make. Keep it and add later reports.
 
 For a repair name the cause and where else it can act. Test another such place if one exists,
 and what the repair itself could break: neighbouring behaviour that worked before.

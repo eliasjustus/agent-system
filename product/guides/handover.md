@@ -36,15 +36,13 @@ or escalate immediately. Check effects before retrying. Keep unedited answers.
 Always read answers and cleanup status. Forward proved prerequisites.
 Record sandbox limits and alternatives in worker notes.
 
-Review alongside first verification. Check text against sources. Use separate sessions
-with this launcher, noninteractive hosts, consequential or disputed work, mandated separation, incompatibility,
-interruption, missing judgments or doubt.
+Review alongside first verification. Check text against sources. Use separate sessions,
+always with this launcher. One independent session may do both only for ordinary, undisputed below-floor
+work on an interactive host that enforces both roles' model, isolation and access limits throughout,
+hidden folders and integrations included. Prepare the exact commit without hooks or candidate
+execution, record the read-only review, then run preflight, tests and verdict in the sandbox.
+Never widen access. Separate them on mandate, interruption, a missing judgment or doubt.
 
-Combined checks require ordinary below-floor work, both contracts and one independent verifier.
-From admission enforce both roles' model, isolation and access restrictions throughout,
-including hidden folders and integrations. Then prepare the exact commit without hooks or
-candidate execution. Enforce read-only review and record findings before sandboxed
-verifier preflight, tests and verdict. Never widen access.
 Resolve every must-fix with evidence. After one re-review fix and disclose remaining required
 changes without third review, except security, data loss or missing proof thereof (unless it
 waits for a release check) require further review. Reverify changed candidates within the entry's limits and `guides/recovery.md`.
