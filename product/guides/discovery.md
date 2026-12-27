@@ -7,8 +7,8 @@ path where feasible. Test the assumption most likely to still fail despite passi
 and installed dependencies. **Exploration** needs an ambitious, tangible reference.
 For **Advancement** reproduce the strongest result first. In both, build early, compare
 under similar conditions and challenge weak points with unfamiliar cases. Preserve a
-runnable best before risks. Try promising alternatives, tools and unexpected in-scope
-leads. Honor time commitments. Stop when answered or further gains cease to justify cost.
+runnable best before risks. Try promising alternatives, tools and unexpected
+in-scope leads. Stop when answered or further gains cease to justify cost.
 
 Before delivery, and before any independent check, compare under similar conditions with the
 reference the user named and the version they have, where available. Fix unintended losses and

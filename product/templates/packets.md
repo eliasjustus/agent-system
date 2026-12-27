@@ -19,9 +19,9 @@ Otherwise end assignment there, show user and resume authorized exploration.
 
 Pass one gets user words and code locations only by default. Record why if adding more.
 Pass two adds the unedited first answer and scenario IDs, kinds and text. Omit rationale and design.
-For familiar, undisputed risks with precedent, one fresh isolated interactive challenger may
-complete both passes. Freeze the first answer before revealing any draft.
-Otherwise use separate sessions, including on interruption, mandated separation or uncertainty.
+Use separate sessions. For familiar, undisputed risks with precedent one fresh isolated interactive
+challenger may do both, its first answer frozen before it sees any draft. Separate them on interruption,
+mandate or uncertainty.
 
 ## Verifier
 

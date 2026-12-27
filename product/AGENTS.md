@@ -92,12 +92,12 @@ Before ending turns with external work pending arm host notifications for comple
 failure and stalls timed to expected duration. Use reliable completion notices instead of
 sleeps and polling. Keep stall detection.
 
-Clean up as you go, not only at close. Once a check ends and its evidence is kept, delete your
-own builds, copies and test output that nothing needs any more. Leave what others made, what
-records point to, what the user may still want to see, and launcher pools and shared caches.
+Clean up as you go. Once a check ends and its evidence is kept, delete your own builds, copies and
+test output nothing needs. Leave what others made, what records point to, what the user may
+want to see, launcher pools and shared caches.
 
 Keep test runs off the user's desktop: own display, runtime folder and session bus. If a check needs
-the real desktop, say so first and restore it. Give runs that could use much memory a limit.
+the real one, say so first and restore it. Give runs that could use much memory a limit.
 
 ## Invariants
 
@@ -106,11 +106,9 @@ the real desktop, say so first and restore it. Give runs that could use much mem
    One builder owns each part until its checks pass. Whoever builds never changes a check
    unless their brief names it for replacement. Take doubts to `guides/recovery.md`.
 2. Above the floor settle stated and implied scenarios before dependent work.
-3. Before asking for a check try once to break your work as its user would: in software the real
-   action in the running program, with test data. Then vary what is likeliest to break it: input,
-   order, timing, prior state, repetition or interruption. Repair failures and rerun the checks
-   they touch. Keep what you ran and what happened, and name what a stand-in left untested.
-   Report faults you leave. Then follow `guides/second-look.md`: a first check needs its note.
+3. Before asking for a check use your work once as its user would: in software the real action in
+   the running program, with test data. Name what a stand-in left untested and faults you leave.
+   Then follow `guides/second-look.md`: a first check needs its note.
    This replaces no independent check.
    Commit before verifying. Give verifiers intent, cases, rules, exact candidate and how to
    run it. Exclude untracked files, author reasoning, conversation, self-report and task record.

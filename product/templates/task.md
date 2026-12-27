@@ -11,8 +11,7 @@
 
 <!-- Use only active, awaiting, paused (resume condition), closed (verdict).
 Combine routine or discussion details. Omit unused fields.
-Aim for a page here without dropping anything still in force. A long record's dated history goes to
-`log.md` beside it. The `- Cost:` line stays in this file.
+The `- Cost:` line stays in this file, not in `log.md`.
 Keep exact words, source, time, scope and conditions for permissions, stops and consequential decisions or constraints. -->
 
 ## Work
@@ -20,8 +19,7 @@ Keep exact words, source, time, scope and conditions for permissions, stops and 
 Observable outcome, mode, constraints, material assumptions, depth and deciding harm. Contract and counterexample below
 the floor, otherwise settled cases with IDs and kind. Link assignments and evidence. Explain material decisions.
 
-Keep applicable time terms, launches, cutoffs,
-productive UTC intervals for minima, dependencies, best version,
+Keep applicable time terms, launches, cutoffs, dependencies, best version,
 evidence and next test current above.
 
 ## Delivery

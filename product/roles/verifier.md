@@ -16,6 +16,6 @@ including queued and external jobs.
 Use reliable completion notices instead of sleeps and polling. Keep stall detection.
 
 Start with `Result: done | blocked | needs decision`. Give the guide's report.
-If also reviewing, apply the supplied reviewer contract read-only first. Report findings
-separately before the final verdict. Flag any incompatibility or missing judgment.
+If also reviewing, do that first under its contract, read-only, and report it separately before the verdict.
+Flag any incompatibility or missing judgment.
 Include `Noticed:` only for substantive additional concerns.

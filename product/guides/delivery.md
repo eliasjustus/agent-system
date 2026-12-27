@@ -29,16 +29,10 @@ On acceptance add runnable regressions to `checks.md`. Correct `knowledge.md`
 with reusable facts beyond code. Keep goals, risks, permissions and current decisions visible. Keep trigger
 links and corrections in startup records. Link corrections to retained dated originals. Above 25 KB move finished accounts to
 `history.md`, skipped at startup. Close the record. After merge or abandonment preserve evidence and
-remove unneeded task checkouts and build output. Leave launcher pools intact.
+remove unneeded task checkouts and build output.
 
 If wrong later reopen the record, annotate the delivery and file an escape.
 Record other project or method findings privately (`templates/finding.md`). New rules need
 the same failure in two tasks and an attempt to disprove their benefit.
-
-## Evaluating the method
-
-Use real work. Record problem, frequency, cost, cheaper alternative, expected gain and disproof criteria. Track quality, unexpected gains, user interventions,
-survival through integration, later defects and cost through repair. Include interruptions
-and unknowns. Never infer success from silence or commission comparison runs just to test the method. For cost reductions name the baseline, target, owner and follow-up date.
-Mark forecasts unmeasured until checked. Remove changes justified only by savings if
+For a change justified only by savings name baseline, target, owner and follow-up date. Remove it if
 overdue and unmeasurable or ineffective, respecting approval rules.
