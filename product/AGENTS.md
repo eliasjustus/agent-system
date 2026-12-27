@@ -110,7 +110,8 @@ the real desktop, say so first and restore it. Give runs that could use much mem
    action in the running program, with test data. Then vary what is likeliest to break it: input,
    order, timing, prior state, repetition or interruption. Repair failures and rerun the checks
    they touch. Keep what you ran and what happened, and name what a stand-in left untested.
-   Report faults you leave. This replaces no independent check.
+   Report faults you leave. Then follow `guides/second-look.md`: a first check needs its note.
+   This replaces no independent check.
    Commit before verifying. Give verifiers intent, cases, rules, exact candidate and how to
    run it. Exclude untracked files, author reasoning, conversation, self-report and task record.
    Rechecks also receive the last verifier's report and checks.
