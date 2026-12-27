@@ -390,8 +390,8 @@ def require_second_look(note):
         diagnostic(f"Warning: cannot read second look {note}: {error}")
     raise ValueError(
         "no second look yet. Whoever built the work follows guides/second-look.md of the method now, by running things, "
-        f"commits the repairs and writes what was tried, found and repaired to {note} "
-        "(a regular file, not a symlink, non-empty). Then launch this check again.")
+        "and repairs what it finds. The owner commits the repairs and keeps the account of what was tried, found and "
+        f"repaired as {note} (a regular file, not a symlink, non-empty). Then launch this check again.")
 
 
 def verifier_round(out):
