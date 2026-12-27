@@ -7,9 +7,10 @@ Search openly before named approaches. Seek contrary evidence and prior receptio
 Stop when evidence suffices to decide. Explain gaps and
 reversal conditions.
 
-Before direct or delegated searches require durable event capture before results
-return, recoverable after cleanup without transcripts. Otherwise switch to another
-permitted route or mark blocked. Check resumed logs. Repeat missing searches under capture.
+Keep a log of the actual searches in the task folder, so the study can be checked after cleanup. Once a
+searching session ends, copy the host's record of it (transcript or event log) there. It outranks what the
+session says it did. Without one, mark the session's own log as self-reported and open the sources that
+decide the outcome yourself. Repeat searches that left no log before relying on them.
 
 Before choosing, retain dated queries, sources, parts read, findings and alternatives.
 Record decision time. Base proposals on full texts. Label summaries.
