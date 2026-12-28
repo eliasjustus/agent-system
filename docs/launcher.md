@@ -35,6 +35,19 @@ All inputs are validated before any report. Missing, nonregular, symlink or non-
 results are refused at start with exit 2. Waiting only reads files and Linux's
 `/proc/locks`; it never locks, changes results, retries or relaunches a session.
 
+List a project's open tasks with `python3 <method>/run.py --open FOLDER`, where `FOLDER` is its private
+folder. It reads `tasks/*/task.md`, takes every record with a line that starts `- State: active`,
+`- State: awaiting` or `- State: paused`, and prints one line each, oldest first:
+`<age> d  tasks/<id>/task.md: <state>`. The age in days comes from `created YYYY-MM-DD` in the
+record's `<!-- task … -->` line, otherwise from a folder name like `t-20261208-name`. A record with
+neither shows `?` and comes first. Other states, spellings and nested folders are not listed. It exits
+1 if a record could not be read, naming it on stderr, and 2 if there is no `tasks` folder.
+
+Add a dated line to a record with `python3 <method>/run.py --log FILE TEXT`. It reads the clock itself
+and appends `- YYYY-MM-DDTHH:MMZ TEXT` (UTC) as the last line, in one write, leaving everything else as it is.
+Line breaks in the text become spaces. The file must exist and be a regular file, otherwise nothing
+is written and the exit code is 2.
+
 Every Codex role starts with plugins and connected apps disabled: apps can act in the user's
 accounts, for example merge pull requests, although sign-ins are hidden. Challengers and reviewers
 also start without skill instructions and discovered MCP servers. Discovery retries once after failure or timeout. If both attempts fail, discovery

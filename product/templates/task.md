@@ -24,7 +24,7 @@ evidence and next test current above.
 
 ## Delivery
 
-<!-- Append deliveries. Keep outcomes. Annotate escapes. -->
+<!-- Append with `run.py --log` (adds time). Annotate escapes. -->
 
 Candidate, pull request, proof, limits. Verdict by request or user merge where reserved.
 
