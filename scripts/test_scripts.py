@@ -1,5 +1,6 @@
 import ast
 from contextlib import ExitStack, redirect_stdout
+from datetime import date, datetime, timedelta, timezone
 import fcntl
 import hashlib
 import io
@@ -12268,6 +12269,112 @@ sys.addaudithook(audit)
         output, error = waiter.communicate(timeout=5)
         self.assertEqual(waiter.returncode, 0, error)
         self.assertIn(f"{out}: done, exit 0,", output)
+
+
+class TaskRecordTest(unittest.TestCase):
+    """run.py --open lists a project's open tasks by age, run.py --log adds a line with the time it reads."""
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.project = Path(temp.name)
+        self.tasks = self.project / "tasks"
+
+    def run_launcher(self, *args):
+        return subprocess.run([sys.executable, str(ROOT / "scripts/run.py"), *map(str, args)],
+                              text=True, capture_output=True, stdin=subprocess.DEVNULL, timeout=30)
+
+    def record(self, name, state, days=None, before="", after=""):
+        folder = self.tasks / name
+        folder.mkdir(parents=True)
+        created = f" · created {date.today() - timedelta(days=days)}" if days is not None else ""
+        path = folder / "task.md"
+        path.write_text(f"# T\n\n<!-- task {name} · project p{created} -->\n{before}\n- State: {state}\n{after}")
+        return path
+
+    def test_OPEN_1_lists_what_the_old_search_found_oldest_first_with_age(self):
+        self.record("010", "active", 2)
+        self.record("002", "paused: resume when asked", 40)
+        self.record("003", "awaiting (the user's word)", 7)
+        self.record("001", "closed: signed off", 90, after="- Next: `- State: active` is only quoted here\n")
+        self.record("004", "done, 1 December", 80)
+        done = self.run_launcher("--open", self.project)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        self.assertEqual(done.stdout.splitlines(), [
+            "  40 d  tasks/002/task.md: paused: resume when asked",
+            "   7 d  tasks/003/task.md: awaiting (the user's word)",
+            "   2 d  tasks/010/task.md: active"])
+        searched = subprocess.run("grep -lE '^- State: (active|awaiting|paused)' tasks/*/task.md", shell=True,
+                                  cwd=self.project, text=True, capture_output=True, check=True).stdout.split()
+        self.assertEqual(sorted(searched), sorted(re.findall(r"tasks/\S+/task\.md", done.stdout)))
+
+    def test_OPEN_2_age_comes_from_the_folder_name_and_unknown_age_comes_first(self):
+        day = date.today() - timedelta(days=5)
+        self.record(f"t-{day:%Y%m%d}-named", "active")
+        self.record(f"t-{day:%Y%m%d}-both", "active", 9)
+        self.record("007", "active", before="We decided this on 2026-01-01.\n")
+        self.record("t-20269999-odd", "active")
+        self.assertEqual(self.run_launcher("--open", self.project).stdout.splitlines(), [
+            "   ? d  tasks/007/task.md: active",
+            "   ? d  tasks/t-20269999-odd/task.md: active",
+            f"   9 d  tasks/t-{day:%Y%m%d}-both/task.md: active",
+            f"   5 d  tasks/t-{day:%Y%m%d}-named/task.md: active"])
+
+    def test_OPEN_3_odd_entries_do_not_hide_the_others(self):
+        self.record("001", "active", 1)
+        (self.tasks / "REGISTER.md").write_text("- State: active\n")
+        (self.tasks / "empty").mkdir()
+        (self.tasks / "002/task.md").mkdir(parents=True)
+        windows = self.record("003", "active", 3)
+        windows.write_bytes(windows.read_bytes().replace(b"\n", b"\r\n") + b"\xff\r\n")
+        done = self.run_launcher("--open", self.project)
+        self.assertEqual(done.stdout.splitlines(), ["   3 d  tasks/003/task.md: active", "   1 d  tasks/001/task.md: active"])
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("002/task.md", done.stderr)
+
+    def test_OPEN_4_says_when_nothing_is_open_and_when_there_is_no_folder(self):
+        self.record("001", "closed: signed off", 1)
+        done = self.run_launcher("--open", self.project)
+        self.assertEqual((done.returncode, done.stdout), (0, ""))
+        self.assertIn("No open tasks", done.stderr)
+        done = self.run_launcher("--open", self.project / "absent")
+        self.assertEqual((done.returncode, done.stdout), (2, ""))
+        self.assertIn("absent", done.stderr)
+
+    def test_LOG_1_appends_one_line_with_the_time_it_reads(self):
+        record = self.record("001", "active", 1, after="last line without an end")
+        before = record.read_bytes()
+        start = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+        done = self.run_launcher("--log", record, "- 5 °C\nchecked  and `kept` ")
+        end = datetime.now(timezone.utc)
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        added = record.read_bytes().removeprefix(before).decode()
+        match = re.fullmatch(r"\n- (\d{4}-\d\d-\d\dT\d\d:\d\d)Z - 5 °C checked and `kept`\n", added)
+        self.assertIsNotNone(match, added)
+        self.assertTrue(start <= datetime.fromisoformat(match[1] + "+00:00") <= end)
+        self.assertEqual(done.stdout, added.removeprefix("\n"))
+        second = record.read_bytes()
+        self.assertEqual(self.run_launcher("--log", record, "--again").returncode, 0)
+        self.assertRegex(record.read_bytes().removeprefix(second).decode(), r"\A- [^\n]{17} --again\n\Z")
+
+    def test_LOG_2_refusals_write_nothing(self):
+        record = self.record("001", "active", 1)
+        before = record.read_bytes()
+        link = self.project / "link.md"
+        link.symlink_to(record)
+        for arguments in ((record,), (record, " \n"), (record, "a", "b"), (link, "a"), (self.project, "a"),
+                          (self.project / "new.md", "a")):
+            with self.subTest(arguments=arguments):
+                done = self.run_launcher("--log", *arguments)
+                self.assertEqual((done.returncode, done.stdout), (2, ""))
+                self.assertNotIn("Traceback", done.stderr)
+                self.assertTrue(done.stderr)
+        self.assertEqual(record.read_bytes(), before)
+        self.assertFalse((self.project / "new.md").exists())
+
+    def test_ENTRY_names_the_list_of_the_projects_own_private_folder(self):
+        self.assertIn("`python3 {{METHOD}}/run.py --open {{PRIVATE}}/projects/{{PROJECT}}`",
+                      (ROOT / "product/AGENTS.md").read_text())
+        self.assertIn("`run.py --log`", (ROOT / "product/templates/task.md").read_text())
 
 
 class MethodSizeTest(unittest.TestCase):

@@ -21,7 +21,7 @@ Report missing or unreadable guidance. Hold affected decisions.
 Before launch or resume reconcile attempts. Use exceptions only when entry, guides, contracts and brief agree.
 
 Find open tasks:
-`grep -HE '^- State: (active|awaiting|paused)' tasks/*/task.md`
+`python3 {{METHOD}}/run.py --open {{PRIVATE}}/projects/{{PROJECT}}`
 Reconcile running and queued work against stops first (`guides/takeover.md`), then read finished answers.
 
 Consult relevant open `findings/` on selection and resume.

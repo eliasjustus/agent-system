@@ -8,7 +8,7 @@ if sys.version_info < (3, 13):
 import argparse
 from collections import deque
 from contextlib import ExitStack
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from functools import partial
 import errno
 import fcntl
@@ -375,6 +375,68 @@ def wait_sessions():
             return 0 if args.any and ended else 3
         time.sleep(min(2, max(0, deadline - time.monotonic())) if deadline is not None else 2)
         states = {path: read(path) for path in pending}
+
+
+def open_tasks():
+    """List a project's open task records, oldest first. Reads only."""
+    parser = argparse.ArgumentParser(description="List open task records, oldest first, with their age in days.")
+    parser.add_argument("--open", required=True, type=Path, metavar="FOLDER", help="the project's private folder")
+    tasks = parser.parse_args().open.expanduser() / "tasks"
+    rows, code = [], 0
+    try:
+        names = sorted(name for name in os.listdir(tasks) if not name.startswith("."))
+    except OSError as error:
+        parser.error(f"Cannot list {tasks}: {error}")
+    for name in names:
+        record = tasks / name / "task.md"
+        try:
+            text = record.read_text(encoding="utf-8", errors="replace")
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        except OSError as error:
+            diagnostic(f"Cannot read {record}: {error}")
+            code = 1
+            continue
+        state = re.search(r"^- State: ((?:active|awaiting|paused).*)$", text, re.M)
+        if state is None:
+            continue
+        created = (re.search(r"^<!-- task .*\bcreated (\d{4})-(\d\d)-(\d\d)\b", text, re.M)
+                   or re.match(r"t-(\d{4})(\d\d)(\d\d)(?!\d)", name))
+        try:
+            age = (date.today() - date(*map(int, created.groups()))).days if created else None
+        except ValueError:
+            age = None
+        rows.append((age, name, state[1].rstrip()))
+    # A record without a date comes first: nobody knows how old it is.
+    rows.sort(key=lambda row: (row[0] is not None, -(row[0] or 0)))
+    sys.stdout.reconfigure(errors="backslashreplace")
+    for age, name, state in rows:
+        print(f"{'?' if age is None else age:>4} d  tasks/{name}/task.md: {state}")
+    if not rows and code == 0:
+        diagnostic(f"No open tasks in {tasks}")
+    return code
+
+
+def log_line():
+    """Append one line to a record with the time read here, so that nobody types it."""
+    text = " ".join(sys.argv[3].split()) if len(sys.argv) == 4 else ""
+    if not text:
+        diagnostic("Usage: run.py --log FILE TEXT, with FILE an existing record and TEXT one nonempty argument")
+        return 2
+    name = sys.argv[2]
+    try:
+        with open_result(Path(name).expanduser(), os.O_RDWR | os.O_APPEND, "r+b") as stream:
+            end = stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, end - 1))
+            gap = "" if stream.read(1) in (b"", b"\n") else "\n"
+            line = f"- {datetime.now(timezone.utc):%Y-%m-%dT%H:%MZ} {text}"
+            stream.write(f"{gap}{line}\n".encode("utf-8", errors="surrogateescape"))
+    except OSError as error:
+        diagnostic(f"Cannot write to {name}: {error}")
+        return 2
+    sys.stdout.reconfigure(errors="backslashreplace")
+    print(line)
+    return 0
 
 
 def require_second_look(note):
@@ -1980,9 +2042,15 @@ def main():
     if sys.argv[1:] == ["--wait-for-room"]:
         diagnostic(wait_for_room())
         return 0
+    if sys.argv[1:2] == ["--open"]:
+        return open_tasks()
+    if sys.argv[1:2] == ["--log"]:
+        return log_line()
     parser = argparse.ArgumentParser(description=__doc__,
                                      epilog="Use --wait OUT [OUT ...] [--any] [--deadline-sec N] to wait for launcher sessions. "
-                                     "Use --wait-for-room alone to wait for memory and IO room for a build gate.")
+                                     "Use --wait-for-room alone to wait for memory and IO room for a build gate. "
+                                     "Use --open FOLDER to list a project's open tasks, oldest first. "
+                                     "Use --log FILE TEXT to add a line with the current time to a record.")
     parser.add_argument("--role", required=True, choices=("builder", "investigator", "verifier", "challenger", "reviewer"))
     parser.add_argument("--family", required=True, choices=("claude", "codex"))
     parser.add_argument("--brief", required=True, type=Path)
