@@ -409,8 +409,8 @@ and `Result: launch refused`. Preflight runs inside the bubblewrap shield; the s
 session services through the runtime directory and X11 sockets. Services reached by abstract socket
 or localhost network port, pre-existing hard links and bind mounts are not covered by the filesystem
 shield. Claude web investigators additionally disable configured integrations as described above.
-Other roles retain their existing integration settings, including external MCP servers for Codex
-builders, verifiers and investigators.
+Codex builders, verifiers and investigators keep the user's MCP servers, but no plugins or
+connected apps.
 Give checking sessions only the brief, role contract and evidence they need.
 
 ## Sign-ins
@@ -499,7 +499,7 @@ verification still governs until upgraded. Never treat a successful launch as pe
 ## Combining checks
 
 Use separate reviewer and verifier invocations here. A verifier skips reviewer folder
-hiding, can retain Codex integrations, may write and can run candidate preflight before
+hiding, keeps the user's Codex MCP servers, may write and can run candidate preflight before
 review. A second contract in its prompt cannot enforce the reviewer boundary.
 
 Only interactive hosts enforcing the full sequence below may combine ordinary review and verification
