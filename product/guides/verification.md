@@ -15,8 +15,8 @@ Check merged shared code before narrower checks.
 
 ## Before and after
 
-Use the supplied baseline. Make all other checkouts, known-good ones included, as shared clones
-in session temporary storage ($TMPDIR), each once, and reset them between cases:
+Use the supplied baseline. With `--before none` there is no before checkout.
+Make all other checkouts, known-good ones included, as shared clones in session temporary storage ($TMPDIR), each once, and reset them between cases:
 `git clone --quiet --shared --no-checkout . "$TMPDIR/before" && git -C "$TMPDIR/before" checkout --quiet --detach <baseline>`.
 Never stash, revert or change candidate files, index or HEAD.
 Build each source tree only into its own build folder.
