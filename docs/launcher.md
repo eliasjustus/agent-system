@@ -48,13 +48,14 @@ and appends `- YYYY-MM-DDTHH:MMZ TEXT` (UTC) as the last line, in one write, lea
 Line breaks in the text become spaces. The file must exist and be a regular file, otherwise nothing
 is written and the exit code is 2.
 
-Codex challengers and reviewers start with plugins, apps, skill instructions and discovered MCP
-servers disabled. Discovery retries once after failure or timeout. If both attempts fail, discovery
+Every Codex role starts with plugins and connected apps disabled: apps can act in the user's
+accounts, for example merge pull requests, although sign-ins are hidden. Challengers and reviewers
+also start without skill instructions and discovered MCP servers. Discovery retries once after failure or timeout. If both attempts fail, discovery
 process cleanup fails, or an enabled server's name cannot be written as a bare key
 (ASCII letters, digits, `_` and `-`), the launcher refuses the session before starting the agent:
 `Result: launch refused`, exit 2, with the reason and offending names in the header and stderr.
 Discovery stderr stays in `.log`. Role contracts and the project's `AGENTS.md` still load. Codex builders,
-verifiers and investigators keep the user's configured environment. Claude sessions use
+verifiers and investigators keep the rest of the user's configuration, MCP servers included. Claude sessions use
 a fixed tool list and no MCP servers.
 
 Builders and verifiers wait for memory and IO room before leasing checkouts or starting agents,
@@ -165,8 +166,8 @@ Remove the throwaway folder after use.
 
 Without `--web`, investigators retain their existing permissions: the live project and private
 records are readable, with no private-folder shield. Claude gets only `Read,Grep,Glob`, without
-web tools or shell; Codex uses its read-only sandbox and user configuration, including configured
-web search and integrations. Sign-ins stay hidden from them as well ([Sign-ins](#sign-ins)). This default is not an offline guarantee.
+web tools or shell; Codex uses its read-only sandbox and user configuration without plugins
+and connected apps, including configured web search and MCP servers. Sign-ins stay hidden from them as well ([Sign-ins](#sign-ins)). This default is not an offline guarantee.
 
 For Codex builders and verifiers, add `--network` when checks need local servers, child processes
 from Node or network access. Without it, the user's network configuration applies. Add
@@ -227,7 +228,7 @@ restriction and safe mode, excluded settings, disabled hooks and strict MCP conf
 `Requested sandbox:` and `Requested environment:`.
 The header records the executable's absolute path, `Shield:`, and, for Codex, `Requested sandbox:`, `Network:`
 and `Requested environment:`. The requested environment is `restricted` (with any MCP refusal
-reason) or `user configuration`. If snapshot or worktree creation fails before discovery, it is
+reason) or `user configuration without plugins and apps`. If snapshot or worktree creation fails before discovery, it is
 `restricted; discovery did not run`.
 
 The header's `Write bytes:` line reports, in MiB, the bytes sent toward disk-backed storage from
@@ -421,8 +422,8 @@ and `Result: launch refused`. Preflight runs inside the bubblewrap shield; the s
 session services through the runtime directory and X11 sockets. Services reached by abstract socket
 or localhost network port, pre-existing hard links and bind mounts are not covered by the filesystem
 shield. Claude web investigators additionally disable configured integrations as described above.
-Other roles retain their existing integration settings, including external MCP servers for Codex
-builders, verifiers and investigators.
+Codex builders, verifiers and investigators keep the user's MCP servers, but no plugins or
+connected apps.
 Give checking sessions only the brief, role contract and evidence they need.
 
 ## Sign-ins
@@ -511,7 +512,7 @@ verification still governs until upgraded. Never treat a successful launch as pe
 ## Combining checks
 
 Use separate reviewer and verifier invocations here. A verifier skips reviewer folder
-hiding, can retain Codex integrations, may write and can run candidate preflight before
+hiding, keeps the user's Codex MCP servers, may write and can run candidate preflight before
 review. A second contract in its prompt cannot enforce the reviewer boundary.
 
 This launcher takes one brief per invocation. Use separate challenger sessions here.

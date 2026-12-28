@@ -5612,7 +5612,8 @@ subprocess.run([sys.executable, "-c",
                     writable = role in ("builder", "verifier")
                     evidence = str(Path(record["tmpdir"]).parent / "evidence")
                     if family == "codex":
-                        expected = ["exec", "-m", "gpt-6.2-sol", "-c", "model_reasoning_effort=high"]
+                        expected = ["exec", "-m", "gpt-6.2-sol", "-c", "model_reasoning_effort=high",
+                                    "--disable", "plugins", "--disable", "apps"]
                         if role == "investigator":
                             expected += ["-s", "read-only"]
                         else:
@@ -5658,7 +5659,7 @@ subprocess.run([sys.executable, "-c",
                 self.assertIn(str(cache), args)
                 self.assertIn("Network: on\n", self.out.read_text())
                 self.assertIn("Requested sandbox: workspace-write\n", self.out.read_text())
-                self.assertIn("Requested environment: user configuration\n", self.out.read_text())
+                self.assertIn("Requested environment: user configuration without plugins and apps\n", self.out.read_text())
                 self.assertFalse(Path(str(self.record) + ".discovery").exists())
 
     def test_SHIELD_S7_claude_refuses_before_leases_without_working_bwrap(self):
@@ -6972,7 +6973,8 @@ os.lstat = lambda *args, **kwargs: checked_stat(original_lstat, *args, **kwargs)
                     self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_WEB_P1_no_web_commands_match_frozen_baseline(self):
-        # Full argv from 672bcd5, including ordering and JSON serialization.
+        # Full argv from 672bcd5, including ordering and JSON serialization; since then every
+        # Codex role also starts without plugins and connected apps.
         # Only the session-specific answer path is supplied by the fixture.
         self.brief.write_text(f"Read {self.private}/projects/demo/records.md\n")
         for family in ("codex", "claude"):
@@ -6987,7 +6989,7 @@ os.lstat = lambda *args, **kwargs: checked_stat(original_lstat, *args, **kwargs)
                 record = json.loads(self.record.read_text())
                 if family == "codex":
                     expected = ["exec", "-m", "gpt-6.2-sol", "-c", "model_reasoning_effort=high",
-                                "-s", "read-only", "-C", str(self.repo), "-o",
+                                "--disable", "plugins", "--disable", "apps", "-s", "read-only", "-C", str(self.repo), "-o",
                                 str(Path(record["tmpdir"]).parent / "answer"), "-"]
                 else:
                     expected = ["-p", "--model", "claude-opus-5-6", "--output-format", "text",
