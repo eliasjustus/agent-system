@@ -47,7 +47,7 @@ read November 2026.)
 ## What is in here
 
 - `product/`: the instructions. Start with [the entry](product/AGENTS.md)
-  and follow the guides as needed. The method is about 6,300 words including
+  and follow the guides as needed. The method is about 6,100 words including
   role contracts and templates. Agents look up the checks relevant to the work.
 - `scripts/setup.py`: copies the instructions to `~/.local/share/agent-method`
   and writes an `AGENTS.md` into your project.
