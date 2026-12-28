@@ -894,9 +894,10 @@ def interrupted(signum, frame):
     raise KeyboardInterrupt(signum)
 
 
+# For every Codex role: connected apps can act in the user's accounts, whatever sign-ins are hidden.
 # Discovery needs these too: disabling a plugin's server by name in a session without plugins is a
 # configuration error that ends it.
-CODEX_RESTRICTED = ("--disable", "plugins", "--disable", "apps")
+CODEX_NO_APPS = ("--disable", "plugins", "--disable", "apps")
 
 
 def discover_servers(executable, cwd, env, timeout, log, result):
@@ -904,7 +905,7 @@ def discover_servers(executable, cwd, env, timeout, log, result):
     try:
         result.spawning = True
         try:
-            process = subprocess.Popen([executable, "mcp", "list", "--json", *CODEX_RESTRICTED], cwd=cwd, env=env,
+            process = subprocess.Popen([executable, "mcp", "list", "--json", *CODEX_NO_APPS], cwd=cwd, env=env,
                                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                        stderr=log, start_new_session=True)
         finally:
@@ -2400,7 +2401,7 @@ def launch(parser, args, result):
                                   + (probe.stderr.strip() or f"exit {probe.returncode}"))
     restricted = args.family == "codex" and args.role in ("challenger", "reviewer")
     environment = ("restricted; discovery did not run"
-                   if restricted else "user configuration")
+                   if restricted else "user configuration without plugins and apps")
     start, snapshot, code = result.start, "", 1
     writes = "unavailable"
     skipped = []
@@ -2723,7 +2724,8 @@ def launch(parser, args, result):
                                f"(git clone --quiet --shared --no-checkout . \"$TMPDIR/{extra}\").\n")
             if args.family == "codex":
                 effort = os.environ.get("AGENT_CODEX_EFFORT") or "high"
-                command = [executable, "exec", "-m", model, "-c", f"model_reasoning_effort={effort}"]
+                command = [executable, "exec", "-m", model, "-c", f"model_reasoning_effort={effort}",
+                           *CODEX_NO_APPS]
                 denied = [*([private, *session_paths, *hidden] if shielded else []), *sign_ins]
                 if denied:
                     filesystem = ", ".join(json.dumps(str(path), ensure_ascii=False) + '="deny"'
@@ -2742,7 +2744,7 @@ def launch(parser, args, result):
                 if args.network:
                     command += ["-c", "permissions.am-shield.network.enabled=true"]
                 if restricted:
-                    command += [*CODEX_RESTRICTED, "-c", "skills.include_instructions=false"]
+                    command += ["-c", "skills.include_instructions=false"]
                     out.parent.mkdir(parents=True, exist_ok=True)
                     with open_result(out.with_suffix(".log"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, "wb") as log:
                         environment = "restricted; MCP discovery did not complete"
