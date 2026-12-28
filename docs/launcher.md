@@ -515,24 +515,6 @@ Use separate reviewer and verifier invocations here. A verifier skips reviewer f
 hiding, keeps the user's Codex MCP servers, may write and can run candidate preflight before
 review. A second contract in its prompt cannot enforce the reviewer boundary.
 
-Only interactive hosts enforcing the full sequence below may combine ordinary review and verification
-under [handover](../product/guides/handover.md). Use separate sessions if any guarantee
-is missing. Never use an ordinary operator checkout for combined work.
-
-1. The host enforces both roles’ restrictions from admission through cleanup. Have the
-   host reconcile attempts, confirm eligibility and complete normal verifier admission and
-   durable recording as described below, before preparing the candidate.
-2. Enforce both roles' isolation, including reviewer exclusions, hidden folders, plugin,
-   app, skill, MCP and network restrictions, from admission through cleanup. Inside
-   that isolation prepare the detached exact commit without running hooks, filters,
-   preflight or any candidate code. Confirm its identity and contents.
-3. Start one fresh independent session with both contracts and the verification guide.
-   Enforce read-only inspection. Record the review judgment before enabling execution.
-4. Only then enter the verifier sandbox, retaining the access restrictions above.
-   Reconfirm the unchanged commit. Run required preflight and tests inside that sandbox.
-   Preserve both judgments and evidence. Count one verifier session. A header or completed
-   wait alone proves neither judgment.
-
 This launcher takes one brief per invocation. Use separate challenger sessions here.
 On eligible interactive hosts save both answers under one challenger header with
 `Role: challenger` and `Start UTC:` on separate lines followed by a blank line.
@@ -564,12 +546,11 @@ Release the directory lock only once the record is durable and visible. Keep it 
 interrupted before the first answer. Append the unedited answer below the header so the
 attempt counts exactly once. Track manual sessions through the host.
 
-For combined sessions follow the numbered sequence above. For verification alone use
-a fresh isolated verifier session on the detached exact commit. Prepare it without
+Use a fresh isolated verifier session on the detached exact commit. Prepare it without
 executing repository code or hooks under the operator's privileges. Use the role model
 from `models.md`, the installed contract, brief and verification guide.
 
-In both cases run `.agents/preflight` if present at the start of the verification phase,
+Run `.agents/preflight` if present at the start of the verification phase,
 inside the verifier sandbox. Require an executable regular file, exit 0 and tracked files
 still matching the candidate. Keep build output for verification. Retain evidence outside
 the repository and remove the temporary checkout after checking. Builders run project

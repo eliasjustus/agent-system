@@ -16,13 +16,9 @@ Check merged shared code before narrower checks.
 ## Before and after
 
 Use the supplied baseline. With `--before none` there is no before checkout.
-For every extra checkout, including manual comparisons, use shared clones in session
-temporary storage ($TMPDIR). Put known-good and other temporary checkouts there too.
+Make all other checkouts, known-good ones included, as shared clones in session temporary storage ($TMPDIR), each once, and reset them between cases:
 `git clone --quiet --shared --no-checkout . "$TMPDIR/before" && git -C "$TMPDIR/before" checkout --quiet --detach <baseline>`.
 Never stash, revert or change candidate files, index or HEAD.
-Make each extra checkout once and reuse it between cases,
-  resetting it between cases; never
-  create a checkout per case.
 Build each source tree only into its own build folder.
 Never point one tree's build output (`CARGO_TARGET_DIR`, Gradle build directories,
 `node_modules` links) at another tree.

@@ -22,5 +22,5 @@ Require independent judgment of held-out results.
 
 Update the ledger with adopted and rejected approaches and reasons. Report both independent
 verdicts without author context, process against logs and conclusions against sources and arithmetic.
-One reader may handle both only for low-stakes surveys without broad absence or novelty claims
-or effect on safeguards, under the conditions for one session in `handover.md`.
+One fresh read-only reader may handle both only for low-stakes surveys without broad absence or novelty claims
+or effect on safeguards.
