@@ -4874,7 +4874,7 @@ subprocess.check_output = check_index
         self.assertNotIn("create before or known-good checkouts", record["stdin"])
         self.assertIn("create known-good checkouts", record["stdin"])
         record = self.verifier()
-        self.assertIn("Put known-good and other temporary checkouts there too", record["stdin"])
+        self.assertIn("Make all other checkouts, known-good ones included, as shared clones", record["stdin"])
 
     def test_POOL_R10_10_unusable_slots_are_named_in_fallback(self):
         self.inject_launcher('''
@@ -6688,9 +6688,8 @@ subprocess.check_output = fail
 
     def test_LO_S11_verification_guide_reuses_extra_checkouts(self):
         guide = (ROOT / "product/guides/verification.md").read_text()
-        self.assertIn("Make each extra checkout once and reuse it between cases", guide)
-        self.assertIn("resetting it between cases", guide)
-        self.assertIn("never\n  create a checkout per case", guide)
+        self.assertIn("Make all other checkouts, known-good ones included, as shared clones", guide)
+        self.assertIn("each once, and reset them between cases", guide)
 
     def test_LO_S12_left_out_checkout_skips_post_checkout_hook(self):
         self.leave_out_project()
@@ -12380,7 +12379,7 @@ class TaskRecordTest(unittest.TestCase):
 class MethodSizeTest(unittest.TestCase):
     # Set to the size of the text itself: whatever is added has to replace something.
     # Raising this is a reviewed decision in the pull request, not a fix for a failing test.
-    BUDGET = 6339
+    BUDGET = 6141
 
     def test_method_text_stays_within_its_word_budget(self):
         words = sum(len(path.read_text().split()) for path in sorted((ROOT / "product").rglob("*.md")))

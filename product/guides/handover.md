@@ -28,20 +28,13 @@ Use equivalent isolation, detached exact commit, role model, contract, brief and
 verification guide. Run executable regular `.agents/preflight` first in verification if present.
 Require success and unchanged tracked files. Retain evidence and remove checkout.
 
-Apply deadlines before admission including discovery, checkout and preflight.
 Timeouts cover execution alone. Wait expiry only ends waiting.
 Track via `python3 {{METHOD}}/run.py --wait <out>` or equivalent.
-On stop cancel only verified work under your control. Confirm termination and cleanup
-or escalate immediately. Check effects before retrying. Keep unedited answers.
-Always read answers and cleanup status. Forward proved prerequisites.
+On stop follow `guides/takeover.md`. Check effects before retrying. Keep unedited answers.
+Always read answers and cleanup status.
 Record sandbox limits and alternatives in worker notes.
 
-Review alongside first verification. Check text against sources. Use separate sessions,
-always with this launcher. One independent session may do both only for ordinary, undisputed below-floor
-work on an interactive host that enforces both roles' model, isolation and access limits throughout,
-hidden folders and integrations included. Prepare the exact commit without hooks or candidate
-execution, record the read-only review, then run preflight, tests and verdict in the sandbox.
-Never widen access. Separate them on mandate, interruption, a missing judgment or doubt.
+Check text against sources. Use separate sessions for review and verification.
 
 Resolve every must-fix with evidence. After one re-review fix and disclose remaining required
 changes without third review, except security, data loss or missing proof thereof (unless it

@@ -26,7 +26,6 @@ and what the repair itself could break: neighbouring behaviour that worked befor
 Group findings by cause. Return to baseline where proven adequate. Send latest failure output,
 last verifier report and checks.
 
-Preserve the best version.
 Track causes and attempts across candidates, restarts, renaming, folders and routes in one
 results folder per piece.
 

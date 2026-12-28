@@ -33,7 +33,6 @@ mandate or uncertainty.
   private storage for a repair>
 
 Include the verification guide. Never include builder explanations.
-For combined work supply reviewer duties and sources without author context.
 
 ## Reviewer
 

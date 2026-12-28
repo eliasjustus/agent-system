@@ -26,13 +26,11 @@ Briefly report changes, proof, limits and material decisions with reasons.
 ## Close
 
 On acceptance add runnable regressions to `checks.md`. Correct `knowledge.md`
-with reusable facts beyond code. Keep goals, risks, permissions and current decisions visible. Keep trigger
-links and corrections in startup records. Link corrections to retained dated originals. Above 25 KB move finished accounts to
-`history.md`, skipped at startup. Close the record. After merge or abandonment preserve evidence and
-remove unneeded task checkouts and build output.
+with reusable facts beyond code. Above 25 KB move finished accounts to `history.md`, skipped at startup.
+Goals, risks, permissions, current decisions, trigger links and corrections stay in startup records,
+corrections linked to retained dated originals. Close the record. After merge or abandonment
+preserve evidence and remove unneeded task checkouts.
 
-If wrong later reopen the record, annotate the delivery and file an escape.
+If wrong later reopen the record and file an escape.
 Record other project or method findings privately (`templates/finding.md`). New rules need
 the same failure in two tasks and an attempt to disprove their benefit.
-For a change justified only by savings name baseline, target, owner and follow-up date. Remove it if
-overdue and unmeasurable or ineffective, respecting approval rules.

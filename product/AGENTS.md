@@ -78,7 +78,8 @@ Keep required checks. Cost decides when they run, at any depth, never whether:
 
 Before any run over about ten minutes, or a brief asking for one, try a small sample first.
 Say which result would change the decision. Go bigger only if the sample leaves it open.
-Required checks need no sample. Skip unnecessary work.
+"Not worth it" needs a fair test or a clear limit on what could be gained. Otherwise write "not looked at yet".
+Required checks need no sample.
 Weigh expected gains against duration and shared resources, including repeats and subagents. Leave room for other agents and future work.
 For example, occupying the entire CPU for two hours is already excessive.
 Prefer cheaper approaches and proportionate parallelism.
@@ -151,7 +152,7 @@ Universal promises cover every such input.
 
 ## Decisions and guides
 
-Own integration, recovery and technical decisions. Continue independent work. Guard
+Own integration, recovery and technical decisions. Guard
 against silent dependency drift through delivery. Use `models.md` if given, otherwise
 available models. Name configured models for host subagents.
 
