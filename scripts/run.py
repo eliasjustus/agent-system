@@ -377,12 +377,37 @@ def wait_sessions():
         states = {path: read(path) for path in pending}
 
 
+def task_state_notice(name, text):
+    """Report gaps in the record independently of the legacy open-state search."""
+    path = f"tasks/{name}/task.md"
+    # No record contents in notices. Escape control characters in folder names.
+    label = path if path.isprintable() else repr(path)
+    fields = re.finditer(r"^- State:(.*)$", text, re.M)
+    first = next(fields, None)
+    if first is None:
+        return f"{label}: missing State"
+    line = text.count("\n", 0, first.start()) + 1
+    second = next(fields, None)
+    if second:
+        other = text.count("\n", 0, second.start()) + 1
+        return f"{label}:{line}: multiple State lines (see also line {other})"
+    value = first[1]
+    if not value.strip():
+        return f"{label}:{line}: empty State"
+    if re.match(r" (active|awaiting|paused)(?=$|[\s:.,;(])", value):
+        return None
+    if re.match(r"(closed|done|complete|completed|delivered|finished)(?=$|[\s:.,;(])",
+                value.strip(), re.I):
+        return None
+    return f"{label}:{line}: unrecognized State"
+
+
 def open_tasks():
     """List a project's open task records, oldest first. Reads only."""
-    parser = argparse.ArgumentParser(description="List open task records, oldest first, with their age in days.")
+    parser = argparse.ArgumentParser(description="List open tasks by age, oldest first. Check stderr for uncertain records.")
     parser.add_argument("--open", required=True, type=Path, metavar="FOLDER", help="the project's private folder")
     tasks = parser.parse_args().open.expanduser() / "tasks"
-    rows, code = [], 0
+    rows, notices, code = [], [], 0
     try:
         names = sorted(name for name in os.listdir(tasks) if not name.startswith("."))
     except OSError as error:
@@ -397,6 +422,9 @@ def open_tasks():
             diagnostic(f"Cannot read {record}: {error}")
             code = 1
             continue
+        notice = task_state_notice(name, text)
+        if notice:
+            notices.append(notice)
         state = re.search(r"^- State: ((?:active|awaiting|paused).*)$", text, re.M)
         if state is None:
             continue
@@ -412,7 +440,12 @@ def open_tasks():
     sys.stdout.reconfigure(errors="backslashreplace")
     for age, name, state in rows:
         print(f"{'?' if age is None else age:>4} d  tasks/{name}/task.md: {state}")
-    if not rows and code == 0:
+    if notices:
+        diagnostic("Check these records against latest events, ownership and stops before acting. "
+                   "State alone never authorizes resumption.")
+        for notice in notices:
+            diagnostic(notice)
+    elif not rows and code == 0:
         diagnostic(f"No open tasks in {tasks}")
     return code
 
