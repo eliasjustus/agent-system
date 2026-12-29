@@ -40,8 +40,23 @@ folder. It reads `tasks/*/task.md`, takes every record with a line that starts `
 `- State: awaiting` or `- State: paused`, and prints one line each, oldest first:
 `<age> d  tasks/<id>/task.md: <state>`. The age in days comes from `created YYYY-MM-DD` in the
 record's `<!-- task … -->` line, otherwise from a folder name like `t-20261208-name`. A record with
-neither shows `?` and comes first. Other states, spellings and nested folders are not listed. It exits
-1 if a record could not be read, naming it on stderr, and 2 if there is no `tasks` folder.
+neither shows `?` and comes first. This is a prefix search for compatibility. Even `activeish`
+matches. With several matches the first supplies the row.
+
+Read stderr too. The same command points to records needing inspection, regardless of age.
+Keep one line beginning `- State:` in each task record. Use `active`, `awaiting`, `paused`
+with a resume condition, or `closed` with a verdict. A missing, empty, unfamiliar or repeated
+field gets a notice, even when the record also produced a row. The open labels need one
+space after the colon. For older completions the command also accepts `done`, `complete`,
+`completed`, `delivered` and `finished`. Completion labels ignore case and surrounding spaces.
+End the label with whitespace, a colon, comma, period, semicolon, opening parenthesis or end of line.
+
+For example, two records may both say `running`. Read the latest entries and any associated
+log for stops and changes of owner. Check actual work and authority before acting.
+The listing cannot establish either. It inspects only the state fields in direct, non-hidden
+task folders with a `task.md`. It cannot spot a stop written in prose or a missing task file.
+Notices alone leave the exit status at zero. Read errors name the record on stderr and give
+status 1. A missing `tasks` folder gives status 2.
 
 Add a dated line to a record with `python3 <method>/run.py --log FILE TEXT`. It reads the clock itself
 and appends `- YYYY-MM-DDTHH:MMZ TEXT` (UTC) as the last line, in one write, leaving everything else as it is.

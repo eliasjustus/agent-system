@@ -1,7 +1,8 @@
 # Delegation and integration
 
 One owner tracks goals, assignments, disjoint writes, interfaces and dependencies.
-Keep coupled work together. Require blocker and interface-change notices.
+Parallelize independent alternatives when useful. Keep coupled changes together and integrate early.
+Require prompt blocker and interface-change notices. Prioritize feedback that unblocks work.
 Reconcile actual artifacts. Independently verify committed combinations through
 affected interfaces.
 

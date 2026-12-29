@@ -9,18 +9,16 @@
 - Owner: <session and date>
 - Next: <action or blocker>
 
-<!-- Use only active, awaiting, paused (resume condition), closed (verdict).
-Combine routine or discussion details. Omit unused fields.
-The `- Cost:` line stays in this file, not in `log.md`.
-Keep exact words, source, time, scope and conditions for permissions, stops and consequential decisions or constraints. -->
+<!-- Combine routine or discussion details. Omit unused fields. Keep `- Cost:` here.
+For permissions, stops and consequential decisions or constraints retain exact words,
+source, time, scope and conditions. Keep time terms, launches, cutoffs, dependencies,
+best version, evidence and next test current above. -->
 
 ## Work
 
-Observable outcome, mode, constraints, material assumptions, depth and deciding harm. Contract and counterexample below
-the floor, otherwise settled cases with IDs and kind. Link assignments and evidence. Explain material decisions.
-
-Keep applicable time terms, launches, cutoffs, dependencies, best version,
-evidence and next test current above.
+Observable outcome, mode, constraints, assumptions, depth and deciding harm.
+Below the floor, contract and counterexample. Above, settled cases with IDs and kind.
+Link assignments and evidence. Explain decisions.
 
 ## Delivery
 
@@ -28,5 +26,5 @@ evidence and next test current above.
 
 Candidate, pull request, proof, limits. Verdict by request or user merge where reserved.
 
-<!-- Counter format if itemizing -->
+<!-- Optional -->
 - Cost: <actual effort and size>

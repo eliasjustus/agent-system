@@ -20,28 +20,29 @@ Read applicable linked topics and current corrections before dependent work or r
 Report missing or unreadable guidance. Hold affected decisions.
 Before launch or resume reconcile attempts. Use exceptions only when entry, guides, contracts and brief agree.
 
-Find open tasks:
+Find recorded work:
 `python3 {{METHOD}}/run.py --open {{PRIVATE}}/projects/{{PROJECT}}`
-Reconcile running and queued work against stops first (`guides/takeover.md`), then read finished answers.
+Check uncertain records, latest events and ownership. Listings grant no authority.
+Reconcile running and queued work against stops (`guides/takeover.md`), then read finished
+answers and cleanup status.
 
 Consult relevant open `findings/` on selection and resume.
 At startup and after compaction search `checks.md` for project-wide requirements.
-Read applicable checks for affected behavior and dependencies before any decision or
-action, including routine operations. Refresh on changed scope, new checks or resume.
-Broaden if uncertain.
+Before decisions or actions, even routine ones, read applicable checks for affected behavior
+and dependencies. Refresh on changed scope, new checks or resume. Broaden if uncertain.
 
-Keep one `tasks/<id>/task.md` per outcome. For routine work summarize request,
-contract, material decisions, next step and evidence together. Link existing facts.
-Keep tasks, briefs and reviews private. Follow project publication policy.
-At milestones update the current view at the top so the task resumes without chat.
-If the record passes about 1,500 words move dated history to `log.md` beside it, losing nothing,
-and read that on need. Whatever still binds or is open stays in the view: permissions, stops,
-limits, user decisions and running work.
+Keep one private `tasks/<id>/task.md` per outcome. Set `- State:` to active, awaiting,
+paused (resume condition) or closed (verdict). At milestones update the top for resumption
+without chat. Summarize routine requests, contracts, decisions, next steps and evidence together.
+Link existing facts. Keep briefs and reviews private. Follow project publication policy.
+Beyond about 1,500 words move dated history intact to adjacent `log.md`. Read it as needed.
+Keep permissions, stops, limits, user decisions, running work and everything binding or open on top.
 
 ## Intent
 
 Infer the observable outcome, constraints and mode independently of risk.
-Read `guides/discovery.md` before design.
+Read `guides/discovery.md` before design. Keep ordinary work self-contained.
+Use optional skills for specialist techniques.
 
 - **Delivery** meets a defined need.
 - **Exploration** tests possibilities against an ambitious reference.
@@ -93,12 +94,11 @@ Before ending turns with external work pending arm host notifications for comple
 failure and stalls timed to expected duration. Use reliable completion notices instead of
 sleeps and polling. Keep stall detection.
 
-Clean up as you go. Once a check ends and its evidence is kept, delete your own builds, copies and
-test output nothing needs. Leave what others made, what records point to, what the user may
-want to see, launcher pools and shared caches.
+After checks retain evidence. Remove your unneeded builds, copies and test output.
+Keep others' work, referenced files, anything the user may want to see, launcher pools and shared caches.
 
-Keep test runs off the user's desktop: own display, runtime folder and session bus. If a check needs
-the real one, say so first and restore it. Give runs that could use much memory a limit.
+Isolate tests from the user's desktop with a separate display, runtime folder and session bus.
+Announce necessary desktop use beforehand and restore it. Limit memory for potentially heavy runs.
 
 ## Invariants
 
