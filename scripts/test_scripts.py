@@ -100,6 +100,9 @@ if args == ["--help"]:
     if supports_expansion:
         print("  --expand-environment=BOOL  Expand environment variables")
     sys.exit(0)
+if args == ["--version"]:
+    print("systemd " + os.environ.get("SCOPE_VERSION", "259") + " (test)")
+    sys.exit(0)
 if not supports_expansion and "--expand-environment=no" in args:
     print("systemd-run: unrecognized option '--expand-environment=no'", file=sys.stderr)
     sys.exit(1)
@@ -7805,29 +7808,43 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
                 prefix = ["--user", "--scope", "--quiet", "--collect"]
                 if supports_expansion:
                     prefix += ["--expand-environment=no"]
-                prefix += ["--slice=agents.slice", "--unit=" + unit, "-p", "MemoryHigh=16G"]
+                prefix += ["--slice=agents.slice", "--unit=" + unit, "-p", "MemoryMax=16G",
+                           "-p", "MemorySwapMax=4294967296", "-p", "OOMPolicy=continue"]
                 self.assertEqual(args[:len(prefix)], prefix)
                 self.assertEqual(args[len(prefix):len(prefix) + 2], ["--", self.env["AGENT_CODEX_CMD"]])
                 record = json.loads(self.record.read_text())
                 self.assertEqual(record["argv"][record["argv"].index("-m") + 1], "literal-$HOME")
                 self.assertTrue((self.scope_state / (unit + ".stop")).exists())
 
-    def test_L2_session_memory_high_override_and_invalid_values(self):
+    def test_L2_session_memory_max_override_and_invalid_values(self):
         for value, expected in (("512M", "512M"), ("1024T", "1024T"), ("garbage", "16G"), ("0", "16G"),
                                 ("1025T", "16G"), ("16777216T", "16G"), ("18446744073709551616", "16G"),
-                                ("256M\nMemoryMax=1", "16G")):
+                                ("256M\nMemoryHigh=1", "16G")):
             with self.subTest(value=value):
-                self.env["AGENT_SESSION_MEMORY_HIGH"] = value
+                self.env["AGENT_SESSION_MEMORY_MAX"] = value
                 result = self.launch()
                 self.assertEqual(result.returncode, 0, result.stderr)
                 unit = [line[7:] for line in self.out.read_text().splitlines() if line.startswith("Scope: ")][0]
                 args = json.loads((self.scope_state / unit).read_text())
-                self.assertEqual(args[args.index("-p") + 1], "MemoryHigh=" + expected)
-                self.assertNotIn("MemoryMax", " ".join(args[:args.index("--")]))
+                self.assertEqual(args[args.index("-p") + 1], "MemoryMax=" + expected)
+                self.assertIn("MemorySwapMax=" + {"512M": "134217728", "1024T": str(1024**5 // 4),
+                                                  "16G": "4294967296"}[expected], args)
+                self.assertNotIn("MemoryHigh", " ".join(args[:args.index("--")]))
                 if expected == "16G":
-                    self.assertIn("AGENT_SESSION_MEMORY_HIGH is invalid", result.stderr)
+                    self.assertIn("AGENT_SESSION_MEMORY_MAX is invalid", result.stderr)
                 else:
                     self.assertEqual(result.stderr, "")
+
+    def test_L2_old_systemd_gets_no_oom_policy(self):
+        for version, expected in (("252", False), ("253", True), ("", False), ("v255", False)):
+            with self.subTest(version=version):
+                self.env["SCOPE_VERSION"] = version
+                result = self.launch()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                unit = [line[7:] for line in self.out.read_text().splitlines() if line.startswith("Scope: ")][0]
+                args = json.loads((self.scope_state / unit).read_text())
+                self.assertIn("MemoryMax=16G", args)
+                self.assertEqual("OOMPolicy=continue" in args, expected)
 
     def test_gradle_registry_is_session_local_and_preserves_caller_environment(self):
         self.agent_extra('''
@@ -12531,7 +12548,7 @@ class TaskRecordTest(unittest.TestCase):
 class MethodSizeTest(unittest.TestCase):
     # Set to the size of the text itself: whatever is added has to replace something.
     # Raising this is a reviewed decision in the pull request, not a fix for a failing test.
-    BUDGET = 6149
+    BUDGET = 6143
 
     def test_method_text_stays_within_its_word_budget(self):
         words = sum(len(path.read_text().split()) for path in sorted((ROOT / "product").rglob("*.md")))

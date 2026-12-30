@@ -98,7 +98,7 @@ After checks retain evidence. Remove your unneeded builds, copies and test outpu
 Keep others' work, referenced files, anything the user may want to see, launcher pools and shared caches.
 
 Isolate tests from the user's desktop with a separate display, runtime folder and session bus.
-Announce necessary desktop use beforehand and restore it. Limit memory for potentially heavy runs.
+Announce necessary desktop use beforehand and restore it.
 
 ## Invariants
 
