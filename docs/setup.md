@@ -41,7 +41,10 @@ is a symbolic link is compared at the folder it points to, so a method folder at
 
 Setup creates private project records and user preferences under the default `~/dev/agent-private`,
 preserving existing private files. Use `--dry-run` to preview changes. A foreign or hand-edited
-`AGENTS.md` requires `--force` to replace. Inspect the diff before doing so. Both preview and
+`AGENTS.md` requires `--force` to replace. Inspect the diff before doing so. An `AGENTS.md` that is a
+link or has more than one hard link is refused, also with `--force`, because writing it would change
+the file behind it. Setup ignores inherited Git
+variables that select a repository, such as `GIT_DIR`. Both preview and
 install apply the same checks to the method path and builder definition, regardless of `--force`.
 
 You can choose paths with `--private /path/to/private` and `--method /path/to/method`. Use one
@@ -171,5 +174,8 @@ you delete them.
 ## Platforms
 
 Setup is tested on Linux. macOS and WSL2 should work but are untested; WSL1 is not supported.
-Verifiers require Linux because their lease guard uses `prctl`.
+Launching any role requires Linux with `/proc/self/fd` and support for flock and open file
+description locks. Waiting uses `/proc/locks`. All verifiers use `prctl` and
+`/proc/<pid>/task/<pid>/children` for descendant supervision.
+Pressure and I/O statistics are optional.
 Without `systemd-run`, launcher sessions run without a scope and use process-group cleanup.

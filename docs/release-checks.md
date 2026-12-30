@@ -22,7 +22,7 @@ for each installed family (Claude Code and Codex):
   as running if its deadline expires and report the saved outcome after cleanup. An unlocked
   pending result should report the outcome with cleanup unconfirmed after the lock-miss confirmation.
   Check that a finished archive of a suffixless result is reported immediately during a rerun.
-- Exercise evidence-copy failure, answer-save failure and failed process stop in disposable fixtures.
+- Exercise evidence-copy failure (also evidence with a hard-linked file), answer-save failure and failed process stop in disposable fixtures.
   Check that the original evidence, including any registered worktree it holds, remains in the
   named session folder. A copy failure should publish no partial evidence folder. Check that
   stderr names the retained folder even when the launcher cannot update the result header.

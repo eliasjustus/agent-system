@@ -11,8 +11,10 @@ import json
 import os
 from pathlib import Path
 import re
+import resource
 import select
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -180,7 +182,7 @@ class Fixture:
         prefix = textwrap.dedent(f"""
             import json, os, pathlib, re, stat, sys, time
             args = sys.argv[1:]
-            if args == ["mcp", "list", "--json"]:
+            if args[-3:] == ["mcp", "list", "--json"] or args[:2] == ["mcp", "list"]:
                 print("[]")
                 sys.exit(0)
             prompt = sys.stdin.read()
@@ -1092,6 +1094,198 @@ target = pathlib.Path({str(outside)!r})
         self.assertEqual({path: file_state(path) for path in neighbor}, neighbor)
         self.assertFalse(fx.session.exists())
 
+    def outside(self, fx):
+        """Files and folders an agent can link to, and a reader for everything a removal could change."""
+        folder = fx.root / "outside"
+        folder.mkdir(mode=0o750)
+        (folder / "private").write_bytes(b"outside content")
+        (folder / "private").chmod(0o640)
+        (folder / "inner").mkdir(mode=0o510)
+
+        def state():
+            return [(str(path), path.lstat().st_ino, oct(path.lstat().st_mode),
+                     path.read_bytes() if path.is_file() else None)
+                    for path in (folder, folder / "private", folder / "inner")]
+        return folder, state
+
+    def test_LINK_D1_hard_linked_evidence_keeps_the_session_and_publishes_nothing(self):
+        plant = """
+(evidence / "deep/er").mkdir(parents=True)
+(evidence / "plain").write_bytes(b"ordinary proof")
+(session / "tmp/other").write_bytes(b"session content")
+source = {"outside": pathlib.Path(os.environ["OUTSIDE"]) / "private", "session": session / "tmp/other",
+          "evidence": evidence / "plain"}[os.environ["LINK_KIND"]]
+(evidence / "deep/er/linked").hardlink_to(source)
+"""
+        read_hook = """
+import os
+def audit(event, args):
+    if event == "open" and isinstance(args[0], (str, bytes)) and os.fsdecode(args[0]).endswith("-evidence/copy/deep/er/linked"):
+        open(os.environ["PUBLISHED"], "x").close()
+sys.addaudithook(audit)
+"""
+        for kind, exit_code in (("outside", "0"), ("session", "0"), ("evidence", "0"), ("outside", "7")):
+            with self.subTest(kind=kind, exit_code=exit_code):
+                fx = Fixture(self)
+                folder, state = self.outside(fx)
+                before = state()
+                fx.agent(plant)
+                published = fx.root / "published"
+                env = fx.hook(read_hook, OUTSIDE=str(folder), LINK_KIND=kind, AGENT_EXIT=exit_code,
+                              PUBLISHED=str(published))
+                result = fx.launch(env=env)
+                self.status(result, int(exit_code) or 3)
+                lines, values = self.result(fx)
+                self.assertFalse(published.exists(), "bytes of the linked file were being copied")
+                self.assertFalse(fx.copied.exists())
+                self.assertEqual([path.name for path in fx.out.parent.iterdir() if ".saving-" in path.name], [])
+                self.assertEqual(values.get("Exit code"), exit_code)
+                # With both names in the evidence, the folder's own order decides which is met first.
+                name = "(?:linked|plain)" if kind == "evidence" else "linked"
+                self.assertRegex(values.get("Cleanup", ""), rf"^failed: evidence copy .*hard link.*/{name}(?:;|$)")
+                self.assertEqual(values.get("Evidence"), f"left in {fx.session / 'evidence'}")
+                self.assertIn(str(fx.session / "evidence"), result.stderr)
+                self.assertEqual((fx.session / "evidence/plain").read_bytes(), b"ordinary proof")
+                self.assertEqual((fx.session / "evidence/deep/er/linked").stat().st_nlink, 2)
+                self.assertEqual(state(), before)
+
+    def test_LINK_D2_removal_changes_nothing_outside_the_session(self):
+        plant = """
+outside = pathlib.Path(os.environ["OUTSIDE"])
+# One entry a folder: only the first refused deletion in a folder was ever repaired the harmful way.
+plants = {"hard": lambda path: path.hardlink_to(outside / "private"),
+          "file-link": lambda path: path.symlink_to(outside / "private"),
+          "folder-link": lambda path: path.symlink_to(outside / "inner"),
+          "dangling": lambda path: path.symlink_to(outside / "absent"),
+          "own": lambda path: (path.write_bytes(b"x"), path.chmod(0))}
+for place in (session, session / "tmp"):
+    for mode in (0o755, 0o555, 0o500, 0o400, 0o600, 0):
+        for name, plant in plants.items():
+            folder = place / f"{name}-{mode:o}"
+            (folder / "below").mkdir(parents=True)
+            plant(folder / "below" / name)
+            (folder / "below").chmod(mode)
+            folder.chmod(mode)
+session.chmod(0o500)
+if os.environ.get("HANG"):
+    time.sleep(30)
+"""
+        cases = [("verifier", {}, (), 0), ("builder", {}, (), 0), ("investigator", {}, (), 0),
+                 ("verifier", {"AGENT_EXIT": "7"}, (), 7), ("builder", {"HANG": "1"}, ("--timeout", "3"), 124)]
+        for role, extra, arguments, expected in cases:
+            with self.subTest(role=role, expected=expected):
+                fx = Fixture(self)
+                folder, state = self.outside(fx)
+                before = state()
+                fx.agent(plant)
+                result = fx.launch(*arguments, role=role, env=dict(fx.env, OUTSIDE=str(folder), **extra))
+                self.assertEqual(state(), before, "removing the session changed something outside it")
+                self.status(result, expected)
+                self.assertEqual(fields(header_and_body(fx.out)[0]).get("Cleanup"), "ok")
+                self.assertFalse(fx.session.exists())
+
+    def test_LINK_D3_failed_removal_is_reported_and_not_retried_at_exit(self):
+        fx = Fixture(self)
+        folder, state = self.outside(fx)
+        before = state()
+        fx.agent("""
+place = session / "tmp/closed"
+place.mkdir()
+(place / "hard").hardlink_to(pathlib.Path(os.environ["OUTSIDE"]) / "private")
+place.chmod(0o555)
+""")
+        # Every deletion of the linked name is refused, as on a file system that turned read-only.
+        env = fx.hook("""
+import errno, os
+def audit(event, args):
+    if event == "os.remove" and os.fsdecode(args[0]).endswith("hard"):
+        with open(os.environ["OUT"], "rb") as header, open(os.environ["TRIED"], "a") as log:
+            log.write("during " if b"Cleanup: pending" in header.read() else "after ")
+        raise PermissionError(errno.EACCES, "fixture refuses deletion", args[0])
+sys.addaudithook(audit)
+""", OUTSIDE=str(folder), TRIED=str(fx.root / "tried"))
+        root = fx.home / ".cache/am"
+        root.mkdir(parents=True, mode=0o750)
+        mode = root.stat().st_mode
+        result = fx.launch(env=env)
+        tried = (fx.root / "tried").read_text().split()
+        self.assertEqual(set(tried), {"during"}, "deletion was tried again once cleanup had been reported")
+        self.assertEqual(state(), before)
+        self.status(result, 3)
+        self.assertRegex(fields(header_and_body(fx.out)[0]).get("Cleanup", ""), "^failed: temporary folder ")
+        self.assertTrue((fx.session / "tmp/closed/hard").exists())
+        self.assertEqual(root.stat().st_mode, mode)
+
+    def test_LINK_D4_hard_linked_answer_is_kept_and_not_published(self):
+        for role, family in (("verifier", "codex"), ("investigator", "codex"), ("investigator", "claude")):
+            with self.subTest(role=role, family=family):
+                fx = Fixture(self)
+                folder, state = self.outside(fx)
+                before = state()
+                fx.agent("""
+answer = session / "answer"
+answer.unlink()
+answer.hardlink_to(pathlib.Path(os.environ["OUTSIDE"]) / "private")
+""")
+                result = fx.launch(role=role, family=family, env=dict(fx.env, OUTSIDE=str(folder)))
+                self.status(result, 1)
+                self.assertNotIn(b"outside content", fx.out.read_bytes())
+                self.assertRegex(fields(header_and_body(fx.out)[0]).get("Result", ""),
+                                 r"^failed: cannot save answer: .*hard link.*; answer left in ")
+                self.assertTrue(fx.session.is_dir())
+                self.assertEqual(state(), before)
+
+    def test_LINK_D5_leftover_pool_metadata_is_never_written_through(self):
+        fx = Fixture(self)
+        folder, state = self.outside(fx)
+        before = state()
+        self.status(fx.launch(), 0)
+        metadata, = (fx.home / ".cache/am-pool").glob("*/slot-1.json")
+        leftover = metadata.with_name(metadata.name + ".tmp")
+        for kind in ("hard link", "own file"):
+            with self.subTest(kind=kind):
+                if kind == "hard link":
+                    leftover.hardlink_to(folder / "private")
+                else:
+                    leftover.write_text("interrupted")
+                # A folder of its own: the third check in one folder would need a decision note.
+                fx.out = fx.root / kind.replace(" ", "-") / "answer.md"
+                fx.env["OUT"] = str(fx.out)
+                self.status(fx.launch(), 0)
+                self.assertEqual(state(), before)
+                self.assertFalse(leftover.exists())
+                self.assertEqual(json.loads(metadata.read_text())["commit"], fx.commit)
+                self.assertIn("warm reset", fx.out.read_text())
+
+    def test_LINK_P2_ordinary_evidence_keeps_contents_modes_times_and_links(self):
+        fx = Fixture(self)
+        fx.agent("""
+import subprocess
+(evidence / "closed/empty").mkdir(parents=True)
+(evidence / "closed/tool").write_bytes(b"#!/bin/sh")
+(evidence / "closed/tool").chmod(0o750)
+(evidence / "closed/large").write_bytes(b"0123456789abcdef" * 200000)
+(evidence / "none").write_bytes(b"")
+os.utime(evidence / "closed/tool", (1700000000, 1600000000))
+(evidence / "link").symlink_to("closed/tool")
+os.link(evidence / "link", evidence / "link-twice", follow_symlinks=False)
+os.mkfifo(evidence / "pipe")
+(evidence / "closed").chmod(0o555)
+""")
+        self.status(fx.launch(), 0)
+        copied = tree(fx.copied)
+        self.addCleanup((fx.copied / "closed").chmod, 0o755)
+        self.assertEqual(sorted(copied), ["closed", "closed/empty", "closed/large", "closed/tool", "link",
+                                          "link-twice", "none"])
+        self.assertEqual(copied["closed/large"], ("file", b"0123456789abcdef" * 200000))
+        self.assertEqual((copied["link"], copied["link-twice"]), (("link", "closed/tool"),) * 2)
+        info = (fx.copied / "closed/tool").stat()
+        self.assertEqual((stat.S_IMODE(info.st_mode), info.st_mtime, info.st_nlink), (0o750, 1600000000, 1))
+        self.assertEqual(stat.S_IMODE((fx.copied / "closed").stat().st_mode), 0o555)
+        _, values = self.result(fx)
+        self.assertEqual((values.get("Evidence"), values.get("Cleanup")), ("omitted 1 special entries", "ok"))
+        self.assertFalse(fx.session.exists())
+
     def test_P11_count_and_cross_role_archiving_keep_attempts_together(self):
         fx = Fixture(self)
         tasks = fx.root / "tasks"
@@ -1134,6 +1328,162 @@ target = pathlib.Path({str(outside)!r})
         self.status(fx.launch(), 0)
         _, values = self.result(fx)
         self.assertRegex(values.get("Round", ""), r"^3\b")
+
+
+    def test_SETUP_W1_inherited_git_variables_select_no_other_repository(self):
+        fx, other = Fixture(self, launch=False), Fixture(self, launch=False)
+        before = other.exclude.read_bytes()
+        environment = dict(fx.env, GIT_DIR=str(other.repo / ".git"), GIT_WORK_TREE=str(other.repo),
+                           GIT_INDEX_FILE=str(other.repo / ".git/index"))
+        self.status(subprocess.run(
+            [sys.executable, ROOT / "scripts/setup.py", "--project", fx.repo, "--id", "demo",
+             "--private", fx.private, "--method", fx.method],
+            env=environment, capture_output=True, text=True, timeout=30), 0)
+        self.assertEqual(other.exclude.read_bytes(), before, "another repository's ignore list changed")
+        self.assertIn("/.claude/agents/builder.md", fx.exclude.read_text().splitlines())
+        source = (fx.method / "SOURCE").read_text().splitlines()[0]
+        self.assertNotIn(other.commit, source)
+        # Where the user's own Git configuration lies is still respected.
+        config = fx.root / "gitconfig"
+        config.write_text("[broken\n")
+        refused = subprocess.run(
+            [sys.executable, ROOT / "scripts/setup.py", "--project", fx.repo, "--id", "demo",
+             "--private", fx.private, "--method", fx.method],
+            env=dict(fx.env, GIT_CONFIG_GLOBAL=str(config)), capture_output=True, text=True, timeout=30)
+        self.status(refused, 1)
+        self.assertIn(str(config), refused.stderr)
+
+    def test_SETUP_W2_a_linked_entry_is_refused_and_its_other_name_unchanged(self):
+        for kind in ("symlink", "hard link", "dangling"):
+            for force in ((), ("--force",)):
+                with self.subTest(kind=kind, force=bool(force)):
+                    fx, other = Fixture(self, launch=False), Fixture(self, launch=False)
+                    self.status(other.setup(), 0)
+                    target = other.entry
+                    if kind == "dangling":
+                        target = other.root / "nothing-here.md"
+                    before = target.read_bytes() if target.exists() else None
+                    if kind == "hard link":
+                        os.link(target, fx.entry)
+                    else:
+                        fx.entry.symlink_to(target)
+                    refused = fx.setup(*force)
+                    self.assertEqual(target.read_bytes() if target.exists() else None, before)
+                    self.status(refused, 1)
+                    self.assertIn(str(fx.entry), refused.stderr)
+                    self.assertFalse(fx.method.exists(), "refused after installing")
+                    self.assertFalse(fx.private.exists(), "refused after creating records")
+
+    def test_SETUP_W3_a_failed_write_keeps_the_ignore_list(self):
+        fx = Fixture(self, launch=False)
+        self.status(fx.setup(), 0)
+        fx.exclude.write_text("secret-notes\n*.key")
+
+        def full_disk():
+            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+
+        failed = subprocess.run(
+            [sys.executable, ROOT / "scripts/setup.py", "--project", fx.repo, "--id", "demo",
+             "--private", fx.private, "--method", fx.method],
+            env=fx.env, capture_output=True, text=True, timeout=30, preexec_fn=full_disk)
+        self.assertEqual(fx.exclude.read_text(), "secret-notes\n*.key")
+        self.status(failed, 1)
+        # A write that breaks off inside the new line leaves no shorter pattern, which could hide more.
+        existing = fx.exclude.stat().st_size
+
+        def nearly_full_disk():
+            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (existing + 10, existing + 10))
+
+        failed = subprocess.run(
+            [sys.executable, ROOT / "scripts/setup.py", "--project", fx.repo, "--id", "demo",
+             "--private", fx.private, "--method", fx.method],
+            env=fx.env, capture_output=True, text=True, timeout=30, preexec_fn=nearly_full_disk)
+        self.assertEqual(fx.exclude.read_text(), "secret-notes\n*.key")
+        self.status(failed, 1)
+        self.status(fx.setup(), 0)
+        self.assertEqual(fx.exclude.read_text(), "secret-notes\n*.key\n/.claude/agents/builder.md\n")
+
+    def test_SCOPE_H1_repository_hooks_do_not_run_outside_the_session(self):
+        for family in ("claude", "codex"):
+            for role in ("reviewer", "challenger", "verifier", "builder", "investigator"):
+                for place in ("default", "in the work tree"):
+                    with self.subTest(role=role, family=family, place=place):
+                        fx = Fixture(self)
+                        fx.agent()
+                        ran = fx.root / "hooks-ran"
+                        hooks = fx.repo / ".git/hooks"
+                        if place != "default":
+                            hooks = fx.repo / ".githooks"
+                            fx.git("config", "core.hooksPath", ".githooks")
+                        hooks.mkdir(exist_ok=True)
+                        if role in ("reviewer", "challenger"):
+                            (fx.repo / "tracked").write_text("changed")
+                        for name in ("post-checkout", "post-index-change", "reference-transaction"):
+                            (hooks / name).write_text(f'#!/bin/sh\necho {name} >>"{ran}"\n')
+                            (hooks / name).chmod(0o755)
+                        launched = fx.launch(role=role, family=family)
+                        self.status(launched, 0)
+                        self.assertFalse(ran.exists(), ran.read_text() if ran.exists() else "")
+
+    def test_SCOPE_R1_a_results_folder_turned_into_a_link_is_not_followed(self):
+        """Another folder, the agent's own renamed one, or a link higher up, for every way a run ends."""
+        for role, place, ending in (
+                *(("builder", place, ending) for place in ("other", "renamed", "above")
+                  for ending in ("exit", "stop", "timeout")),
+                ("verifier", "other", "exit"), ("verifier", "above", "exit")):
+            with self.subTest(role=role, place=place, ending=ending):
+                fx = Fixture(self)
+                fx.out = fx.root / "job/reports/answer.md"
+                fx.env["OUT"] = str(fx.out)
+                fx.out.parent.mkdir(parents=True)
+                other, ready = fx.root / "other", fx.root / "ready"
+                other.mkdir()
+                (other / fx.out.name).write_text("precious")
+                (other / "answer.log").write_text("not for the launcher")
+                fx.agent(f"""
+                    import signal
+                    if evidence:
+                        (evidence / "proof").write_text("proof")
+                    folder = pathlib.Path({str(fx.out.parent if place != "above" else fx.out.parent.parent)!r})
+                    folder.rename(folder.with_name("renamed"))
+                    folder.symlink_to("renamed" if {place!r} == "renamed" else {str(other)!r})
+                    seen = pathlib.Path({str(fx.root / "seen")!r})
+                    if {place!r} == "renamed":
+                        seen.write_bytes((folder / {fx.out.name!r}).read_bytes())
+                    pathlib.Path({str(ready)!r}).touch()
+                    if {ending!r} != "exit":
+                        signal.pause()
+                """)
+                process = fx.spawn([sys.executable, RUN, *fx.launch_args(
+                    role, "codex", ("--timeout", "2") if ending == "timeout" else ())])
+                if ending == "stop":
+                    self.eventually(ready.exists, "the agent never replaced the folder")
+                    process.terminate()
+                _, stderr = process.communicate(timeout=20)
+                self.assertEqual({path.name: path.read_text() for path in other.iterdir()},
+                                 {fx.out.name: "precious", "answer.log": "not for the launcher"})
+                self.assertNotIn("not for the launcher", stderr)
+                if place == "renamed":
+                    self.assertEqual((fx.root / "job/renamed" / fx.out.name).read_bytes(),
+                                     (fx.root / "seen").read_bytes())
+                self.assertEqual(process.returncode, 143 if ending == "stop" else 1, stderr)
+                self.assertIn("cannot save answer", stderr)
+                kept = re.search(r"answer left in (\S+)", stderr)
+                self.assertIsNotNone(kept, stderr)
+                self.assertEqual((Path(kept[1]) / "answer").read_bytes(), ANSWER)
+
+    def test_SCOPE_R2_a_results_folder_made_anew_still_receives_the_answer(self):
+        fx = Fixture(self)
+        fx.agent(f"""
+            import shutil
+            results = pathlib.Path({str(fx.out.parent)!r})
+            shutil.rmtree(results)
+            results.mkdir()
+        """)
+        self.status(fx.launch(role="builder"), 0)
+        self.assertEqual(header_and_body(fx.out)[1], ANSWER)
 
 
 if __name__ == "__main__":

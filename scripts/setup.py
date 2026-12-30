@@ -194,6 +194,9 @@ def main():
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+    # A hook or a shell can export GIT_DIR and the like, which take precedence over -C.
+    for key in subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True).split():
+        os.environ.pop(key, None)
     project = Path(args.project).expanduser().resolve()
     private_path = Path(args.private).expanduser().absolute()
     private = private_path.resolve()
@@ -216,6 +219,12 @@ def main():
                   "(its SOURCE, and the entry and launcher it wrote).", file=sys.stderr)
             return 1
     entry = project / "AGENTS.md"
+    if os.path.lexists(entry):
+        info = entry.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            print(f"Refused {entry}: a link, a file with more than one hard link or not a file, so writing "
+                  "it could change something else. Replace it with a file of its own.", file=sys.stderr)
+            return 1
     if entry.exists() and "Agent System entry" not in entry.read_text(encoding="utf-8").split("\n", 1)[0] and not args.force:
         print(f"Refused foreign {entry}; use --force to replace it.", file=sys.stderr)
         return 1
@@ -343,7 +352,20 @@ def main():
         existing = exclude.read_text(encoding="utf-8") if exclude.exists() else ""
         pattern = "/.claude/agents/builder.md"
         if pattern not in existing.splitlines():
-            write(exclude, existing + ("\n" if existing and not existing.endswith("\n") else "") + pattern + "\n")
+            line = ("\n" if existing and not existing.endswith("\n") else "") + pattern + "\n"
+            if args.dry_run:
+                write(exclude, existing + line)
+            else:
+                # Only append: the other lines are the user's and must survive a failed write.
+                exclude.parent.mkdir(parents=True, exist_ok=True)
+                size = exclude.stat().st_size if exclude.exists() else 0
+                try:
+                    with exclude.open("a", encoding="utf-8") as stream:
+                        stream.write(line)
+                except OSError:
+                    os.truncate(exclude, size)  # part of the line could be a wider pattern
+                    raise
+                print(f"Wrote {exclude}")
     return 0
 
 
