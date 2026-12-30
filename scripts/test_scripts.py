@@ -80,11 +80,16 @@ if not os.environ.get("NO_ANSWER"):
 if os.environ.get("SESSION_STDERR"):
     print(os.environ["SESSION_STDERR"], file=sys.stderr, flush=True)
 if os.environ.get("SLEEP"):
-    subprocess.Popen([sys.executable, "-c", "import pathlib, time; time.sleep(1); "
+    subprocess.Popen([sys.executable, "-c", "import pathlib, time; "
+                      "time.sleep(" + os.environ.get("CHILD_DELAY", "1") + "); "
                       "pathlib.Path(" + repr(os.environ["RECORD"] + ".child") + ").touch()"])
     time.sleep(30)
 sys.exit(int(os.environ.get("SESSION_EXIT", "0")))
 '''
+
+# For runs that must time out after answering. The stand-in agent sleeps far longer, so only its
+# start and answer have to fit, also on a busy machine.
+TIME_LIMIT = "3"
 
 SCOPE = '''#!/usr/bin/env python3
 import json, os, pathlib, sys
@@ -1424,7 +1429,7 @@ while not pathlib.Path({str(child_ready)!r}).exists():
     time.sleep(.01)
 time.sleep(30)
 ''')
-        result = self.launch("verifier", "codex", "--author-family", "claude", "--timeout", ".5")
+        result = self.launch("verifier", "codex", "--author-family", "claude", "--timeout", TIME_LIMIT)
         self.assertEqual(result.returncode, 4, result.stderr)
         output = self.out.read_text()
         self.assertEqual(output.split("\n\n", 1)[1], "answer\n  unchanged\n")
@@ -1674,7 +1679,7 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
                     code = process.returncode
                 else:
                     result = self.launch("verifier", "codex", "--author-family", "claude",
-                                         *(["--timeout", ".3"] if outcome == "timeout" else []))
+                                         *(["--timeout", TIME_LIMIT] if outcome == "timeout" else []))
                     code, stderr = result.returncode, result.stderr
                 self.assertEqual(code, expected, stderr)
                 output = self.out.read_text()
@@ -1879,8 +1884,8 @@ pathlib.Path({str(marker)!r}).touch()
             self.assertFalse(Path(f"/proc/{pid}").exists(), "preflight descendant survived timeout")
 
     def test_PREFLIGHT_P4_agent_timeout_excludes_preflight_time(self):
-        self.install_preflight('time.sleep(0.5)\nprint("finished preflight")')
-        self.verifier("codex", "--timeout", "0.3")
+        self.install_preflight('time.sleep(4)\nprint("finished preflight")')
+        self.verifier("codex", "--timeout", TIME_LIMIT)
         self.assertRegex(self.out.read_text(), r"Preflight: passed in [0-9.]+ s")
 
     def test_PREFLIGHT_P5_committed_script_runs_after_source_changes_during_lease(self):
@@ -6226,7 +6231,7 @@ subprocess.check_output = check_output
                                 NO_ANSWER="1" if outcome == "empty" else "",
                                 SLEEP="1" if outcome == "timeout" else "")
                 result = self.launch("reviewer", "codex", "--author-family", "claude",
-                                     *(("--timeout", "0.3") if outcome == "timeout" else ()))
+                                     *(("--timeout", TIME_LIMIT) if outcome == "timeout" else ()))
                 self.assertEqual(result.returncode, code, result.stderr)
                 header = self.out.read_text()
                 self.assertIn(f"Executable: {self.env['AGENT_CODEX_CMD']}\n", header)
@@ -7234,7 +7239,7 @@ os.lstat = lambda *args, **kwargs: checked_stat(original_lstat, *args, **kwargs)
                     _, stderr = process.communicate(timeout=10)
                     code = process.returncode
                 else:
-                    result = self.launch("investigator", "claude", "--web", *(["--timeout", "0.3"] if mode == "timeout" else []))
+                    result = self.launch("investigator", "claude", "--web", *(["--timeout", TIME_LIMIT] if mode == "timeout" else []))
                     code, stderr = result.returncode, result.stderr
                     record = json.loads(self.record.read_text())
                 self.assertEqual(code, {"empty": 1, "timeout": 124, "signal": 143}[mode], stderr)
@@ -7388,6 +7393,124 @@ tempfile.TemporaryDirectory.cleanup = cleanup
         self.assertIn("Author family: codex\n", self.out.read_text())
         self.assertIn("Same-family reason: user choice\n", self.out.read_text())
 
+    def test_LAUNCH_Git_overrides_cannot_redirect_checkout_or_agent(self):
+        self.install_preflight("assert 'GIT_INDEX_FILE' not in os.environ")
+        slot = Path(self.verifier()["cwd"])
+        self.hold_other_pool_slots(slot)
+        other = self.base / "other"
+        subprocess.run(["git", "clone", "-q", str(self.repo), str(other)], env=self.env, check=True)
+        index = other / ".git/index"
+        original = self.env.copy()
+        (other / "tracked").write_text("staged only")
+        subprocess.run(["git", "-C", str(other), "add", "tracked"], env=original, check=True)
+        (other / "tracked").write_text("working")
+        (other / "untracked").write_text("keep")
+        def snapshot():
+            return {p.relative_to(other): p.read_bytes() for p in other.rglob("*") if p.is_file()}
+        before = snapshot()
+        for overrides in ({"GIT_INDEX_FILE": str(index)},
+                          {"GIT_DIR": str(other / ".git"), "GIT_WORK_TREE": str(other),
+                           "GIT_COMMON_DIR": str(other / ".git"), "GIT_INDEX_FILE": str(index)},
+                          {"GIT_OBJECT_DIRECTORY": str(other / "missing")},
+                          {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.worktree",
+                           "GIT_CONFIG_VALUE_0": str(other)}):
+            with self.subTest(overrides=overrides):
+                self.env = dict(original, **overrides)
+                record = self.verifier()
+                self.assertEqual(snapshot(), before)
+                self.assertIsNone(record["git_index_file"])
+                self.assertEqual(Path(record["cwd"]), slot)
+        clean = self.base / "clean-index"
+        shutil.copyfile(self.repo / ".git/index", clean)
+        self.env = dict(original, GIT_INDEX_FILE=str(clean))
+        (self.repo / "tracked").write_text("unstaged")
+        self.round_decision()
+        rejected = self.launch("verifier")
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("requires tracked files to match HEAD", rejected.stderr)
+        self.assertEqual(snapshot(), before)
+
+    def test_LAUNCH_Git_overrides_do_not_change_snapshot_or_ignore_rules(self):
+        slot = Path(self.verifier()["cwd"])
+        self.hold_other_pool_slots(slot)
+        nested = slot / "nested"
+        nested.mkdir()
+        (nested / ".gitignore").write_text("*\n")
+        (nested / "leftover").touch()
+        self.env["GIT_LITERAL_PATHSPECS"] = "1"
+        self.assertEqual(self.verifier()["cwd"], str(slot))
+        with self.subTest("ignore rules"):
+            self.assertFalse(nested.exists())
+        del self.env["GIT_LITERAL_PATHSPECS"]
+        with self.subTest("attributes"):
+            self.env["GIT_ATTR_SOURCE"] = "absent-revision"
+            self.assertEqual(self.verifier()["cwd"], str(slot))
+        del self.env["GIT_ATTR_SOURCE"]
+        alternate = self.base / "alternate"
+        shutil.copyfile(self.repo / ".git/index", alternate)
+        before = alternate.read_bytes()
+        (self.repo / "tracked").write_text("new snapshot")
+        self.env.update(GIT_INDEX_FILE=str(alternate), GIT_CONFIG_PARAMETERS="'core.bare=true'")
+        result = self.launch("reviewer", "claude")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        record = json.loads(self.record.read_text())
+        self.assertIsNone(record["git_index_file"])
+        self.assertEqual(record["changed"], "new snapshot")
+        self.assertEqual(alternate.read_bytes(), before)
+
+    def test_LAUNCH_git_child_keeps_lease_on_death(self):
+        # Stop real Git just before it processes the selected operation. The
+        # wrapper execs Git with the descriptors it got from the launcher.
+        self.install_preflight("pathlib.Path(os.environ['PHASE']).touch()")
+        phase = self.base / "preflight"
+        self.env["PHASE"] = str(phase)
+        slot = Path(self.verifier()["cwd"])
+        self.hold_other_pool_slots(slot)
+        ready, release = self.base / "ready", self.base / "release"
+        wrapper = self.bin / "git"
+        real = wrapper.resolve()
+        wrapper.unlink()
+        wrapper.write_text(f"""#!{sys.executable}
+import os, pathlib, sys, time
+args = sys.argv[1:]
+which = os.environ.get('BLOCK_GIT')
+def exists(name):
+    return pathlib.Path(name).exists()
+if (which == "remove" and 'remove' in args and 'worktree' in args or
+    which == "pin" and '--absolute-git-dir' in args and {str(slot)!r} in args and exists({str(slot.with_suffix('.json'))!r}) or
+    which == "post" and exists({str(phase)!r}) and 'ls-files' in args or
+    which == "final" and exists({str(self.record)!r}) and 'ls-files' in args):
+    pathlib.Path({str(ready)!r}).touch()
+    end = time.monotonic() + 15
+    while not exists({str(release)!r}) and time.monotonic() < end:
+        time.sleep(.02)
+os.execv({str(real)!r}, ['git', *args])
+""")
+        wrapper.chmod(0o755)
+        for which in ("pin", "post", "final", "remove"):
+            with self.subTest(phase=which):
+                for flag in (ready, release, phase, self.record):
+                    flag.unlink(missing_ok=True)
+                if which == "remove":
+                    (slot / ".git").unlink()
+                self.env["BLOCK_GIT"] = which
+                child = self.start_launcher()
+                try:
+                    deadline = time.monotonic() + 12
+                    while not ready.exists() and child.poll() is None and time.monotonic() < deadline:
+                        time.sleep(.02)
+                    self.assertTrue(ready.exists(), which)
+                    child.kill()
+                    child.wait(timeout=5)
+                    with slot.with_suffix(".lock").open("rb") as lock:
+                        with self.assertRaises(BlockingIOError):
+                            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                finally:
+                    release.touch()
+                    child.communicate(timeout=10)
+                with slot.with_suffix(".lock").open("rb") as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
     def test_snapshot_preserves_repository(self):
         (self.repo / "tracked").write_text("staged")
         self.git("add", "tracked")
@@ -7440,10 +7563,15 @@ tempfile.TemporaryDirectory.cleanup = cleanup
         self.assertNotIn("Skipped untracked", output)
         self.assertEqual((self.repo / ".git/index").read_bytes(), index)
 
-    def test_failed_checkout_hook_removes_registered_worktree(self):
-        hook = self.repo / ".git/hooks/post-checkout"
-        hook.write_text("#!/bin/sh\nexit 1\n")
-        hook.chmod(0o755)
+    def test_failed_checkout_removes_registered_worktree(self):
+        # Git reports a failure after registering the checkout, as with a failing post-checkout hook.
+        folder = self.base / "failing-git"
+        folder.mkdir()
+        wrapper = folder / "git"
+        wrapper.write_text(f'#!/bin/sh\n{shutil.which("git")} "$@" || exit\n'
+                           'case " $* " in *" worktree add "*) exit 1;; esac\n')
+        wrapper.chmod(0o755)
+        self.env["PATH"] = f"{folder}:{self.env['PATH']}"
         result = self.launch("reviewer", "claude", "--author-family", "codex")
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("returned non-zero exit status 1", result.stderr)
@@ -7485,17 +7613,18 @@ tempfile.TemporaryDirectory.cleanup = cleanup
         self.assertNotEqual(result.returncode, 0, "oversized untracked blob was stored")
 
     def test_timeout_keeps_partial_answer_and_removes_worktree(self):
-        self.env["SLEEP"] = "1"
+        # The child would write after the limit; look once its time has passed.
+        self.env.update(SLEEP="1", CHILD_DELAY="4")
         for family in ("claude", "codex"):
             with self.subTest(family=family):
                 result = self.launch("verifier", family, "--author-family",
                                      "codex" if family == "claude" else "claude",
-                                     "--timeout", "0.5")
+                                     "--timeout", TIME_LIMIT)
                 self.assertEqual(result.returncode, 124, result.stderr)
                 self.assertIn("Exit code: 124\n\nanswer\n  unchanged\n", self.out.read_text())
                 self.assert_session_cleaned(json.loads(self.record.read_text()))
                 self.assertEqual(self.non_pool_worktrees().count("worktree "), 1)
-                time.sleep(0.8)
+                time.sleep(3)
                 self.assertFalse(Path(str(self.record) + ".child").exists(), "session child survived timeout")
 
     def test_private_path_in_brief_is_refused(self):
@@ -8086,7 +8215,7 @@ pathlib.Path(os.environ["RECORD"] + ".ready").touch()
                     record = self.base / f"{role}-{outcome}.json"
                     self.env["SESSION_EXIT"] = "7" if outcome == "failure" else "0"
                     self.env["SLEEP"] = "1" if outcome not in ("normal", "failure") else ""
-                    extra = ("--timeout", "1") if outcome == "timeout" else ()
+                    extra = ("--timeout", TIME_LIMIT) if outcome == "timeout" else ()
                     process = self.start_launcher(*extra, role=role, record=record)
                     data = self.wait_agent_ready(record)
                     if isinstance(outcome, signal.Signals):
@@ -8341,7 +8470,8 @@ pathlib.Path(os.environ["RECORD"]).write_text(json.dumps(record))
 
     def detached_agent(self):
         self.agent_extra('''
-child = subprocess.Popen([sys.executable, "-c", "import pathlib, time; time.sleep(1.5); "
+child = subprocess.Popen([sys.executable, "-c", "import pathlib, time; "
+                          "time.sleep(" + os.environ.get("CHILD_DELAY", "1.5") + "); "
                           "pathlib.Path(" + repr(os.environ["RECORD"] + ".detached") + ").touch()"],
                          start_new_session=True)
 pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()) + " " + str(child.pid))
@@ -8363,12 +8493,12 @@ pathlib.Path(os.environ["RECORD"] + ".pids").write_text(str(os.getpid()) + " " +
                 self.record = self.base / ("timeout.json" if timeout else "normal.json")
                 self.env["RECORD"] = str(self.record)
                 if timeout:
-                    self.env["SLEEP"] = "1"
+                    self.env.update(SLEEP="1", CHILD_DELAY="4")
                 result = self.launch("verifier", "codex", "--author-family", "claude",
-                                     *( ("--timeout", "0.4") if timeout else () ))
+                                     *( ("--timeout", TIME_LIMIT) if timeout else () ))
                 self.assertEqual(result.returncode, 124 if timeout else 0, result.stderr)
                 self.assertTrue(self.out.read_text().endswith("answer\n  unchanged\n"))
-                time.sleep(1.6)
+                time.sleep(3 if timeout else 1.6)
                 self.assertFalse(Path(str(self.record) + ".detached").exists())
                 self.assertFalse(Path(str(self.record) + ".child").exists())
 
@@ -8451,7 +8581,7 @@ assert evidence.parent == pathlib.Path(os.environ["TMPDIR"]).parent and not evid
 (cwd / "discard.txt").write_text("discard")
 ''')
         self.env["SLEEP"] = "1"
-        result = self.launch("verifier", "codex", "--author-family", "claude", "--timeout", "0.4")
+        result = self.launch("verifier", "codex", "--author-family", "claude", "--timeout", TIME_LIMIT)
         self.assertEqual(result.returncode, 124, result.stderr)
         self.assertIn("Exit code: 124\n", self.out.read_text())
         self.assertIn("candidate unchanged", self.out.read_text())
@@ -8632,7 +8762,7 @@ shutil.copytree = fail_evidence
                     self.env.pop("SLEEP", None)
                 self.round_decision()
                 result = self.launch("verifier", "codex", "--author-family", "claude",
-                                     *(("--timeout", "0.4") if code == 124 else ()))
+                                     *(("--timeout", TIME_LIMIT) if code == 124 else ()))
                 self.assertEqual(result.returncode, code or 3, result.stderr)
                 self.assertIn(f"Cleanup failed: evidence copy {kept}: forced evidence {operation} failure",
                               result.stderr)
@@ -9606,7 +9736,7 @@ pathlib.Path.mkdir = mkdir
                     _, stderr = process.communicate(timeout=10)
                     self.assertEqual(process.returncode, 143, stderr)
                 else:
-                    extra = ("--timeout", "0.3") if outcome == "timeout" else ()
+                    extra = ("--timeout", TIME_LIMIT) if outcome == "timeout" else ()
                     if outcome == "refusal":
                         extra = ("--timeout", "0")
                     result = self.launch("verifier", "codex", "--author-family", "claude", *extra)
@@ -10405,7 +10535,7 @@ subprocess.Popen = spawn
             self.configure_scope(present=False)
         elif outcome == "timeout":
             self.env.update(SLEEP="1", SESSION_STDERR="timeout log tail")
-            extra = ("--timeout", "0.3")
+            extra = ("--timeout", TIME_LIMIT)
         elif outcome == "refusal":
             extra = ("--before", "HEAD")
         for closed in (True, False):
@@ -12193,6 +12323,26 @@ r.lock.close()
         self.assertIn(f"{ended}: done, exit 7,", output.splitlines()[0])
         self.assertIn(f"{running}: running, exit unknown,", output.splitlines()[1])
         self.assertIn(f"{other}: running, exit unknown,", output.splitlines()[2])
+
+    def test_LAUNCH_wait_pid_namespace(self):
+        sandbox = ["bwrap", "--unshare-user", "--unshare-pid", "--ro-bind", "/", "/", "--proc", "/proc"]
+        if not shutil.which("bwrap") or subprocess.run([*sandbox, "/usr/bin/true"], capture_output=True).returncode:
+            self.skipTest("requires PID namespace")
+        args, holder = self.destination()
+        ino = args.out.with_suffix(".lock").stat().st_ino
+        locks = subprocess.check_output([*sandbox, "/usr/bin/cat", "/proc/locks"], text=True)
+        self.assertFalse(any(" FLOCK " in line and f":{ino} " in line for line in locks.splitlines()))
+        def check_live(seconds):
+            proc = subprocess.run([*sandbox, sys.executable, str(ROOT / "scripts/run.py"), "--wait",
+                                   str(args.out), "--deadline-sec", seconds], text=True, capture_output=True,
+                                  timeout=15)
+            self.assertEqual(proc.returncode, 3, proc.stdout + proc.stderr)
+            self.assertIn(": running, exit unknown,", proc.stdout)
+        check_live("7")
+        holder.refused("refusal before release")
+        check_live("0")
+        holder.lock.close()
+        self.assertIn(": launch refused, exit 2,", self.wait(args.out)[0])
 
     def test_WAIT_C6_invalid_inputs_refused_before_any_output(self):
         ended = self.terminal()

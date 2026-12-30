@@ -43,10 +43,12 @@ ADMISSION_DEFAULTS = {
     "MEM_AVAILABLE": 8 * 1024**3, "SWAP_FREE": 10,
     "CGROUP_HEADROOM": 4 * 1024**3, "MAX_WAIT": 1800,
 }
-GIT_CONFIG = ("-c", "core.fsmonitor=false", "-c", "core.splitIndex=false")
+# A repository's hooks can lie in its work tree, where an agent may write. They must never run here,
+# outside the agent's sandbox.
+GIT_CONFIG = ("-c", "core.fsmonitor=false", "-c", "core.splitIndex=false", "-c", "core.hooksPath=/dev/null")
 CHECKOUT_CONFIG = ("-c", "core.sparseCheckout=false", "-c", "core.sparseCheckoutCone=false",
-                   "-c", "index.sparse=false", "-c", "core.hooksPath=/dev/null",
-                   "-c", "core.untrackedCache=false", "-c", "submodule.recurse=false")
+                   "-c", "index.sparse=false", "-c", "core.untrackedCache=false",
+                   "-c", "submodule.recurse=false")
 BUILD_INPUTS = {
     "package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml",
     "Cargo.lock", "Gemfile.lock", "composer.lock", "flake.lock",
@@ -306,7 +308,7 @@ def result_lock_held(path):
     with open("/proc/locks") as locks:
         for line in locks.read().splitlines():
             fields = line.split()
-            if len(fields) >= 6 and fields[1] == "FLOCK":
+            if len(fields) >= 6 and fields[1] in ("FLOCK", "OFDLCK"):
                 major, minor, inode = fields[5].split(":")
                 if (int(major, 16), int(minor, 16), int(inode)) == identity:
                     return True
@@ -570,6 +572,20 @@ def evidence_folder(source):
         return source.parent
 
 
+def copy_single_link(source, destination):
+    # Another name for this file may lie outside the session, so its contents may not be evidence.
+    # Copy the opened file itself: the name could lead elsewhere by then.
+    descriptor = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            # Not an OSError: copytree would collect it and copy the rest first.
+            raise ValueError(f"file with more than one hard link, or replaced: {source}")
+        shutil.copy2(f"/proc/self/fd/{descriptor}", destination)
+    finally:
+        os.close(descriptor)
+
+
 def copy_evidence(source, destination):
     if not stat.S_ISDIR(source.lstat().st_mode):
         raise OSError(f"non-directory evidence: {source}")
@@ -595,7 +611,8 @@ def copy_evidence(source, destination):
                                           dir=destination.parent)
     try:
         staged = Path(staging.name) / "copy"
-        shutil.copytree(source, staged, symlinks=True, ignore=ignore_special)
+        shutil.copytree(source, staged, symlinks=True, ignore=ignore_special,
+                        copy_function=copy_single_link)
         if os.path.lexists(destination):
             raise FileExistsError(f"evidence destination appeared during the session: {destination}")
         staged.rename(destination)
@@ -651,6 +668,13 @@ class ResultDestination:
                 raise OSError(f"non-regular result lock: {lockpath}")
             try:
                 fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                # FLOCK entries disappear from /proc/locks in a child PID
+                # namespace. Mirror ownership on the same open description
+                # with a PID-independent lock. Both expire on the last close.
+                # Linux struct flock starts with short l_type; zero the rest
+                # (SEEK_SET, whole file, pid 0) including ABI-specific padding.
+                whole = fcntl.F_WRLCK.to_bytes(2, sys.byteorder) + bytes(62)
+                fcntl.fcntl(self.lock, fcntl.F_OFD_SETLK, whole)
             except BlockingIOError:
                 raise BlockingIOError(f"another launcher owns {self.out}") from None
             if not os.path.samestat(os.fstat(self.lock.fileno()), lockpath.lstat()):
@@ -701,7 +725,16 @@ class ResultDestination:
             if directory_lock is not None:
                 os.close(directory_lock)
 
+    def check_folder(self, create=False):
+        # The folder was resolved at the start. An agent that can write around it may have put a link
+        # there or above it. Neither write, create, remove nor read anything through that.
+        if self.out.parent.resolve() != self.out.parent:
+            raise OSError(f"results folder now leads elsewhere: {self.out.parent}")
+        if create:
+            self.out.parent.mkdir(parents=True, exist_ok=True)
+
     def write(self, contents):
+        self.check_folder()
         # A sibling temporary file keeps replacement on the same filesystem.
         name = None
         marker = None
@@ -751,6 +784,7 @@ class ResultDestination:
         except Exception:
             try:
                 # Replacement may fail while the already claimed file is writable.
+                self.check_folder()
                 with open_result(self.out, os.O_WRONLY, "wb") as stream:
                     info = os.fstat(stream.fileno())
                     if (info.st_nlink != 1 or self.marker is None
@@ -762,6 +796,7 @@ class ResultDestination:
                 self.published = False
                 # Remove only our stale running marker if neither write succeeds.
                 try:
+                    self.check_folder()
                     current = self.out.lstat()
                     if (self.marker is not None
                             and os.path.samestat(current, os.fstat(self.marker))):
@@ -791,7 +826,11 @@ class ResultDestination:
         contents = (self.header + f"Result: {header_value(reason)}\n"
                     f"Session folder: {header_value(answer.parent)}\n"
                     f"End UTC: {utc()}\nExit code: {code}\n").encode("utf-8", errors="backslashreplace")
+        stopped = self.signal_code
         self.write_terminal(contents, code)
+        if stopped is not None and not self.published:
+            # No header could name the signal that ended the run. The exit status still does.
+            self.code = stopped
         diagnostic(reason)
         return code
 
@@ -852,14 +891,15 @@ def registered_gitfile(admin):
     return Path(os.path.normpath(admin / path))
 
 
-def cleanup_worktrees(repo, session):
+def cleanup_worktrees(repo, session, pass_fds=()):
     try:
         probe = subprocess.run(["git", "--no-optional-locks", "-C", str(repo), *GIT_CONFIG,
                                 "rev-parse", "--is-inside-work-tree"],
-                               text=True, capture_output=True)
+                               text=True, capture_output=True, pass_fds=pass_fds)
         if probe.returncode or probe.stdout.strip() != "true":
             return
-        entries = git(repo, "worktree", "list", "--porcelain", "-z", text=False).split(b"\0")
+        run = partial(git, repo, pass_fds=pass_fds)
+        entries = run("worktree", "list", "--porcelain", "-z", text=False).split(b"\0")
         for entry in entries:
             if not entry.startswith(b"worktree "):
                 continue
@@ -867,7 +907,7 @@ def cleanup_worktrees(repo, session):
             if not path.is_relative_to(session):
                 continue
             try:
-                git(repo, "worktree", "remove", "--force", "--force", str(path))
+                run("worktree", "remove", "--force", "--force", str(path))
             except Exception as error:
                 cleanup_failed(f"worktree remove {path}", error)
                 if path.exists():
@@ -875,7 +915,7 @@ def cleanup_worktrees(repo, session):
                 # A missing checkout may no longer be removable through Git. Remove
                 # only its matching registration, including in a linked repository.
                 try:
-                    common = Path(os.fsdecode(git(repo, "rev-parse", "--git-common-dir", text=False)))
+                    common = Path(os.fsdecode(run("rev-parse", "--git-common-dir", text=False)))
                     if not common.is_absolute():
                         common = repo / common
                     for admin in (common / "worktrees").iterdir():
@@ -965,11 +1005,11 @@ def discover_servers(executable, cwd, env, timeout, log, result):
         stop_session("", process)
 
 
-def pin_checkout(work):
+def pin_checkout(work, pass_fds):
     """Remember identities before the verifier can replace checkout paths."""
-    admin = Path(git(work, "rev-parse", "--absolute-git-dir"))
+    admin = Path(git(work, "rev-parse", "--absolute-git-dir", pass_fds=pass_fds))
     paths = [work, work / ".git", admin, admin / "gitdir", admin / "commondir"]
-    tracked = git(work, *CHECKOUT_CONFIG, "ls-files", "-z", text=False).split(b"\0")
+    tracked = git(work, *CHECKOUT_CONFIG, "ls-files", "-z", text=False, pass_fds=pass_fds).split(b"\0")
     parents = {parent for raw in tracked if raw
                for parent in (work / os.fsdecode(raw)).parents if parent.is_relative_to(work)}
     paths.extend(sorted(parents - {work}, key=lambda path: len(path.parts)))
@@ -978,7 +1018,7 @@ def pin_checkout(work):
     return admin, identities, registration
 
 
-def check_verifier_source(work, commit, pinned):
+def check_verifier_source(work, commit, pinned, pass_fds):
     """Read each pinned checkout before resetting or releasing it; never repair it."""
     changed = set()
     untracked = []
@@ -1008,7 +1048,7 @@ def check_verifier_source(work, commit, pinned):
                 return "changed", [str(path)], untracked
             if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                 return "changed", [str(path)], untracked
-        run = partial(git, work, *CHECKOUT_CONFIG)
+        run = partial(git, work, *CHECKOUT_CONFIG, pass_fds=pass_fds)
         if (run("rev-parse", "HEAD") != commit
                 or run("rev-parse", "--abbrev-ref", "HEAD") != "HEAD"):
             changed.add(".git/HEAD")
@@ -1027,7 +1067,7 @@ def check_verifier_source(work, commit, pinned):
         paths = [raw for raw in run("ls-files", "-z", text=False).split(b"\0") if raw]
         # New index entries also need a parent check before any content is read.
         check_checkout_parents(work, paths)
-        mismatches = checkout_mismatches(work)
+        mismatches = checkout_mismatches(work, pass_fds)
         changed.update(os.fsdecode(raw) for raw in mismatches)
         gitlinks = {path for info, path in stages if info.startswith(b"160000 ")}
         if gitlinks.intersection(mismatches):
@@ -1396,6 +1436,42 @@ def remove_checkout_tree(path):
             path.unlink(missing_ok=True)
         except PermissionError as error:
             writable_retry(os.unlink, path, error)
+
+
+class SessionFolder(tempfile.TemporaryDirectory):
+    """A temporary folder whose removal changes the mode of its own folders only.
+
+    The standard removal also resets a file it cannot delete, which reaches any
+    file outside the session that an agent hard-linked into it."""
+
+    @classmethod
+    def _rmtree(cls, name, **_):
+        try:
+            try:
+                shutil.rmtree(name)
+            except PermissionError:
+                cls.unlock(name)
+                for _, folders, _, parent in os.fwalk(name, follow_symlinks=False):
+                    for folder in folders:
+                        cls.unlock(folder, parent)
+                shutil.rmtree(name)
+        except FileNotFoundError:
+            pass
+
+    @staticmethod
+    def unlock(name, parent=None):
+        # Pin the folder itself, never a link's target. Opening it needs no permission on it.
+        # A failure shows up when the removal is repeated.
+        try:
+            descriptor = os.open(name, os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
+        except OSError:
+            return
+        try:
+            os.chmod(f"/proc/self/fd/{descriptor}", stat.S_IMODE(os.fstat(descriptor).st_mode) | 0o700)
+        except OSError:
+            pass
+        finally:
+            os.close(descriptor)
 
 
 def remove_unused_storage(cache):
@@ -2007,6 +2083,8 @@ def choose_checkout(repo, cache, commit, fresh, leases, force_clean, untracked=(
             continue
         if lock not in leases:
             leases.append(lock)
+        pass_fds = tuple(lease.fileno() for lease in leases)
+        leased_git = partial(git, pass_fds=pass_fds)
         new_slot = not any(os.path.lexists(path) for path in (slot, metadata, temporary))
         reasons = ["new slot"] if new_slot else []
         try:
@@ -2023,30 +2101,29 @@ def choose_checkout(repo, cache, commit, fresh, leases, force_clean, untracked=(
                 # The history is unusable, so cleaning is already mandatory.
                 # Still report changes from the checkout's actual commit.
                 try:
-                    previous["commit"] = git(slot, "rev-parse", "--verify", "HEAD^{commit}")
+                    previous["commit"] = leased_git(slot, "rev-parse", "--verify", "HEAD^{commit}")
                 except (OSError, subprocess.CalledProcessError):
                     pass
         changed_reason, _ = checkout_changes(repo, previous, commit, force_clean, untracked)
         reason = "; ".join(filter(None, [changed_reason, *reasons]))
         # Absence is an interrupted-reset marker.
         metadata.unlink(missing_ok=True)
-        pass_fds = tuple(lease.fileno() for lease in leases)
         try:
-            registered = git(repo, "worktree", "list", "--porcelain", "-z", text=False)
+            registered = leased_git(repo, "worktree", "list", "--porcelain", "-z", text=False)
             if (b"worktree " + os.fsencode(slot.resolve()) + b"\0" not in registered
                     or slot.is_symlink() or not slot.is_dir()
-                    or Path(git(slot, "rev-parse", "--path-format=absolute", "--git-common-dir")).resolve() != common):
+                    or Path(leased_git(slot, "rev-parse", "--path-format=absolute", "--git-common-dir")).resolve() != common):
                 raise ValueError("missing checkout or registration")
-            if previous["commit"] != git(slot, "rev-parse", "HEAD"):
+            if previous["commit"] != leased_git(slot, "rev-parse", "HEAD"):
                 reason = (reason + "; " if reason else "") + "checkout differs from metadata"
             reset_checkout(slot, common, commit, bool(reason), pass_fds)
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
             if not new_slot or str(error) != "missing checkout or registration":
                 reason = (reason + "; " if reason else "") + f"recreated ({error})"
             try:
-                cleanup_worktrees(repo, slot)
+                cleanup_worktrees(repo, slot, pass_fds)
                 remove_checkout_tree(slot)
-                cleanup_worktrees(repo, slot)
+                cleanup_worktrees(repo, slot, pass_fds)
                 git(repo, *CHECKOUT_CONFIG, "-c", "worktree.useRelativePaths=false",
                     "worktree", "add", "--detach", str(slot), commit, pass_fds=pass_fds)
                 reset_checkout(slot, common, commit, True, pass_fds)
@@ -2054,13 +2131,15 @@ def choose_checkout(repo, cache, commit, fresh, leases, force_clean, untracked=(
                 failure = f"pool slot {slot} unusable: {error}"
                 diagnostic(failure)
                 failures.append(failure)
-                cleanup_worktrees(repo, slot)
+                cleanup_worktrees(repo, slot, pass_fds)
                 leases.remove(lock)
                 lock.close()
                 continue
-        temporary.write_text(json.dumps({
-            "uses": 1 if reason else previous["uses"] + 1, "commit": commit,
-            "commits": [commit] if reason else previous["commits"] + [commit]}))
+        # A leftover here can be another name of a file elsewhere: start a new file, never write into it.
+        temporary.unlink(missing_ok=True)
+        with temporary.open("x") as target:
+            json.dump({"uses": 1 if reason else previous["uses"] + 1, "commit": commit,
+                       "commits": [commit] if reason else previous["commits"] + [commit]}, target)
         temporary.replace(metadata)
         return slot, "; ".join([*failures, f"pool {slot}",
                                f"deep clean: {reason}" if reason else "warm reset"]), reservation
@@ -2238,7 +2317,27 @@ def check_claude_web_configuration():
         raise ValueError(f"Local claude managed/system configuration exists: {path}")
 
 
+def clear_git_context():
+    # A caller such as a hook can export an index or work tree that takes
+    # precedence over -C. Drop repository-local and command-line overrides
+    # before *any* child, including preflight, cleanup and the agent itself.
+    # Preserve user/system config locations, transport and author settings.
+    local = {
+        "GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE", "GIT_IMPLICIT_WORK_TREE",
+        "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_QUARANTINE_PATH", "GIT_NAMESPACE", "GIT_GRAFT_FILE", "GIT_SHALLOW_FILE",
+        "GIT_NO_REPLACE_OBJECTS", "GIT_REPLACE_REF_BASE", "GIT_PREFIX",
+        "GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+        "GIT_ATTR_SOURCE", "GIT_LITERAL_PATHSPECS", "GIT_GLOB_PATHSPECS",
+        "GIT_NOGLOB_PATHSPECS", "GIT_ICASE_PATHSPECS",
+    }
+    for key in list(os.environ):
+        if key in local or key.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_")):
+            del os.environ[key]
+
+
 def launch(parser, args, result):
+    clear_git_context()
     global CLEANUP_FAILURES
     if args.web and args.role != "investigator":
         parser.error("--web is allowed only for investigators")
@@ -2460,7 +2559,7 @@ def launch(parser, args, result):
     try:
         root.mkdir(parents=True, exist_ok=True)
         initial_io = write_bytes()
-        session = tempfile.TemporaryDirectory(prefix="", dir=root)
+        session = SessionFolder(prefix="", dir=root)
     except OSError as error:
         return result.refused(f"Cannot create session folder under {root}: {error}")
     try:
@@ -2575,9 +2674,10 @@ def launch(parser, args, result):
                     update_header()
                     prompt += "\n" + before_note + "\n"
                 cwd = work
-                pinned_sources = [("candidate", work, candidate, pin_checkout(work))]
+                lease_fds = tuple(lock.fileno() for lock in leases)
+                pinned_sources = [("candidate", work, candidate, pin_checkout(work, lease_fds))]
                 if before is not None:
-                    pinned_sources.append(("before", before, before_commit, pin_checkout(before)))
+                    pinned_sources.append(("before", before, before_commit, pin_checkout(before, lease_fds)))
             elif review:
                 env = dict(os.environ, GIT_INDEX_FILE=str(temp / "index"))
                 try:
@@ -2679,7 +2779,8 @@ def launch(parser, args, result):
                 path.mkdir(parents=True, exist_ok=True)
             guarded = bool(leases) or args.role == "verifier"
             if args.role == "verifier":
-                entry = git(work, *CHECKOUT_CONFIG, "ls-tree", candidate, "--", ".agents/preflight")
+                inspect = partial(git, work, *CHECKOUT_CONFIG, pass_fds=lease_fds)
+                entry = inspect("ls-tree", candidate, "--", ".agents/preflight")
                 if entry:
                     preflight = "pending"
                     update_header()
@@ -2727,15 +2828,15 @@ def launch(parser, args, result):
                     # Compare both the index and raw checkout bytes to the candidate;
                     # Git status alone can miss assume-unchanged files and conversions.
                     try:
-                        paths = git(work, *CHECKOUT_CONFIG, "ls-files", "-z", text=False).split(b"\0")
+                        paths = inspect("ls-files", "-z", text=False).split(b"\0")
                         check_checkout_parents(work, [path for path in paths if path])
-                        changed = (git(work, *CHECKOUT_CONFIG, "rev-parse", "HEAD") != candidate
-                                   or git(work, *CHECKOUT_CONFIG, "rev-parse", "--abbrev-ref", "HEAD") != "HEAD"
-                                   or git(work, *CHECKOUT_CONFIG, "diff", "--cached", "--ignore-submodules=untracked",
-                                          "--name-only", candidate)
-                                   or checkout_mismatches(work))
-                        changes = git(work, *CHECKOUT_CONFIG, "diff", "--raw", "--no-renames",
-                                      "--ignore-submodules=untracked", "-z", candidate, text=False).split(b"\0")
+                        changed = (inspect("rev-parse", "HEAD") != candidate
+                                   or inspect("rev-parse", "--abbrev-ref", "HEAD") != "HEAD"
+                                   or inspect("diff", "--cached", "--ignore-submodules=untracked",
+                                              "--name-only", candidate)
+                                   or checkout_mismatches(work, lease_fds))
+                        changes = inspect("diff", "--raw", "--no-renames",
+                                          "--ignore-submodules=untracked", "-z", candidate, text=False).split(b"\0")
                         changed = changed or any(
                             any(mode.lstrip(b":") == b"160000" for mode in header.split()[:2])
                             for header in changes[::2])
@@ -2778,7 +2879,7 @@ def launch(parser, args, result):
                     command += ["-c", "permissions.am-shield.network.enabled=true"]
                 if restricted:
                     command += ["-c", "skills.include_instructions=false"]
-                    out.parent.mkdir(parents=True, exist_ok=True)
+                    result.check_folder(create=True)
                     with open_result(out.with_suffix(".log"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, "wb") as log:
                         environment = "restricted; MCP discovery did not complete"
                         update_header()
@@ -2838,7 +2939,7 @@ def launch(parser, args, result):
             with (open_result(answer, os.O_WRONLY | os.O_CREAT
                               | (os.O_EXCL if preflight_log is not None else os.O_TRUNC), "wb")
                   if args.family == "claude" else open(os.devnull, "wb")) as stdout:
-                out.parent.mkdir(parents=True, exist_ok=True)
+                result.check_folder(create=True)
                 log_flags = os.O_WRONLY | os.O_CREAT | (os.O_APPEND if restricted else os.O_TRUNC)
                 # Reopen the held inode, not a path preflight could replace with
                 # a link. The agent must never inherit the read/write descriptor.
@@ -2905,8 +3006,10 @@ def launch(parser, args, result):
             if agent_started and args.role == "verifier":
                 findings = []
                 for label, path, commit, pinned in pinned_sources:
-                    state, details, untracked_paths = (("unconfirmed", ["stopping agent failed"], [])
-                                                      if stop_failed else check_verifier_source(path, commit, pinned))
+                    if stop_failed:
+                        state, details, untracked_paths = "unconfirmed", ["stopping agent failed"], []
+                    else:
+                        state, details, untracked_paths = check_verifier_source(path, commit, pinned, lease_fds)
                     source_failed |= label == "candidate" and state != "unchanged"
                     detail = ", ".join(ascii(item) for item in details)
                     if len(detail) > 1024:
@@ -2926,6 +3029,8 @@ def launch(parser, args, result):
                     try:
                         try:
                             with open_result(answer, os.O_RDONLY, "rb") as stream:
+                                if os.fstat(stream.fileno()).st_nlink != 1:
+                                    raise OSError("the answer file has more than one hard link")
                                 answer_bytes = stream.read()
                         except FileNotFoundError:
                             answer_bytes = b""
@@ -2939,7 +3044,7 @@ def launch(parser, args, result):
                         update_header()
                         header = result.header + ("Result: source check failed\n" if source_failed else "")
                         header += f"End UTC: {end}\nExit code: {code}\n\n"
-                        out.parent.mkdir(parents=True, exist_ok=True)
+                        result.check_folder(create=True)
                         result.save(header, answer_bytes, 4 if source_failed else code)
                         if source_failed:
                             code = 4
@@ -2960,6 +3065,7 @@ def launch(parser, args, result):
                         code = result.cannot_save(error, answer, 4 if source_failed else 1)
                 if code:
                     try:
+                        result.check_folder()
                         with open_result(out.with_suffix(".log"), os.O_RDONLY, "rb") as log:
                             if os.fstat(log.fileno()).st_nlink != 1:
                                 raise OSError(f"hard-linked session log: {out.with_suffix('.log')}")

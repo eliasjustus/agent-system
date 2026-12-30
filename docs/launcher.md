@@ -5,6 +5,17 @@ each role may read and write, verifier checkouts, limits, storage, project worke
 sessions and environment variables. Installing, upgrading, removing a pool and what each launch
 cleans up are in [setup.md](setup.md).
 
+All roles need Linux with procfs and a filesystem supporting flock and open file
+description locks. Waiting requires matching device and inode numbers in
+file metadata and the kernel lock table. Do not rely on it where these differ.
+
+The launcher clears inherited Git repository selectors such as
+`GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE` and object-directory overrides, along
+with attribute-source and pathspec overrides, before running Git or starting children.
+It also removes Git's command-line configuration environment, including indexed
+key/value pairs. User and system configuration paths
+and author identity remain available. Run with the intended repository in `--repo`.
+
 Write a bounded brief outside the repository, then run from the target project, for example:
 
 ```sh
@@ -34,6 +45,12 @@ show `exit unknown`.
 All inputs are validated before any report. Missing, nonregular, symlink or non-launcher
 results are refused at start with exit 2. Waiting only reads files and Linux's
 `/proc/locks`; it never locks, changes results, retries or relaunches a session.
+Launchers mirror the result lock with an open file description lock on the same file.
+This remains visible across PID namespaces until the last close. For a live launch
+started by an older version, wait from the original PID namespace. A sandbox may
+otherwise report it killed or finished early.
+A launch refused before its role was known has no role in its result, and `--wait`
+refuses that file (exit 2). The file itself and the launcher's stderr give the reason.
 
 List a project's open tasks with `python3 <method>/run.py --open FOLDER`, where `FOLDER` is its private
 folder. It reads `tasks/*/task.md`, takes every record with a line that starts `- State: active`,
@@ -198,10 +215,16 @@ at `--out`, with agent stderr, preflight output and MCP discovery stderr in a si
 Nonempty verifier evidence is copied into a staging directory with a fixed-length name on the
 result filesystem and moved into the sibling `<output-stem>-evidence` folder once the copy is
 complete. Regular files and directories are copied, and symbolic links are reproduced as links.
+A regular file with more than one hard link is never copied, because its other name may lie outside
+the session. One such file, also a link made on purpose, counts as a failed evidence copy: nothing
+is copied and the session folder is kept (see below). Agents should copy files into the evidence
+folder instead of hard-linking them.
 Named pipes, sockets and other special entries are skipped without opening them. When entries
 are omitted, the `Evidence:` header gives the count. Empty evidence creates no sibling folder.
 Empty answers fail.
-Temporary session folders and their worktrees are normally removed after the run.
+Temporary session folders and their worktrees are normally removed after the run. Removal makes
+read-only folders inside the session writable but never changes a file's permissions, since an agent
+may have hard-linked a file from elsewhere.
 Verifier pool slots remain for reuse.
 Use one suffix per result stem: `r.md` and `r.txt` share a lock, log and evidence.
 While a launcher runs, `--out` and its siblings (`.log`, `-evidence`, `.lock`, `.attempt-N`) belong to it.
@@ -210,7 +233,8 @@ Earlier results, logs and evidence are kept as `.attempt-N` siblings, retaining 
 refused (and then the file says so) or the destination cannot be claimed (an earlier result may
 already have moved to `.attempt-N`; stderr says why). Exit 1 with
 `Result: failed: cannot save answer: <error>; answer left in <session folder>` means the agent ran
-but saving its answer failed. The `Session folder:` line locates the answer and any verifier
+but saving its answer failed, for example because the answer file has more than one hard link or the
+results folder became a link during the session. The `Session folder:` line locates the answer and any verifier
 evidence, which stay in place. Evidence copying is skipped. Remove the folder manually after
 recovering the files. If the result cannot be written, the same failure and folder are reported
 on stderr (best effort). Exit 3 means a saved answer with exit 0 and failed cleanup. The header's
@@ -323,7 +347,8 @@ Verifier checkouts are leased without waiting from `<cache>/am-pool/<name>-<repo
 where `<cache>` follows `XDG_CACHE_HOME` below. The name comes from the main repository and the hash
 from its resolved Git common directory. Main trees, linked worktrees, symlinks and subdirectory
 `--repo` paths share one pool; different repositories with the same name do not. No Agent System
-entry is required. Verifiers require Linux (the lease guard uses `prctl`). Each repository has
+entry is required. Every verifier uses a Linux lease guard (`prctl` and
+`/proc/<pid>/task/<pid>/children` for descendant cleanup). Each repository has
 **5 slots**, using up to five built trees of disk space. Existing slots 1–3 and their metadata
 and locks remain reusable after an upgrade; slots 4–5 are created only when needed.
 Repositories using `extensions.refStorage=reftable` bypass the pool and create one fresh session
@@ -394,9 +419,9 @@ A Linux subreaper supervisor holds the pool locks outside systemd-run, stops and
 agent's descendants, and releases locks only after they are gone. If the launcher is killed, the
 supervisor stops the agent and its descendants, keeps its leases until they are reaped, and removes
 the orphaned session folder. A launcher killed before its lease guard starts can leave its session
-folder under `<cache>/am`; reset Git children inherit its locks and hold them until they exit.
-Sessions without a lease guard (builders, investigators, challengers, reviewers, and verifiers
-using only fresh fallback checkouts without preflight) killed outright can also leave their folder and worktree
+folder under `<cache>/am`; Git children handling reset, removal or validation of a leased slot inherit
+its locks until they exit.
+Sessions without a lease guard (builders, investigators, challengers, and reviewers) killed outright can also leave their folder and worktree
 registrations. After confirming their processes have stopped, delete the specific session folder,
 then run `git -C /path/to/project worktree prune` in its repository. Check for unrelated stale
 registrations before pruning.
@@ -404,7 +429,7 @@ This does not rely on systemd-run forwarding file descriptors. Pool supervision 
 
 Codex challengers and reviewers read the snapshot through `git show <snapshot>:<path>`,
 `git grep <pattern> <snapshot>` and `git diff`. Only root `AGENTS.md` and `CLAUDE.md`, if present,
-are materialized; the index is clean and the post-checkout hook is skipped. `--full-checkout` does
+are materialized; the index is clean. `--full-checkout` does
 not change this Codex behavior. Builders and investigators keep their existing checkout behavior.
 
 For **Claude** challengers and reviewers, keep an optional
@@ -424,8 +449,11 @@ them; agents should say if their checks need those paths. If the snapshot change
 the launcher uses a full checkout and explains why. A review of committed changes already on HEAD
 is not detected by this fallback: pass `--full-checkout` when the reviewed range touches listed
 paths. Also use `--full-checkout` whenever a Claude check needs all files; it skips reading the list.
-A checkout with left-out paths skips the Git post-checkout hook. If Git checks out the listed
-paths anyway, the launcher reports a full checkout.
+If Git checks out the listed paths anyway, the launcher reports a full checkout.
+
+Every checkout skips the Git post-checkout hook, and the launcher's own Git commands run no other
+hook of the repository either: a hook can lie in the work tree, where an agent may write, and would
+run outside its sandbox. Filters such as Git LFS still run.
 
 Every role except an investigator without `--web` shields the private folder, including shell access: Codex uses a
 permission profile denying its paths; Claude uses bubblewrap to hide it behind read-only empty

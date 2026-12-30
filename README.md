@@ -54,7 +54,7 @@ read November 2026.)
 - `scripts/run.py`: optional. Starts a verifier in its own checkout of the
   exact commit, or a reviewer on a snapshot of the work as it stands,
   uncommitted changes included, each with the notes folder hidden from it.
-  Verifiers need Linux. [Reference](docs/launcher.md).
+  Launching requires Linux. [Reference](docs/launcher.md).
 
 ## Install
 
