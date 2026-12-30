@@ -32,7 +32,7 @@ import unicodedata
 DEFAULT_PRIVATE = "~/dev/agent-private"  # Set by setup.
 POOL_SLOTS = 5
 POOL_USES = 20
-SESSION_MEMORY_HIGH = "16G"  # systemd MemoryHigh of each session scope.
+SESSION_MEMORY_MAX = "16G"  # systemd MemoryMax of each session scope, plus a quarter of it as swap.
 # Unused launcher storage is removed by later launches: slots after their last lease,
 # session folders after their last activity (a kept one may hold an unsaved answer).
 POOL_RETENTION_DAYS = 7
@@ -2596,23 +2596,33 @@ def launch(parser, args, result):
         preflight_log = None
         guarded = False
         systemd = shutil.which("systemd-run")
-        expand_environment = False
+        expand_environment = oom_policy = False
         if systemd:
             try:
                 help_result = subprocess.run([systemd, "--help"], stdout=subprocess.PIPE,
                                              stderr=subprocess.DEVNULL, text=True)
                 expand_environment = (help_result.returncode == 0
                                       and "--expand-environment" in help_result.stdout)
+                # Scopes know OOMPolicy since systemd 253. Earlier ones never end a scope for a kill.
+                version = subprocess.run([systemd, "--version"], stdout=subprocess.PIPE,
+                                         stderr=subprocess.DEVNULL, text=True).stdout.split()
+                oom_policy = len(version) > 1 and version[1].isdecimal() and int(version[1]) >= 253
             except (OSError, subprocess.SubprocessError):
                 pass
         unit = f"agent-{args.role}-{temp.name}.scope" if systemd else ""
-        # Each scope's own limit throttles one runaway session before agents.slice fills.
-        memory_high = os.environ.get("AGENT_SESSION_MEMORY_HIGH", SESSION_MEMORY_HIGH)
-        matched = re.fullmatch(r"([1-9][0-9]{0,15})([KMGT]?)", memory_high)
+        # A hard limit ends the largest program of a runaway session. A lower MemoryHigh beside it
+        # would only slow that program down. "continue" keeps the rest of the session running.
+        memory_max = os.environ.get("AGENT_SESSION_MEMORY_MAX", SESSION_MEMORY_MAX)
+        matched = re.fullmatch(r"([1-9][0-9]{0,15})([KMGT]?)", memory_max)
         if not matched or int(matched[1]) * 1024 ** " KMGT".index(matched[2] or " ") > 1024**5:
-            diagnostic(f"AGENT_SESSION_MEMORY_HIGH is invalid ({ascii(memory_high)}); "
-                       f"using the default {SESSION_MEMORY_HIGH}")
-            memory_high = SESSION_MEMORY_HIGH
+            diagnostic(f"AGENT_SESSION_MEMORY_MAX is invalid ({ascii(memory_max)}); "
+                       f"using the default {SESSION_MEMORY_MAX}")
+            memory_max = SESSION_MEMORY_MAX
+            matched = re.fullmatch(r"([0-9]+)([KMGT]?)", memory_max)
+        swap_max = int(matched[1]) * 1024 ** " KMGT".index(matched[2] or " ") // 4
+        limits = ["-p", f"MemoryMax={memory_max}", "-p", f"MemorySwapMax={swap_max}"]
+        if oom_policy:
+            limits += ["-p", "OOMPolicy=continue"]
         def update_header():
             result.header = (f"Role: {args.role}\nFamily: {args.family}\nModel: {header_value(model)}\n"
                              + round_header
@@ -2643,7 +2653,7 @@ def launch(parser, args, result):
             if unit:
                 command = [systemd, "--user", "--scope", "--quiet", "--collect",
                            *(["--expand-environment=no"] if expand_environment else []),
-                           "--slice=agents.slice", f"--unit={unit}", "-p", f"MemoryHigh={memory_high}",
+                           "--slice=agents.slice", f"--unit={unit}", *limits,
                            "--", *command]
             else:
                 diagnostic("systemd-run unavailable; running without a scope")
